@@ -11,6 +11,8 @@ from datetime import date, timedelta
 from itertools import pairwise
 from typing import Any
 
+from . import smart
+
 MAX_XY = 150
 MAX_TREND = 60
 MAX_TAGE = 400
@@ -82,6 +84,8 @@ def nachtragen(daten: dict[str, Any], spiel: dict[str, Any], stand: dict[str, An
                 del tage[:-MAX_TAGE]
         else:
             p["trend"] = [e for e in trend if e.get("id") != spiel["id"]]
+        if art == "smart":
+            smart.nachtragen(p, spiel["id"], stand["spieler"][k]["smart"], vorzeichen, heute)
         # direkter Vergleich: Sieger gegen jeden anderen angelegten Spieler
         if gewinner is not None and k != gewinner:
             g_id = spieler[gewinner].get("id")

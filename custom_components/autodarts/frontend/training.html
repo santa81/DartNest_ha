@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Smart-Training</title>
+<style>
+/* Made to be read from the oche: the board and the target fill the screen, yellow means "aim here", nothing else is yellow. */
+:root{--bg:#0b0d12;--karte:#171a22;--linie:#2a2f3c;--txt:#f5f6f8;--grau:#a3a9b8;--ziel:#ffd600;--gut:#3ddc84;--stern:#ff9f43;--rot:#ff5d6c;--u:min(1vh,.5625vw)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt)}
+body{font-family:Outfit,Roboto,"Segoe UI",system-ui,sans-serif;font-size:calc(var(--u)*2.4);font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:calc(var(--u)*1.6);background:var(--karte);padding:calc(var(--u)*1.2) calc(var(--u)*2.4);font-weight:650}
+button:hover{background:#222734}
+button:focus-visible,input:focus-visible{outline:calc(var(--u)*.4) solid #fff;outline-offset:calc(var(--u)*.3)}
+button:disabled{opacity:.4;cursor:default}
+#app{height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--u)*3);padding:calc(var(--u)*2) calc(var(--u)*3) calc(var(--u)*2) calc(var(--u)*2)}
+#brett{height:calc(100vh - var(--u)*4);width:calc(100vh - var(--u)*4);max-width:56vw;max-height:56vw;align-self:center}
+#brett svg{width:100%;height:100%;display:block;overflow:visible}
+#seite{min-width:0;min-height:0;display:flex;flex-direction:column}
+.grau{color:var(--grau)}
+
+/* board */
+.z{fill:#dfe3ec;font-size:21px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.mitziel .f{opacity:.34}.mitziel .z{opacity:.45}
+.mitziel .f.an{opacity:1;fill:var(--ziel);stroke:#fff8c4;stroke-width:1.4;animation:puls 1.8s ease-in-out infinite}
+.mitziel .f.halb{opacity:.62}
+.mitziel .z.an{opacity:1;fill:var(--ziel);font-size:36px;font-weight:850}
+.ruhig .f.an{animation:none;opacity:.75}
+@keyframes puls{50%{opacity:.8}}
+.pf circle{fill:#fff;stroke:#000;stroke-width:2.5}.pf .t circle{fill:var(--gut)}
+.pf text{fill:#000;font-size:17px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+.pf g.neu circle{animation:rein .35s ease-out}
+@keyframes rein{from{r:34px;opacity:.2}}
+
+/* playing */
+.kopf{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*2)}
+.wer{font-size:calc(var(--u)*6);font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nr{font-size:calc(var(--u)*2.8);color:var(--grau);white-space:nowrap}
+.ziel{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.ziel b{display:block;font-size:calc(var(--u)*30);line-height:.86;font-weight:850;letter-spacing:-.04em;color:var(--ziel)}
+.ziel.lang b{font-size:calc(var(--u)*22)}
+.ziel p{font-size:calc(var(--u)*3.6);margin-top:calc(var(--u)*1.6);font-weight:600}
+.ziel p+p{font-size:calc(var(--u)*2.6);margin-top:calc(var(--u)*.6);font-weight:500;color:var(--grau)}
+.erg{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.6)}
+.erg .st{font-size:calc(var(--u)*17);line-height:1}
+.erg h2{font-size:calc(var(--u)*6.4);line-height:1.1;font-weight:800}
+.erg p{font-size:calc(var(--u)*3.4)}
+.st{color:var(--stern);letter-spacing:.04em}.st i{font-style:normal;color:#3a4050}
+.fort{margin:calc(var(--u)*1.6) 0}
+.fort .zahl{font-size:calc(var(--u)*4.6);font-weight:750}
+.fort .zahl span{color:var(--grau);font-weight:600}
+.balken{position:relative;height:calc(var(--u)*2.6);border-radius:9em;background:#232836;margin-top:calc(var(--u)*1)}
+.balken i{position:absolute;inset:0 auto 0 0;border-radius:9em;background:var(--txt);transition:width .4s}
+.balken.voll i{background:var(--gut)}
+.balken u{position:absolute;top:calc(var(--u)*-.7);bottom:calc(var(--u)*-.7);width:calc(var(--u)*.5);background:var(--gut)}
+.darts{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.4)}
+.darts div{height:calc(var(--u)*10);border-radius:calc(var(--u)*1.6);background:var(--karte);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5.4);font-weight:800}
+.darts .t{background:var(--gut);color:#06210f}.darts .h{box-shadow:inset 0 0 0 calc(var(--u)*.4) var(--gut)}
+.spieler{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(var(--u)*1.4);margin-top:calc(var(--u)*2)}
+.sp{background:var(--karte);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.4) calc(var(--u)*2);min-width:0;border:calc(var(--u)*.4) solid transparent}
+.sp.an{border-color:var(--txt)}
+.sp .n{display:flex;justify-content:space-between;gap:1em;font-size:calc(var(--u)*3.2);font-weight:750}
+.sp .n span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp .n .st{letter-spacing:0;white-space:nowrap}
+.sp .r{display:flex;gap:calc(var(--u)*.6);margin-top:calc(var(--u)*1)}
+.sp .r i{flex:1;height:calc(var(--u)*1.2);border-radius:9em;background:#2a3040}
+.sp .r .s0{background:#5a6275}.sp .r .s1{background:#a8692d}.sp .r .s2{background:var(--stern)}.sp .r .s3{background:var(--gut)}
+.kn{display:flex;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*2.2)}
+.kn .ab{margin-left:auto;color:var(--grau)}
+.warn{color:var(--rot);font-weight:650;font-size:calc(var(--u)*2.6)}
+
+/* start */
+.start{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2.6)}
+.start h1,.ende h1{font-size:calc(var(--u)*7.4);line-height:1.05;font-weight:850;letter-spacing:-.02em}
+.start h3{font-size:calc(var(--u)*2.6);color:var(--grau);font-weight:600;margin-bottom:calc(var(--u)*1.2)}
+.wahl{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2);max-height:calc(var(--u)*36);overflow:auto;padding:calc(var(--u)*.5)}
+.wahl button{font-size:calc(var(--u)*3.4);text-align:left}
+.wahl button small{display:block;font-size:calc(var(--u)*2);color:var(--grau);font-weight:500}
+.wahl button[aria-pressed=true]{background:var(--txt);color:#10131a}.wahl button[aria-pressed=true] small{color:#4b5162}
+.los{background:var(--gut);color:#06210f;font-size:calc(var(--u)*4.4);font-weight:800;padding:calc(var(--u)*2) calc(var(--u)*4);align-self:flex-start}
+.los:hover{background:#5be79a}
+form{display:flex;gap:calc(var(--u)*1.2)}
+input{background:var(--karte);border:0;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.2) calc(var(--u)*2);width:calc(var(--u)*34)}
+input::placeholder{color:var(--grau)}
+
+/* result: over the whole width, the board has done its part */
+#app.fertig{grid-template-columns:minmax(0,1fr)}#app.fertig #brett{display:none}#app.fertig #seite{padding-left:calc(var(--u)*2)}
+.ende{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*2.4)}
+.spalten{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(var(--u)*2.4)}
+.sa{background:var(--karte);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*2.4) calc(var(--u)*3);min-width:0;overflow:auto}
+.sa h2{font-size:calc(var(--u)*4.4);display:flex;justify-content:space-between;gap:1em}
+.sa h2 .st{white-space:nowrap;letter-spacing:0}
+.sa table{width:100%;border-collapse:collapse;margin:calc(var(--u)*1.4) 0}
+.sa td{padding:calc(var(--u)*.9) calc(var(--u)*1) calc(var(--u)*.9) 0;border-top:1px solid var(--linie);font-size:calc(var(--u)*2.6);vertical-align:baseline}
+.sa td:first-child{font-weight:800;font-size:calc(var(--u)*3.2);white-space:nowrap}
+.sa .auf{color:var(--gut);font-weight:700}.sa .rk{color:var(--stern);font-weight:700}
+.sa p{font-size:calc(var(--u)*2.7);line-height:1.35;margin-top:calc(var(--u)*1)}
+.sa p b{font-weight:750}
+.eng .sp{padding:calc(var(--u)*1.2)}.eng .sp .n{display:block;font-size:calc(var(--u)*2.6)}.eng .sp .n span{display:block}
+.eng .sa{padding:calc(var(--u)*2)}.eng .sa h2{display:block;font-size:calc(var(--u)*3.4)}.eng .sa h2 span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eng .sa td{font-size:calc(var(--u)*2.1)}.eng .sa td:last-child{display:none}.eng .sa p{font-size:calc(var(--u)*2.3)}
+@media (max-aspect-ratio:1/1){
+  :root{--u:min(.62vh,1.05vw)}
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #brett{width:min(94vw,46vh);height:min(94vw,46vh);max-width:none;max-height:none;justify-self:center}
+  .ziel b{font-size:calc(var(--u)*20)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div id="brett"></div><div id="seite" aria-live="polite"></div></div>
+<script>
+(function () {
+  'use strict';
+  const T = {
+    de: { titel: 'Smart-Training', wer: 'Wer trainiert?', lang: 'Wie lange?', kurz: 'Kurz', normal: 'Normal', viel: 'Lang', bloecke: '{n} Aufgaben', los: 'Training starten', neu: 'Neuer Spieler', dazu: 'Hinzufügen',
+      erstes: 'erstes Mal: Einmessen', trainings: '{n} Trainings', training1: '1 Training', laeuft: 'Gerade läuft „{m}“. Beim Start wird es beendet.', nr: 'Aufgabe {n} von {m} · Aufnahme {a} von 3',
+      ganz: 'Triff die {n}', ganz2: 'Single, Doppel oder Triple zählt', t: 'Triple {n}', t2: 'Triple 3 Punkte, sonst die {n} 1 Punkt', d: 'Doppel {n}', d2: 'Doppel 3 Punkte, sonst die {n} 1 Punkt', b: 'Bull', b2: 'Bullseye 3 Punkte, die 25 2 Punkte',
+      einmessen: 'Einmessen', schwach: 'Daran arbeiten wir', stark: 'Das kannst du', doppel: 'Zum Ausmachen', bull: 'Mitte halten', wenig: 'Selten geübt', revanche: 'Revanche',
+      treffer: '{p} Treffer · Ziel {s}', punkte: '{p} Punkte · Ziel {s}', ziehen: 'Darts ziehen', s0: 'Abhaken, weiter!', s1: 'Fast!', s2: 'Geschafft!', s3: 'Überragend!', rekord: 'Neuer Rekord auf {z}',
+      zurueck: 'Zurück', weiter: 'Weiter', abbruch: 'Abbrechen', sicher: 'Wirklich? Nichts wird gespeichert', aus: 'Das Board ist nicht erreichbar.', steht: 'Die Erkennung am Board ist gestoppt.', weg: 'Verbindung zu Home Assistant unterbrochen …',
+      gewinnt: '{n} gewinnt!', ende1: 'Training geschafft!', trf: '{t} von {d} Treffer', pkt: ', {p} Punkte', besser: 'besser als letztes Mal', schlechter: 'letztes Mal lief es besser', gleich: 'wie letztes Mal', rk: 'Rekord', oft: '{n}× in der {f}', oftb: '{n}× am Bull',
+      rechts: '{n} mm zu weit rechts', links: '{n} mm zu weit links', hoch: '{n} mm zu hoch', tief: '{n} mm zu tief', und: ' und ', richtung: 'Deine Darts landen im Schnitt <b>{r}</b>.', tipp: 'Als Nächstes lohnt sich: <b>{z}</b>.', erste: 'Dein Stand ist jetzt gespeichert. Ab dem nächsten Mal suche ich die Aufgaben für dich aus.',
+      nochmal: 'Noch ein Training', auswahl: 'Zur Auswahl', name_exists: 'Diesen Namen gibt es schon.', name_missing: 'Bitte einen Namen eingeben.', fehler: 'Das hat nicht geklappt.', bot: 'Bot' },
+    en: { titel: 'Smart training', wer: 'Who is training?', lang: 'How long?', kurz: 'Short', normal: 'Normal', viel: 'Long', bloecke: '{n} tasks', los: 'Start training', neu: 'New player', dazu: 'Add',
+      erstes: 'first time: calibration', trainings: '{n} trainings', training1: '1 training', laeuft: '“{m}” is running. Starting ends it.', nr: 'Task {n} of {m} · visit {a} of 3',
+      ganz: 'Hit the {n}', ganz2: 'Single, double or treble counts', t: 'Treble {n}', t2: 'Treble 3 points, any other {n} 1 point', d: 'Double {n}', d2: 'Double 3 points, any other {n} 1 point', b: 'Bull', b2: 'Bullseye 3 points, the 25 2 points',
+      einmessen: 'Calibration', schwach: 'We work on this', stark: 'You can do this', doppel: 'For finishing', bull: 'Hold the centre', wenig: 'Rarely practised', revanche: 'Revenge',
+      treffer: '{p} hits · goal {s}', punkte: '{p} points · goal {s}', ziehen: 'Pull the darts', s0: 'Shake it off!', s1: 'So close!', s2: 'Done!', s3: 'Outstanding!', rekord: 'New record on {z}',
+      zurueck: 'Undo', weiter: 'Next', abbruch: 'Cancel', sicher: 'Sure? Nothing is saved', aus: 'The board can’t be reached.', steht: 'The detection of the board is stopped.', weg: 'Connection to Home Assistant lost …',
+      gewinnt: '{n} wins!', ende1: 'Training done!', trf: '{t} of {d} hits', pkt: ', {p} points', besser: 'better than last time', schlechter: 'last time went better', gleich: 'same as last time', rk: 'Record', oft: '{n}× in the {f}', oftb: '{n}× at the bull',
+      rechts: '{n} mm too far right', links: '{n} mm too far left', hoch: '{n} mm too high', tief: '{n} mm too low', und: ' and ', richtung: 'On average your darts land <b>{r}</b>.', tipp: 'Worth working on next: <b>{z}</b>.', erste: 'Your level is saved now. From next time on I pick the tasks for you.',
+      nochmal: 'Train again', auswahl: 'Back to selection', name_exists: 'This name exists already.', name_missing: 'Please enter a name.', fehler: 'That did not work.', bot: 'Bot' }
+  };
+  let S = T.de, D = null, bloecke = 6, wahl = null, sicher = false, meldung = '', html = '', brettHtml = '', schluss = '', getrennt = false;
+  const $ = id => document.getElementById(id), BASE = location.pathname.replace(/\/$/, '');
+  const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // the result is HTML: every value is escaped, unless it was put together here ({r} and {z} in bold texts are)
+  const t = (k, v) => String(S[k] == null ? k : S[k]).replace(/\{(\w+)\}/g, (_, x) => esc(v && v[x]));
+
+  /* ---------- the board (mm, centre 0, 20 on top) ---------- */
+  const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  const PM = (r, w) => [r * Math.sin(w * Math.PI / 180), -r * Math.cos(w * Math.PI / 180)], f1 = v => v.toFixed(1);
+  function scheibe(ziel) {
+    const zahl = ziel === 'B' ? 25 : ziel ? +ziel.slice(1) : 0, ring = ziel ? ziel[0] : '';
+    // the target glows; of a treble or double the rest of its number stays half lit, as it scores too
+    const kl = (n, r) => 'f' + (n !== zahl ? '' : ring === 'S' || ring === 'B' || ring === r ? ' an' : ' halb');
+    const sek = (n, r, r1, r2, i, f) => { const w1 = i * 18 - 9, w2 = w1 + 18, [a, b] = PM(r2, w1), [c, d] = PM(r2, w2), [e, g] = PM(r1, w2), [h, j] = PM(r1, w1);
+      return '<path class="' + kl(n, r) + '" fill="' + f + '" d="M' + f1(a) + ' ' + f1(b) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + f1(c) + ' ' + f1(d) + 'L' + f1(e) + ' ' + f1(g) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + f1(h) + ' ' + f1(j) + 'Z"/>'; };
+    let s = '<circle r="224" fill="#12141a"/>';
+    ORDER.forEach((n, i) => {
+      const g = i % 2 === 0, e = g ? '#23252b' : '#e9dfc4', f = g ? '#c93636' : '#2f8a4a';
+      s += sek(n, 'S', 15.9, 99, i, e) + sek(n, 'S', 107, 162, i, e) + sek(n, 'T', 99, 107, i, f) + sek(n, 'D', 162, 170, i, f);
+      const [x, y] = PM(197, i * 18); s += '<text class="z' + (n === zahl ? ' an' : '') + '" x="' + f1(x) + '" y="' + f1(y) + '">' + n + '</text>';
+    });
+    return s + '<circle class="' + kl(25, 'S') + '" r="15.9" fill="#2f8a4a"/><circle class="' + kl(25, 'D') + '" r="6.35" fill="#c93636"/>';
+  }
+  function ort(d, i) {
+    if (typeof d.x === 'number' && typeof d.y === 'number') { const r = Math.hypot(d.x, d.y), f = r > 1.25 ? 1.25 / r : 1; return [d.x * f * 170, -d.y * f * 170]; }
+    const x = d.f || '';
+    if (x === 'D25') return PM(3, i * 120); if (x === 'S25') return PM(11, i * 120); if (x === 'M' || !x) return PM(212, 200 + i * 12);
+    return PM(x[0] === 'T' ? 103 : x[0] === 'D' ? 166 : 135, ORDER.indexOf(+x.slice(1)) * 18 + [-4, 3, 0][i]);
+  }
+  // as smart.punkte: 2 = the target, 1 = scores, 0 = nothing
+  const wie = (z, f) => !f || f === 'M' ? 0 : z === 'B' ? (f.slice(1) === '25' ? 2 : 0) : f.slice(1) !== z.slice(1) ? 0 : z[0] === 'S' || f[0] === z[0] ? 2 : 1;
+  const feld = f => f === 'D25' ? 'Bull' : f === 'S25' ? '25' : f === 'M' ? '–' : f[0] === 'S' ? f.slice(1) : f;
+  const kurz = z => z === 'B' ? 'Bull' : z[0] === 'S' ? z.slice(1) : z;
+  const name = z => z === 'B' ? t('b') : z[0] === 'S' ? z.slice(1) : t(z[0].toLowerCase(), { n: z.slice(1) });
+  const sterne = n => '<span class="st" role="img" aria-label="' + n + '/3">' + '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i></span>';
+
+  const eng = sp => sp.length > 2 ? ' eng' : '';  // more than two: less per player
+
+  function brett(ziel, darts, ruhig) {
+    const punkte = darts.map((d, i) => { const [x, y] = ort(d, i); return '<g class="' + (wie(ziel, d.f) === 2 ? 't ' : '') + (i === darts.length - 1 ? 'neu' : '') + '" transform="translate(' + f1(x) + ' ' + f1(y) + ')"><circle r="11.5"/><text>' + (i + 1) + '</text></g>'; }).join('');
+    const neu = '<svg viewBox="-225 -225 450 450" aria-hidden="true"><g class="' + (ziel ? 'mitziel' : '') + (ruhig ? ' ruhig' : '') + '">' + scheibe(ziel) + '</g><g class="pf">' + punkte + '</g></svg>';
+    if (neu !== brettHtml) { brettHtml = neu; $('brett').innerHTML = neu; }
+  }
+  function seite(neu) {
+    if (neu === html) return;
+    // what is being typed and where the focus is survive an update from the board
+    const alt = document.activeElement, id = alt && alt.id, text = ($('name') || {}).value;
+    html = neu; $('seite').innerHTML = neu;
+    if (text && $('name')) $('name').value = text;
+    if (id && $(id)) $(id).focus();
+  }
+  function warnung() {
+    if (getrennt) return '<p class="warn">' + t('weg') + '</p>';
+    const b = D.board || {}; return b.online && b.laeuft ? '' : '<p class="warn">' + t(b.online ? 'steht' : 'aus') + '</p>';
+  }
+
+  /* ---------- the three screens ---------- */
+  function start() {
+    const a = D.spiel, liste = D.spieler || [];
+    if (!wahl) wahl = (D.auswahl || []).slice(0, 4);
+    wahl = wahl.filter(x => liste.some(s => s.id === x));
+    brett('', []);
+    const fremd = a.phase && a.phase !== 'beendet' && a.art !== 'smart';
+    seite('<div class="start"><h1>' + t('titel') + '</h1><div><h3>' + t('wer') + '</h3><div class="wahl">' + liste.map((s, i) =>
+      '<button id="s' + i + '" data-s="' + esc(s.id) + '" aria-pressed="' + wahl.includes(s.id) + '">' + esc(s.name) + '<small>' + (s.trainings === 1 ? t('training1') : s.trainings ? t('trainings', { n: s.trainings }) : t('erstes')) + '</small></button>').join('') +
+      '</div><form id="neu" style="margin-top:calc(var(--u)*1.4)"><input id="name" maxlength="20" autocomplete="off" aria-label="' + t('neu') + '" placeholder="' + t('neu') + '"><button id="dazu">' + t('dazu') + '</button></form></div>' +
+      '<div><h3>' + t('lang') + '</h3><div class="wahl">' + [[4, 'kurz'], [6, 'normal'], [10, 'viel']].map(([n, k]) => '<button id="b' + n + '" data-b="' + n + '" aria-pressed="' + (n === bloecke) + '">' + t(k) + '<small>' + t('bloecke', { n }) + '</small></button>').join('') + '</div></div>' +
+      (fremd ? '<p class="grau">' + t('laeuft', { m: a.modus }) + '</p>' : '') + (meldung ? '<p class="warn">' + t(meldung) + '</p>' : '') + warnung() +
+      '<button class="los" id="los" data-a="start"' + (wahl.length ? '' : ' disabled') + '>' + t('los') + '</button></div>');
+  }
+
+  function spielen() {
+    const a = D.spiel, sp = a.spieler || [], w = sp[a.am_zug] || {}, m = w.smart, b = m.block, au = a.aufnahme || {}, darts = au.darts || [], z = b.z, fertig = !!au.fertig;
+    brett(z, darts, fertig);
+    const ein = z[0] === 'S' ? 'treffer' : 'punkte', art = z === 'B' ? 'b' : { S: 'ganz', T: 't', D: 'd' }[z[0]], v = { n: z.slice(1) };
+    const aufn = fertig ? b.a : b.a + 1, max = Math.max(b.drei, b.p);
+    const mitte = fertig && b.s != null
+      ? '<div class="erg">' + sterne(b.s) + '<h2>' + t('s' + b.s) + '</h2><p>' + (b.rekord ? t('rekord', { z: name(z) }) : t(ein, { p: b.p, s: b.soll })) + '</p><p class="grau">' + t('ziehen') + '</p></div>'
+      : '<div class="ziel' + (kurz(z).length > 2 ? ' lang' : '') + '"><b>' + esc(kurz(z)) + '</b><p>' + t(art, v) + '</p><p>' + (fertig ? t('ziehen') : t(art + '2', v)) + '</p></div>';
+    seite('<div class="kopf"><div class="wer">' + esc(w.name) + '</div><div class="nr">' + t(b.grund) + '</div></div><div class="nr">' + t('nr', { n: m.nr, m: m.von, a: Math.min(3, aufn) }) + '</div>' + mitte +
+      '<div class="fort"><div class="zahl">' + t(ein, { p: b.p, s: b.soll }).replace(/^(\d+)(.*)$/, '$1<span>$2</span>') + '</div><div class="balken' + (b.p >= b.soll ? ' voll' : '') + '"><i style="width:' + Math.min(100, b.p / max * 100) + '%"></i><u style="left:' + b.soll / max * 100 + '%"></u></div></div>' +
+      '<div class="darts">' + [0, 1, 2].map(i => darts[i] ? '<div class="' + ['', 'h', 't'][wie(z, darts[i].f)] + '">' + esc(feld(darts[i].f)) + '</div>' : '<div></div>').join('') + '</div>' +
+      '<div class="spieler' + eng(sp) + '">' + sp.map((p, i) => '<div class="sp' + (i === a.am_zug ? ' an' : '') + '"><div class="n"><span>' + esc(p.name) + '</span><span class="st">' + p.smart.summe + ' ★</span></div><div class="r">' +
+        Array.from({ length: p.smart.von }, (_, k) => '<i class="' + (k < p.smart.sterne.length ? 's' + p.smart.sterne[k] : '') + '"></i>').join('') + '</div></div>').join('') + '</div>' + warnung() +
+      '<div class="kn"><button id="zurueck" data-a="zurueck">' + t('zurueck') + '</button><button id="weiter" data-a="weiter">' + t('weiter') + '</button><button class="ab" id="ende" data-a="ende">' + t(sicher ? 'sicher' : 'abbruch') + '</button></div>');
+  }
+
+  function richtung(r) {
+    const [x, y] = r || [0, 0], teile = [];
+    if (x) teile.push(t(x > 0 ? 'rechts' : 'links', { n: Math.abs(x) }));
+    if (y) teile.push(t(y > 0 ? 'hoch' : 'tief', { n: Math.abs(y) }));
+    return teile.length ? '<p>' + S.richtung.replace('{r}', teile.join(S.und)) + '</p>' : '';
+  }
+  function zeile(z) {
+    const s = z.z[0] === 'S', q = z.p / z.d, zusatz = [];
+    if (z.rekord) zusatz.push('<span class="rk">' + t('rk') + '</span>');
+    if (z.vorher != null) { const u = q - z.vorher; if (u > .03 || !z.rekord) zusatz.push(u > .03 ? '<span class="auf">▲ ' + t('besser') + '</span>' : '<span class="grau">' + t(u < -.03 ? 'schlechter' : 'gleich') + '</span>'); }
+    if (z.oft) zusatz.push('<span class="grau">' + (z.oft[0] === '25' ? t('oftb', { n: z.oft[1] }) : t('oft', { n: z.oft[1], f: z.oft[0] })) + '</span>');
+    return '<tr><td>' + esc(kurz(z.z)) + '</td><td>' + t('trf', { t: z.t, d: z.d }) + (s ? '' : t('pkt', { p: z.p })) + '</td><td>' + zusatz.join('<br>') + '</td></tr>';
+  }
+  function ende() {
+    const a = D.spiel, sp = a.spieler || [];
+    $('app').classList.add('fertig');
+    seite('<div class="ende"><h1>' + (sp.length > 1 ? t('gewinnt', { n: (sp[a.gewinner] || {}).name }) : t('ende1')) + '</h1><div class="spalten' + eng(sp) + '">' + sp.map(p => { const m = p.smart;
+      return '<div class="sa"><h2><span>' + esc(p.name) + '</span><span class="st">' + m.summe + ' ★</span></h2><table>' + (m.ziele || []).map(zeile).join('') + '</table>' + richtung(m.richtung) +
+        '<p>' + S.tipp.replace('{z}', name(m.tipp || 'S20')) + '</p>' + (m.neu && !p.bot ? '<p class="grau">' + t('erste') + '</p>' : '') + '</div>'; }).join('') +
+      '</div>' + warnung() + '<div class="kn"><button class="los" id="nochmal" data-a="nochmal">' + t('nochmal') + '</button><button id="auswahl" data-a="auswahl">' + t('auswahl') + '</button><button class="ab" id="zurueck" data-a="zurueck">' + t('zurueck') + '</button></div></div>');
+  }
+
+  function zeichnen() {
+    if (!D) return;
+    S = String(D.sprache || 'de').startsWith('de') ? T.de : T.en;
+    document.documentElement.lang = S === T.de ? 'de' : 'en'; document.title = S.titel;
+    const a = D.spiel || {}, smart = a.art === 'smart';
+    $('app').classList.remove('fertig');
+    if (smart && a.phase === 'laeuft') spielen();
+    else if (smart && a.phase === 'beendet' && schluss !== a.id) ende();
+    else start();
+  }
+
+  /* ---------- buttons ---------- */
+  async function senden(d) {
+    meldung = '';
+    try {
+      const r = await fetch(BASE + '/aktion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+      if (r.ok) return true;
+      const f = (await r.json().catch(() => ({}))).fehler; meldung = S[f] ? f : 'fehler';
+    } catch (e) { meldung = 'fehler'; }
+    zeichnen(); return false;
+  }
+  let sicherZeit = 0;
+  $('seite').addEventListener('click', async e => {
+    const k = e.target.closest('button'); if (!k || k.id === 'dazu') return;
+    const { s, b, a } = k.dataset;
+    if (s) { wahl = wahl.includes(s) ? wahl.filter(x => x !== s) : wahl.length < 4 ? [...wahl, s] : wahl; return zeichnen(); }
+    if (b) { bloecke = +b; return zeichnen(); }
+    if (a === 'auswahl') { schluss = D.spiel.id; wahl = null; return zeichnen(); }
+    if (a === 'ende' && !sicher) { sicher = true; clearTimeout(sicherZeit); sicherZeit = setTimeout(() => { sicher = false; zeichnen(); }, 4000); return zeichnen(); }
+    sicher = false; k.disabled = true;
+    if (a === 'start') await senden({ aktion: 'start', spieler: wahl, bloecke });
+    else if (a === 'nochmal') await senden({ aktion: 'start', spieler: D.ids.filter(Boolean), bloecke: D.spiel.spieler[0].smart.von });
+    else await senden({ aktion: a });
+    k.disabled = false;
+  });
+  $('seite').addEventListener('submit', async e => {
+    e.preventDefault(); const n = $('name').value.trim(), alt = (D.spieler || []).map(s => s.id);
+    if (await senden({ aktion: 'spieler', name: n })) { $('name').value = ''; neuer = alt; }
+  });
+  let neuer = null;  // the players before one was added: the new one is chosen at once
+
+  /* ---------- live data ---------- */
+  let quelle = null, zuletzt = 0, version = null, warten = 0;
+  function verbinden() {
+    clearTimeout(warten); if (quelle) quelle.close();
+    const q = quelle = new EventSource(BASE + '/live'); zuletzt = Date.now();
+    q.onmessage = e => {
+      zuletzt = Date.now(); let d; try { d = JSON.parse(e.data); } catch (x) { return; }
+      if (d.version) { if (version === null) version = d.version; else if (version !== d.version) { location.reload(); return; } }
+      D = d; getrennt = false;
+      if (neuer && wahl) { const n = (d.spieler || []).find(s => !neuer.includes(s.id)); if (n) { neuer = null; if (wahl.length < 4) wahl = [...wahl, n.id]; } }
+      zeichnen();
+    };
+    q.addEventListener('ping', () => { zuletzt = Date.now(); });
+    q.onerror = () => { getrennt = true; zeichnen(); if (q.readyState === 2) { clearTimeout(warten); warten = setTimeout(verbinden, 3000); } };
+  }
+  setInterval(() => { if (Date.now() - zuletzt > 70000) { getrennt = true; zeichnen(); verbinden(); } }, 10000);
+  verbinden();
+})();
+</script>
+</body>
+</html>

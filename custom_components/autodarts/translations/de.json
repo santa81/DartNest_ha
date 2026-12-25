@@ -81,7 +81,7 @@
       "message": "Diese Spielart braucht {min} bis {max} Spieler."
     },
     "invalid_game": {
-      "message": "Unbekannte Spielart. Möglich: x01, cricket, wild_mouse, mickey, atc, bobs27, doppel, checkout121, checkout, catch40, jdc, singles, highscore, shanghai, killer, halve_it, golf, baseball, bermuda, rtw, gotcha, nine_lives, football, scram."
+      "message": "Unbekannte Spielart. Möglich: x01, cricket, wild_mouse, mickey, atc, bobs27, doppel, checkout121, checkout, catch40, jdc, singles, smart, highscore, shanghai, killer, halve_it, golf, baseball, bermuda, rtw, gotcha, nine_lives, football, scram."
     },
     "tournament_players": {
       "message": "Ein Turnier in dieser Form braucht {min} bis {max} Spieler."

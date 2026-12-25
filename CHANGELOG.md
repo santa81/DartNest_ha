@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.42.1.1
+
+- **Smart training.** A new training that picks tasks for every player by what they hit so far: whole numbers first, trebles once a number is safe, now and then a double or the bull. Stars instead of points keep uneven players level. With a big page of its own for the screen at the board (link of the TV page + `/training`) and a result that shows progress, records and in which direction the darts drift.
+
+**Deutsch**
+
+- **Smart-Training.** Ein neues Training, das die Aufgaben für jeden Spieler nach seinen bisherigen Würfen aussucht: zuerst ganze Zahlen, Triple erst, wenn eine Zahl sicher sitzt, ab und zu ein Doppel oder Bull. Sterne statt Punkte halten ungleiche Spieler auf Augenhöhe. Mit eigener großer Seite für den Bildschirm am Board (Link der Fernseher-Seite + `/training`) und einer Auswertung mit Fortschritt, Rekorden und der Richtung, in die die Darts abweichen.
+
 ## 1.42.1
 
 - **Ready for coming Home Assistant versions.** The board name is now looked up in the device registry the way current Home Assistant versions ask for. The old lookup logged a warning and stops working in Home Assistant 2027.8. Nothing changes for you.

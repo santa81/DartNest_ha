@@ -81,7 +81,7 @@
       "message": "This game needs {min} to {max} players."
     },
     "invalid_game": {
-      "message": "Unknown game. Use x01, cricket, wild_mouse, mickey, atc, bobs27, doppel, checkout121, checkout, catch40, jdc, singles, highscore, shanghai, killer, halve_it, golf, baseball, bermuda, rtw, gotcha, nine_lives, football, scram."
+      "message": "Unknown game. Use x01, cricket, wild_mouse, mickey, atc, bobs27, doppel, checkout121, checkout, catch40, jdc, singles, smart, highscore, shanghai, killer, halve_it, golf, baseball, bermuda, rtw, gotcha, nine_lives, football, scram."
     },
     "tournament_players": {
       "message": "A tournament with this format needs {min} to {max} players."
