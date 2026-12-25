@@ -4,6 +4,10 @@ The page (frontend/tv.html) gets the game live over server-sent events. It shows
 scoreboard while a game runs and a rest screen (clock, ranking, last games) otherwise.
 Several boards: every board has its own page; with "all boards" the page of a board shows
 the games of all boards on one screen (frontend/tv-alle.html, one board page each).
+
+Smart training: …/training is a big page of its own for the screen at the board
+(frontend/training.html). Unlike the TV page it also has buttons: with the link one can
+start a training, go on, undo, stop and add a player, nothing else.
 """
 
 from __future__ import annotations
@@ -268,6 +272,48 @@ class Fernseher:
         }
 
 
+    def training(self) -> dict[str, Any]:
+        """Data of the training page: the game, the players to choose from and the state of the board."""
+        sp = self.spiel
+        zustand = self.daten.zustand if self.daten is not None else None
+        d = (zustand.data or {}) if zustand is not None else {}
+        spieler = []
+        for s in sp.daten["spieler"]:
+            sitzungen = sp.daten.get("profil", {}).get(s["id"], {}).get("smart") or []
+            spieler.append({"id": s["id"], "name": s["name"], "trainings": len(sitzungen), "letzte": [[x["s"], x["b"]] for x in sitzungen[-5:]]})
+        return {
+            "spiel": sp.spiel_attribute(),
+            "ids": [s.get("id") for s in (sp.spiel or {}).get("spieler") or []],
+            "spieler": spieler,
+            "auswahl": [x for x in (sp.daten.get("letzte") or {}).get("spieler") or [] if any(s["id"] == x for s in spieler)],
+            "board": {"online": bool(zustand and zustand.online), "laeuft": bool(d.get("laeuft"))},
+            "sprache": self.hass.config.language,
+            "version": self.hass.data.get(TV_VERSION),
+        }
+
+    async def training_aktion(self, d: dict[str, Any]) -> None:
+        """A button of the training page."""
+        was, sp = d.get("aktion"), self.spiel
+        if was == "start":
+            spieler = d.get("spieler")
+            if not isinstance(spieler, list) or not all(isinstance(x, str) for x in spieler):
+                raise _fehler("no_player")
+            await sp.starten(spieler, {"spiel": "smart", "runden": _ganzzahl(d.get("bloecke")), "bull_off": False})
+        elif was == "spieler":
+            await sp.spieler_anlegen(str(d.get("name") or ""))
+        elif was in ("weiter", "zurueck", "ende"):
+            # an old page must not touch another game that was started meanwhile
+            if not sp.spiel or sp.spiel["einstellungen"].get("spiel") != "smart":
+                raise _fehler("no_game")
+            await {"weiter": sp.weiter, "zurueck": sp.rueckgaengig, "ende": sp.abbrechen}[was]()
+        else:
+            raise _fehler("no_game")
+
+
+def _ganzzahl(v: Any) -> int:
+    return v if isinstance(v, int) else 0
+
+
 def _fernseher_fuer(hass: HomeAssistant, token: str) -> Fernseher | None:
     for eintrag in hass.config_entries.async_loaded_entries(DOMAIN):
         f: Fernseher = eintrag.runtime_data.fernseher
@@ -368,6 +414,10 @@ class TvLive(HomeAssistantView):
     name = "autodarts:tv:live"
     requires_auth = False
 
+    @staticmethod
+    def _daten(f: Fernseher) -> dict[str, Any]:
+        return f.live()
+
     async def get(self, request: web.Request, token: str) -> web.StreamResponse:
         hass: HomeAssistant = request.app["hass"]
         f = _fernseher_fuer(hass, token)
@@ -383,7 +433,7 @@ class TvLive(HomeAssistantView):
         alt = ""
         try:
             while True:
-                text = json.dumps(f.live(), ensure_ascii=False, default=str)
+                text = json.dumps(self._daten(f), ensure_ascii=False, default=str)
                 if text != alt:
                     alt = text
                     await antwort.write(f"data: {text}\n\n".encode())
@@ -401,6 +451,50 @@ class TvLive(HomeAssistantView):
             for ab in abmelden:
                 ab()
         return antwort
+
+
+class Training(TvSeite):
+    """The training page of a board."""
+
+    url = TV_URL + "/{token}/training"
+    name = "autodarts:tv:training"
+
+
+class TrainingLive(TvLive):
+    """Live data of the training page."""
+
+    url = TV_URL + "/{token}/training/live"
+    name = "autodarts:tv:training:live"
+
+    @staticmethod
+    def _daten(f: Fernseher) -> dict[str, Any]:
+        return f.training()
+
+
+class TrainingAktion(HomeAssistantView):
+    """Buttons of the training page (only what the training needs, see Fernseher.training_aktion)."""
+
+    url = TV_URL + "/{token}/training/aktion"
+    name = "autodarts:tv:training:aktion"
+    requires_auth = False
+
+    async def post(self, request: web.Request, token: str) -> web.Response:
+        f = _fernseher_fuer(request.app["hass"], token)
+        if f is None:
+            return web.Response(status=404)
+        if request.content_type != "application/json":  # other sites could send a plain form without asking the browser
+            return web.Response(status=415)
+        try:
+            d = await request.json()
+        except ValueError:
+            return web.Response(status=400)
+        if not isinstance(d, dict):
+            return web.Response(status=400)
+        try:
+            await f.training_aktion(d)
+        except ServiceValidationError as err:
+            return self.json({"fehler": err.translation_key}, 400)
+        return self.json({"ok": True})
 
 
 class TvKamera(HomeAssistantView):
@@ -427,7 +521,11 @@ async def async_setup_tv(hass: HomeAssistant) -> None:
     ordner = Path(__file__).parent / "frontend"
     html = await hass.async_add_executor_job((ordner / "tv.html").read_text, "utf-8")
     alle = await hass.async_add_executor_job((ordner / "tv-alle.html").read_text, "utf-8")
+    training = await hass.async_add_executor_job((ordner / "training.html").read_text, "utf-8")
     hass.http.register_view(TvSeite(html, alle))
+    hass.http.register_view(Training(training))
+    hass.http.register_view(TrainingLive())
+    hass.http.register_view(TrainingAktion())
     hass.http.register_view(TvOverlay(html))
     hass.http.register_view(TvEinzeln(html))
     hass.http.register_view(TvBoards())

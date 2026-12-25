@@ -175,11 +175,11 @@
   // keypad (1.17)
   // 1.25.0: more games
   Object.assign(TEXTE.en, {
-    a_highscore: 'Count-Up', a_wild_mouse: 'Wild Mouse', a_mickey: 'Mickey Mouse', a_checkout: 'Checkout training', a_catch40: 'Catch 40', a_jdc: 'JDC Challenge', a_singles: 'Singles training',
+    a_highscore: 'Count-Up', a_wild_mouse: 'Wild Mouse', a_mickey: 'Mickey Mouse', a_checkout: 'Checkout training', a_catch40: 'Catch 40', a_jdc: 'JDC Challenge', a_singles: 'Singles training', a_smart: 'Smart training',
     a_bermuda: 'Bermuda', a_rtw: 'Round the World', a_gotcha: 'Gotcha', a_nine_lives: 'Nine Lives', a_football: 'Football', a_scram: 'Scram',
     s_cricket: 'Close the numbers, score', s_wild_mouse: 'Cricket plus D, T, bed', s_mickey: 'Close 20–12, no points',
     s_atc: '1 to 20 and bull', s_doppel: 'Every double', s_bobs27: 'Doubles, start at 27', s_checkout121: 'Check out 121 and up', s_checkout: 'Random finishes',
-    s_catch40: 'Finishes 61 to 100', s_jdc: 'Shanghai & doubles', s_singles: 'Every number once',
+    s_catch40: 'Finishes 61 to 100', s_jdc: 'Shanghai & doubles', s_singles: 'Every number once', s_smart: 'Tasks that fit you',
     s_shanghai: 'S, D, T in one visit', s_killer: 'Take their lives', s_halve_it: 'Miss and you halve', s_golf: 'Fewest strokes', s_baseball: 'Nine innings', s_highscore: 'Most points',
     s_bermuda: 'Halve-It, 13 targets', s_rtw: 'Race round the board', s_gotcha: 'Hit their score', s_nine_lives: '1 to 20, three lives', s_football: 'Bull, then doubles', s_scram: 'Stopper vs scorer',
     h_highscore: 'Count-Up: every dart counts its points. Most points after the visits win. A tie plays extra visits.',
@@ -189,6 +189,7 @@
     h_checkout: 'A random finish from 2 to 170. Check it out with a double within three visits. Most checkouts win.',
     h_catch40: 'Check out 61, 62 … 100 with a double, two visits each. 2 darts = 3 points, 3 darts = 2, second visit = 1. Maximum 120.',
     h_jdc: 'Part 1: Shanghai on 10–15 (single, double and treble in one visit = +100). Part 2: one dart at each double D1–D20 (50 each) and the bull (100). Part 3: Shanghai on 15–20.',
+    h_smart: 'Tasks of three visits each, picked for every player by what they hit so far. 0 to 3 stars per task, most stars win. Big screen: link on the TV card.',
     h_singles: 'One visit at each number 1–20, then the bull. Single 1, double 2, treble 3 points. Maximum 186.',
     h_bermuda: 'Targets 12, 13, 14, any double, 15, 16, 17, any treble, 18, 19, 20, bull, bullseye. Start at 0 – no hit halves your points.',
     h_rtw: 'Hit 1 to 20 – up, down or in random order – then the bull. Every hit scores its points, the next dart already aims at the next number. First at the bull wins.',
@@ -205,11 +206,11 @@
     ev_goal: 'Goal (football)', ev_gotcha: 'Gotcha', has_ball_s: 'has the ball', needs_bull: 'needs the bull first'
   });
   Object.assign(TEXTE.de, {
-    a_highscore: 'Count-Up', a_wild_mouse: 'Wild Mouse', a_mickey: 'Mickey Mouse', a_checkout: 'Checkout-Training', a_catch40: 'Catch 40', a_jdc: 'JDC Challenge', a_singles: 'Singles-Training',
+    a_highscore: 'Count-Up', a_wild_mouse: 'Wild Mouse', a_mickey: 'Mickey Mouse', a_checkout: 'Checkout-Training', a_catch40: 'Catch 40', a_jdc: 'JDC Challenge', a_singles: 'Singles-Training', a_smart: 'Smart-Training',
     a_bermuda: 'Bermuda', a_rtw: 'Rund um die Welt', a_gotcha: 'Gotcha', a_nine_lives: 'Neun Leben', a_football: 'Fußball', a_scram: 'Scram',
     s_cricket: 'Zahlen schließen, punkten', s_wild_mouse: 'Cricket plus D, T, Bed', s_mickey: '20–12 schließen',
     s_atc: '1 bis 20 und Bull', s_doppel: 'Jedes Doppel', s_bobs27: 'Doppel, Start bei 27', s_checkout121: 'Ab 121 auschecken', s_checkout: 'Zufällige Finishes',
-    s_catch40: 'Finishes 61 bis 100', s_jdc: 'Shanghai & Doppel', s_singles: 'Jede Zahl einmal',
+    s_catch40: 'Finishes 61 bis 100', s_jdc: 'Shanghai & Doppel', s_singles: 'Jede Zahl einmal', s_smart: 'Aufgaben nach Maß',
     s_shanghai: 'S, D, T in einer Runde', s_killer: 'Leben abnehmen', s_halve_it: 'Daneben halbiert', s_golf: 'Wenigste Schläge', s_baseball: 'Neun Innings', s_highscore: 'Meiste Punkte',
     s_bermuda: 'Halve-It, 13 Ziele', s_rtw: 'Wettlauf ums Board', s_gotcha: 'Stand treffen', s_nine_lives: '1 bis 20, drei Leben', s_football: 'Bull, dann Doppel', s_scram: 'Stopper vs. Scorer',
     h_highscore: 'Count-Up: Jeder Dart zählt seine Punkte. Die meisten Punkte nach den Aufnahmen gewinnen. Bei Gleichstand gibt es Extra-Aufnahmen.',
@@ -219,6 +220,7 @@
     h_checkout: 'Ein zufälliges Finish von 2 bis 170. Checke es mit einem Double in drei Aufnahmen. Die meisten Checkouts gewinnen.',
     h_catch40: 'Checke 61, 62 … 100 mit einem Double, je zwei Aufnahmen. 2 Darts = 3 Punkte, 3 Darts = 2, zweite Aufnahme = 1. Höchstens 120.',
     h_jdc: 'Teil 1: Shanghai auf 10–15 (Single, Double und Triple in einer Aufnahme = +100). Teil 2: je ein Dart auf D1–D20 (je 50) und Bull (100). Teil 3: Shanghai auf 15–20.',
+    h_smart: 'Aufgaben zu je drei Aufnahmen, für jeden nach seinen bisherigen Würfen ausgesucht. 0 bis 3 Sterne je Aufgabe, die meisten Sterne gewinnen. Großer Bildschirm: Link auf der Fernseher-Karte.',
     h_singles: 'Je eine Aufnahme auf 1–20, dann Bull. Single 1, Double 2, Triple 3 Punkte. Höchstens 186.',
     h_bermuda: 'Ziele 12, 13, 14, beliebiges Double, 15, 16, 17, beliebiges Triple, 18, 19, 20, Bull, Bullseye. Start bei 0 – kein Treffer halbiert deine Punkte.',
     h_rtw: 'Triff 1 bis 20 – auf-, absteigend oder zufällig –, dann Bull. Jeder Treffer zählt seine Punkte, der nächste Dart zielt schon auf die nächste Zahl. Wer zuerst Bull trifft, gewinnt.',
@@ -1262,13 +1264,13 @@ ha-card{padding:14px 14px 16px;container-type:inline-size}
   const BOTS = [20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
   // order inside a group = order of the tiles in the lobby
   const GRUPPE = { x01: 'x01', cricket: 'cricket', wild_mouse: 'cricket', mickey: 'cricket',
-    atc: 'training', doppel: 'training', bobs27: 'training', checkout121: 'training', checkout: 'training', catch40: 'training', jdc: 'training', singles: 'training',
+    atc: 'training', doppel: 'training', bobs27: 'training', checkout121: 'training', checkout: 'training', catch40: 'training', jdc: 'training', singles: 'training', smart: 'training',
     shanghai: 'party', killer: 'party', halve_it: 'party', golf: 'party', baseball: 'party', highscore: 'party',
     bermuda: 'party', rtw: 'party', gotcha: 'party', nine_lives: 'party', football: 'party', scram: 'party' };
   const ART_ICON = { x01: 'mdi:numeric', cricket: 'mdi:grid', training: 'mdi:dumbbell', party: 'mdi:party-popper',
     wild_mouse: 'mdi:rodent', mickey: 'mdi:mouse-variant',
     atc: 'mdi:clock-outline', bobs27: 'mdi:numeric-2-circle-outline', doppel: 'mdi:circle-double', checkout121: 'mdi:flag-checkered', highscore: 'mdi:trending-up',
-    checkout: 'mdi:flag-outline', catch40: 'mdi:hand-back-right-outline', jdc: 'mdi:medal-outline', singles: 'mdi:numeric-1-circle-outline',
+    checkout: 'mdi:flag-outline', catch40: 'mdi:hand-back-right-outline', jdc: 'mdi:medal-outline', singles: 'mdi:numeric-1-circle-outline', smart: 'mdi:brain',
     shanghai: 'mdi:dice-multiple-outline', killer: 'mdi:skull-outline', halve_it: 'mdi:division', golf: 'mdi:golf', baseball: 'mdi:baseball',
     bermuda: 'mdi:triangle-outline', rtw: 'mdi:earth', gotcha: 'mdi:hand-pointing-right', nine_lives: 'mdi:cat', football: 'mdi:soccer', scram: 'mdi:swap-horizontal-bold' };
   // players per game: [min, max]
@@ -1290,6 +1292,7 @@ ha-card{padding:14px 14px 16px;container-type:inline-size}
     checkout: [['runden', [[5, '5'], [10, '10'], [20, '20']]]],
     bermuda: [['variante', [['mit_halbieren', 'halve_on'], ['ohne_halbieren', 'halve_off']]]],
     rtw: [['variante', [['auf', 'o_up'], ['ab', 'o_down'], ['zufall', 'z_random']]]],
+    smart: [['runden', [[4, '4'], [6, '6'], [10, '10']]]],
     gotcha: [['zielwert', [[101, '101'], [301, '301'], [501, '501']]], ['variante', [['straight', 'Straight'], ['double', 'Double'], ['master', 'Master']]]],
     nine_lives: [['leben', [[1, '1'], [3, '3'], [5, '5']]]],
     football: [['zielwert', [[5, '5'], [10, '10']]]]
@@ -1297,7 +1300,7 @@ ha-card{padding:14px 14px 16px;container-type:inline-size}
   const OPT_TITEL = { variante: 'variant', zahlen: 'numbers', runden: 'rounds', leben: 'lives', zielwert: 'target' };
   const OPT_TITEL_ART = { 'gotcha:variante': 'checkout', 'football:zielwert': 'goals', 'rtw:variante': 'order', 'bermuda:variante': 'on_miss', 'wild_mouse:variante': 'three_bed', 'golf:runden': 'holes' };
   const OPT_STANDARD = { variante: { cricket: 'standard', atc: 'single', wild_mouse: 'mit_3b', bermuda: 'mit_halbieren', rtw: 'auf', gotcha: 'straight' },
-    runden: { checkout121: 10, highscore: 8, shanghai: 7, golf: 9, checkout: 10 }, zielwert: { gotcha: 301, football: 10 } };
+    runden: { checkout121: 10, highscore: 8, shanghai: 7, golf: 9, checkout: 10, smart: 6 }, zielwert: { gotcha: 301, football: 10 } };
   // marks in cricket: /, X, circled X
   const MARK = ['', '<svg viewBox="0 0 24 24"><path d="M6 19L18 5"/></svg>', '<svg viewBox="0 0 24 24"><path d="M6 19L18 5M6 5l12 14"/></svg>',
     '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 16.5l9-9M7.5 7.5l9 9"/></svg>'];
@@ -3394,12 +3397,12 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
   customElements.define('autodarts-caller-card', AutodartsCallerCard);
 
   /* ---------- TV card: the scoreboard on Fire TV, Google TV or any browser ---------- */
-  Object.assign(TEXTE.en, { live_full: 'Live view in full screen', tv_fx: 'Effects', tv_fx_voll: 'Full', tv_fx_leicht: 'Light', tv_fx_aus: 'Off', tv_fx_s: 'Light: fewer particles, no shaking or flashes – smoother on weaker TVs such as Fire TV sticks.', tv_title: 'TV', d_tv: 'Shows the game big on the TV, with clock and ranking in between', tv_sub_none: 'No TV chosen yet', tv_show: 'Show on TV', tv_stop: 'Take off TV', tv_pick: 'Which TV?', tv_auto: 'Show by itself when a game starts', tv_auto_s: 'The TV switches on and opens the scoreboard', tv_link: 'Link for any browser', tv_copy: 'Copy', tv_open: 'Open', tv_new: 'New link', tv_new_q: 'Old link stops working – sure?', tv_copied: 'Link copied',
+  Object.assign(TEXTE.en, { tr_hint: 'Big page for the screen at the board. With this link one can also start and stop a training without a login.', live_full: 'Live view in full screen', tv_fx: 'Effects', tv_fx_voll: 'Full', tv_fx_leicht: 'Light', tv_fx_aus: 'Off', tv_fx_s: 'Light: fewer particles, no shaking or flashes – smoother on weaker TVs such as Fire TV sticks.', tv_title: 'TV', d_tv: 'Shows the game big on the TV, with clock and ranking in between', tv_sub_none: 'No TV chosen yet', tv_show: 'Show on TV', tv_stop: 'Take off TV', tv_pick: 'Which TV?', tv_auto: 'Show by itself when a game starts', tv_auto_s: 'The TV switches on and opens the scoreboard', tv_link: 'Link for any browser', tv_copy: 'Copy', tv_open: 'Open', tv_new: 'New link', tv_new_q: 'Old link stops working – sure?', tv_copied: 'Link copied',
     tv_none: 'No suitable TV found yet. Add it in Home Assistant first:', tv_firetv: 'Fire TV and Android TV: integration "Android Debug Bridge"', tv_gtv: 'Google TV: integration "Android TV Remote"',
     tv_hint: 'Between games the TV shows the clock, the ranking and the last games. The link works without login – share it only at home.', tv_sent: 'Sent to the TV', tv_off: 'off', tv_on_state: 'on', tv_preview: 'Preview', settings_title: 'Settings', d_settings: 'All DartNest settings behind clear buttons: board, lights, caller, TV',
     m_board: 'Board', m_board_s: 'Cameras, calibration, power', m_lights_s: 'Lights at 180, checkout …', m_caller_s: 'Speakers, voice, walk-on songs', m_tv_s: 'Scoreboard and clock on the TV', online: 'online', offline: 'offline', n_tv: '{n} TV',
     tv_board: 'Show the dartboard', tv_board_s: 'Next to the score, with the darts of the visit', tv_v_g: 'Drawn', tv_v_c: 'Camera {n}', tv_v_hint: 'The camera image appears while the board detects darts, otherwise the drawn board.', tv_board_on: 'Dartboard on the TV' });
-  Object.assign(TEXTE.de, { live_full: 'Live-Anzeige im Vollbild', tv_fx: 'Effekte', tv_fx_voll: 'Voll', tv_fx_leicht: 'Leicht', tv_fx_aus: 'Aus', tv_fx_s: 'Leicht: weniger Teilchen, kein Wackeln und Blitzen – flüssiger auf schwächeren Fernsehern wie Fire-TV-Sticks.', tv_title: 'Fernseher', d_tv: 'Zeigt das Spiel groß auf dem Fernseher, dazwischen Uhr und Rangliste', tv_sub_none: 'Noch kein Fernseher gewählt', tv_show: 'Auf dem Fernseher zeigen', tv_stop: 'Vom Fernseher nehmen', tv_pick: 'Welcher Fernseher?', tv_auto: 'Von selbst zeigen, wenn ein Spiel startet', tv_auto_s: 'Der Fernseher geht an und öffnet die Anzeige', tv_link: 'Link für jeden Browser', tv_copy: 'Kopieren', tv_open: 'Öffnen', tv_new: 'Neuer Link', tv_new_q: 'Alter Link geht dann nicht mehr – sicher?', tv_copied: 'Link kopiert',
+  Object.assign(TEXTE.de, { tr_hint: 'Große Seite für den Bildschirm am Board. Mit diesem Link lässt sich ein Training auch ohne Anmeldung starten und beenden.', live_full: 'Live-Anzeige im Vollbild', tv_fx: 'Effekte', tv_fx_voll: 'Voll', tv_fx_leicht: 'Leicht', tv_fx_aus: 'Aus', tv_fx_s: 'Leicht: weniger Teilchen, kein Wackeln und Blitzen – flüssiger auf schwächeren Fernsehern wie Fire-TV-Sticks.', tv_title: 'Fernseher', d_tv: 'Zeigt das Spiel groß auf dem Fernseher, dazwischen Uhr und Rangliste', tv_sub_none: 'Noch kein Fernseher gewählt', tv_show: 'Auf dem Fernseher zeigen', tv_stop: 'Vom Fernseher nehmen', tv_pick: 'Welcher Fernseher?', tv_auto: 'Von selbst zeigen, wenn ein Spiel startet', tv_auto_s: 'Der Fernseher geht an und öffnet die Anzeige', tv_link: 'Link für jeden Browser', tv_copy: 'Kopieren', tv_open: 'Öffnen', tv_new: 'Neuer Link', tv_new_q: 'Alter Link geht dann nicht mehr – sicher?', tv_copied: 'Link kopiert',
     tv_none: 'Noch kein passender Fernseher gefunden. Zuerst in Home Assistant hinzufügen:', tv_firetv: 'Fire TV und Android TV: Integration „Android Debug Bridge“', tv_gtv: 'Google TV: Integration „Android TV Remote“',
     tv_hint: 'Zwischen den Spielen zeigt der Fernseher Uhr, Rangliste und die letzten Spiele. Der Link geht ohne Anmeldung – nur zu Hause weitergeben.', tv_sent: 'An den Fernseher geschickt', tv_off: 'aus', tv_on_state: 'an', tv_preview: 'Vorschau', settings_title: 'Einstellungen', d_settings: 'Alle DartNest-Einstellungen hinter klaren Knöpfen: Board, Licht, Ansager, Fernseher',
     m_board: 'Board', m_board_s: 'Kameras, Kalibrierung, Strom', m_lights_s: 'Licht bei 180, Checkout …', m_caller_s: 'Lautsprecher, Stimme, Einlaufmusik', m_tv_s: 'Spielstand und Uhr auf dem Fernseher', online: 'online', offline: 'offline', n_tv: '{n} Fernseher',
@@ -3503,8 +3506,11 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
         '<div class="link feld"><code>' + esc(tv.url) + '</code><button class="feld" data-act="kopie"><ha-icon icon="mdi:content-copy"></ha-icon>' + t('tv_copy') + '</button></div>' +
         '<button class="neuer feld" data-act="neu" data-lbl="' + t('tv_new') + '"><ha-icon icon="mdi:link-variant-off" style="--mdc-icon-size:16px"></ha-icon><span class="lbl">' + t('tv_new') + '</span></button>' +
         '<div class="klein">' + t('tv_hint') + '</div>' +
+        '<div class="titel"><ha-icon icon="mdi:brain"></ha-icon>' + t('a_smart') + '</div>' +
+        '<div class="link feld"><code>' + esc(tv.url ? tv.url + '/training' : '') + '</code><button class="feld" data-act="oeffnen" data-weg="/training"><ha-icon icon="mdi:open-in-new"></ha-icon>' + t('tv_open') + '</button><button class="feld" data-act="kopie" data-weg="/training"><ha-icon icon="mdi:content-copy"></ha-icon>' + t('tv_copy') + '</button></div>' +
+        '<div class="klein">' + t('tr_hint') + '</div>' +
         '<div class="titel"><ha-icon icon="mdi:broadcast"></ha-icon>' + t('ov_title') + '</div>' +
-        '<div class="link feld"><code>' + esc(tv.url ? tv.url + '/overlay' : '') + '</code><button class="feld" data-act="kopie" data-ov="1"><ha-icon icon="mdi:content-copy"></ha-icon>' + t('tv_copy') + '</button></div>' +
+        '<div class="link feld"><code>' + esc(tv.url ? tv.url + '/overlay' : '') + '</code><button class="feld" data-act="kopie" data-weg="/overlay"><ha-icon icon="mdi:content-copy"></ha-icon>' + t('tv_copy') + '</button></div>' +
         '<div class="klein">' + t('ov_hint') + '</div>';
       this._setze(s);
       const f = this._r.querySelector('.tvbild iframe'), b = this._r.querySelector('.tvbild');
@@ -3521,10 +3527,10 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       if (act === 'tvfx') { this._fxs = b.dataset.v; this._alt = null; this._zeichnen(); this._setzen({ effekte: this._fxs }); return; }
       if (act === 'alle') { this._alle = !(this._alle != null ? this._alle : !!tv.alle); this._alt = null; this._zeichnen(); this._setzen({ alle: this._alle }); return; }
       if (act === 'ansicht') { this._tvAns = b.dataset.v; this._alt = null; this._zeichnen(); this._setzen({ ansicht: this._tvAns }); return; }
-      if (act === 'oeffnen') { if (tv.url) window.open(new URL(tv.url).pathname, '_blank', 'noopener'); return; }
+      if (act === 'oeffnen') { if (tv.url) window.open(new URL(tv.url).pathname + (b.dataset.weg || ''), '_blank', 'noopener'); return; }
       if (act === 'kopie') {
         if (!tv.url) return;
-        const fertig = () => meldung(this, t('tv_copied')), url = tv.url + (b.dataset.ov ? '/overlay' : '');
+        const fertig = () => meldung(this, t('tv_copied')), url = tv.url + (b.dataset.weg || '');
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(fertig, () => window.prompt('', url));
         else window.prompt('', url);
         return;

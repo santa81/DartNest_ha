@@ -11,13 +11,13 @@ from __future__ import annotations
 import random
 from typing import Any, ClassVar
 
-from . import x01
+from . import smart, x01
 
 GRUPPEN = {
     "x01": "x01",
     "cricket": "cricket", "wild_mouse": "cricket", "mickey": "cricket",
     "atc": "training", "bobs27": "training", "doppel": "training", "checkout121": "training", "checkout": "training",
-    "catch40": "training", "jdc": "training", "singles": "training",
+    "catch40": "training", "jdc": "training", "singles": "training", "smart": "training",
     "shanghai": "party", "killer": "party", "halve_it": "party", "golf": "party", "baseball": "party", "highscore": "party",
     "bermuda": "party", "rtw": "party", "gotcha": "party", "nine_lives": "party", "football": "party", "scram": "party",
 }
@@ -55,6 +55,10 @@ class Art:
         self.fertig = [False] * n
         self.wer_wirft = -1  # wer gerade wirft und wie viele Darts er noch hat (für Checkout-Wege)
         self.noch_darts = 3
+        self.wurf: dict[str, Any] = {}  # der Dart, der gerade gezählt wird (mit Position)
+
+    def vorbereiten(self, spieler: list[dict[str, Any]]) -> None:
+        """Einmal vor dem Spiel, mit den Spielern (z. B. deren Trainingsstand)."""
 
     def darts_frei(self, p: int) -> int:
         """Darts, die Spieler p in dieser Aufnahme noch hat (3, wenn er nicht dran ist)."""
@@ -723,6 +727,66 @@ class Singles(Art):
         return "D25" if z == 25 else f"T{z}"
 
 
+class SmartTraining(Art):
+    """Smart-Training: Aufgaben zu je drei Aufnahmen, für jeden Spieler nach seinem Können ausgesucht (smart.py).
+
+    Jede Aufgabe bringt 0 bis 3 Sterne, gemessen an dem, was der Spieler sonst trifft: So können
+    ungleich starke Spieler gegeneinander antreten. Die meisten Sterne gewinnen.
+    """
+
+    def __init__(self, e: dict[str, Any], n: int, seed: str) -> None:
+        super().__init__(e, n, seed)
+        self.bloecke = max(2, min(int(e.get("runden") or smart.BLOECKE_STANDARD), 12))
+        self.runden = self.bloecke * smart.AUFNAHMEN_JE_BLOCK
+        self.grundlage: list[dict[str, Any] | None] = [None] * n
+
+    def vorbereiten(self, spieler: list[dict[str, Any]]) -> None:
+        self.grundlage = [s.get("smart") for s in spieler]
+
+    def leg_start(self) -> None:
+        super().leg_start()
+        self.plan = [smart.Plan(g, self.bloecke) for g in self.grundlage]
+        self.gezeigt = [0] * self.n
+
+    def ziel(self, p: int) -> str | None:
+        return None if self.fertig[p] else str(self.plan[p].block["z"])
+
+    def visit_start(self, p: int) -> None:
+        super().visit_start(p)
+        self.gezeigt[p] = len(self.plan[p].bloecke) - 1
+
+    def dart(self, p: int, f: str, k: int) -> bool:
+        self.visit_punkte += self.plan[p].dart(f, self.wurf)
+        return False
+
+    def visit_ende(self, p: int, felder: list[str]) -> None:
+        super().visit_ende(p, felder)
+        block = self.plan[p].aufnahme_ende(weiter=not self.fertig[p])
+        if block:
+            self.score[p] += block["s"]
+            self.tags.append(f"sterne:{block['s']}")
+            if block["rekord"]:
+                self.tags.append("rekord")
+
+    def bester(self) -> int:
+        """Gleich viele Sterne: Wer mehr über seinem Soll liegt."""
+        return min(range(self.n), key=lambda p: (-self.score[p], -sum(b["p"] / b["soll"] for b in self.plan[p].bloecke), p))
+
+    def extra(self, p: int) -> dict[str, Any]:
+        plan = self.plan[p]
+        # solange die Darts noch stecken, bleibt die Aufgabe stehen, zu der sie gehören
+        nr = self.gezeigt[p] if p == self.wer_wirft and not self.noch_darts else len(plan.bloecke) - 1
+        aus: dict[str, Any] = {"block": plan.bloecke[nr], "nr": nr + 1, "von": self.bloecke, "summe": self.score[p],
+                               "sterne": [b["s"] for b in plan.bloecke if b["s"] is not None], "neu": plan.neu}
+        if self.fertig[p]:
+            aus |= {"ziele": plan.ziele(), "richtung": plan.richtung(), "tipp": plan.tipp()}
+        return {"smart": aus}
+
+    def bot_ziel(self, p: int, uebrig: int) -> str:
+        z = self.ziel(p) or "S20"
+        return "D25" if z == "B" else z
+
+
 # ---------- Partyspiele ----------
 
 class Shanghai(Art):
@@ -1258,7 +1322,7 @@ class Scram(Art):
 ARTEN: dict[str, type[Art]] = {
     "cricket": Cricket, "wild_mouse": WildMouse, "mickey": MickeyMouse,
     "atc": RundT, "bobs27": Bobs27, "doppel": Doppel, "checkout121": Checkout121, "checkout": CheckoutTraining,
-    "catch40": Catch40, "jdc": JDC, "singles": Singles,
+    "catch40": Catch40, "jdc": JDC, "singles": Singles, "smart": SmartTraining,
     "highscore": Highscore, "shanghai": Shanghai, "killer": Killer, "halve_it": HalveIt, "golf": Golf, "baseball": Baseball,
     "bermuda": Bermuda, "rtw": RundUmDieWelt, "gotcha": Gotcha, "nine_lives": NineLives, "football": Fussball, "scram": Scram,
 }
@@ -1282,6 +1346,7 @@ def auswerten(spiel: dict[str, Any]) -> dict[str, Any]:
     reihe = spiel.get("reihenfolge") or list(range(n))
     legs_ziel = max(1, int(e.get("legs") or 1))
     art = ARTEN[art_id](e, n, str(spiel.get("id") or ""))
+    art.vorbereiten(spieler)
     art.leg_start()
     st = [_leer_stat() for _ in range(n)]
     legs = [0] * n
@@ -1308,6 +1373,7 @@ def auswerten(spiel: dict[str, Any]) -> dict[str, Any]:
         stopp = False
         for k, dart in enumerate(aufn["d"][:3]):
             felder.append(dart["f"])
+            art.wurf = dart
             if art.dart(p, dart["f"], k):
                 stopp = True
                 break

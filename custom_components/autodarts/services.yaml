@@ -10,11 +10,11 @@ spiel_starten:
           integration: autodarts
     spiel:
       name: Spielart
-      description: "x01; Cricket: cricket, wild_mouse, mickey; Training: atc (Rund um die Uhr), bobs27, doppel, checkout121, checkout, catch40, jdc, singles; Party: highscore (Count-Up), shanghai, killer, halve_it, golf, baseball, bermuda, rtw (Round the World), gotcha, nine_lives, football, scram (genau 2 Spieler)"
+      description: "x01; Cricket: cricket, wild_mouse, mickey; Training: atc (Rund um die Uhr), bobs27, doppel, checkout121, checkout, catch40, jdc, singles, smart (Smart-Training); Party: highscore (Count-Up), shanghai, killer, halve_it, golf, baseball, bermuda, rtw (Round the World), gotcha, nine_lives, football, scram (genau 2 Spieler)"
       example: cricket
       selector:
         select:
-          options: ["x01", "cricket", "wild_mouse", "mickey", "atc", "bobs27", "doppel", "checkout121", "checkout", "catch40", "jdc", "singles", "highscore", "shanghai", "killer", "halve_it", "golf", "baseball", "bermuda", "rtw", "gotcha", "nine_lives", "football", "scram"]
+          options: ["x01", "cricket", "wild_mouse", "mickey", "atc", "bobs27", "doppel", "checkout121", "checkout", "catch40", "jdc", "singles", "smart", "highscore", "shanghai", "killer", "halve_it", "golf", "baseball", "bermuda", "rtw", "gotcha", "nine_lives", "football", "scram"]
     variante:
       name: Variante
       description: "Cricket: standard, cut_throat, no_score. Wild Mouse: ohne_3b. Rund um die Uhr: single, double, triple. Round the World: auf, ab, zufall. Bermuda: ohne_halbieren. Gotcha: straight, double, master (Finish)."

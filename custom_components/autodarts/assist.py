@@ -91,6 +91,7 @@ SPIELE: list[tuple[str, dict[str, Any]]] = [
     (r"scram|скрам", {"spiel": "scram"}),
     (r"catch ?(40|forty|vierzig)", {"spiel": "catch40"}),
     (r"jdc", {"spiel": "jdc"}),
+    (r"smart", {"spiel": "smart"}),
     (r"singles|einzel|синглы", {"spiel": "singles"}),
     (r"checkout|finish|чекаут", {"spiel": "checkout"}),
     (r"cricket|крикет", {"spiel": "cricket"}),

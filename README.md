@@ -39,7 +39,7 @@
 <table>
   <tr>
     <td width="33%" valign="top"><h3>🧩 Ready in two minutes</h3>Install, confirm the board that Home Assistant finds by itself – done. A new <b>DartNest</b> entry in the sidebar holds every screen. Nothing to configure, no YAML, no dashboard to build.</td>
-    <td width="33%" valign="top"><h3>🎯 A real darts night</h3>29 games – X01, Cricket, training and party – for 1–8 players and bots, a caller with walk-on songs, stadium effects on a 180 and your lights flashing along.</td>
+    <td width="33%" valign="top"><h3>🎯 A real darts night</h3>30 games – X01, Cricket, training and party – for 1–8 players and bots, a caller with walk-on songs, stadium effects on a 180 and your lights flashing along.</td>
     <td width="33%" valign="top"><h3>🏠 Stays at home</h3>Talks only to the board PC in your own network. No cloud, no account, no subscription. Players and statistics never leave your Home Assistant.</td>
   </tr>
 </table>
@@ -60,7 +60,7 @@ Big scores, average, checkout ways and every dart where it landed. ✏️ Tap an
 
 <p align="center"><img src="https://raw.githubusercontent.com/Wadim-dev/DartNest_ha/main/docs/images/games.png" alt="29 games in four groups" width="900"></p>
 
-| X01 | Cricket (8) | Training (8) | Party (12) |
+| X01 | Cricket (8) | Training (9) | Party (12) |
 |---|---|---|---|
 | 101 – 901<br>double / master in and out<br>legs and sets<br>teams · handicap<br>50/50 bull · round limit | Cricket · Cut-Throat · No Score<br>Tactics · Random · Hidden<br>Wild Mouse · Mickey Mouse | Around the Clock · Doubles<br>Singles · Bob's 27<br>121 Checkout · Checkout Training<br>Catch 40 · JDC Challenge | Count-Up · Shanghai · Killer<br>Halve-It · Bermuda · Golf<br>Baseball · Round the World<br>Gotcha · Nine Lives · Football · Scram |
 
@@ -232,11 +232,22 @@ All games run completely inside Home Assistant, for 1–8 players, people and bo
 | Around the Clock | `atc` | 1 to 20, then bull; first through wins | `variante`: `single` (any segment), `double`, `triple` |
 | Doubles | `doppel` | Three darts at every double, one point per hit | – |
 | Singles | `singles` | One visit at every number 1–20 and bull; single 1, double 2, treble 3 points | – |
+| Smart training | `smart` | Tasks of three visits each, picked for every player by what they hit so far: whole numbers first, the treble once a number is safe, now and then a double or the bull. 0 to 3 stars per task, most stars win. See [Smart training](#smart-training) | `runden` (tasks per player, 2–12, default 6) |
 | Bob's 27 | `bobs27` | Start 27; three darts at D1 … D20 and bull; hits add, no hit subtracts; below 0 you are out | – |
 | 121 Checkout | `checkout121` | Nine darts to check out (double out); done +1, missed −1 | `runden` (attempts, default 10) |
 | Checkout Training | `checkout` | Random finishes from 2 to 170, three visits each (double out); everyone gets the same finishes; most checkouts win | `runden` (default 10) |
 | Catch 40 | `catch40` | Finishes 61 to 100, two visits each; 3 points with two darts, 2 with three, 1 in the second visit | – |
 | JDC Challenge | `jdc` | Shanghai 10–15, one dart at every double and bull, Shanghai 15–20 – the junior darts test with 57 darts | – |
+
+#### Smart training
+
+A big page of its own for the screen at the board: open **Smart training** on the TV card, or copy its link from there (the link of the TV page + `/training`). Pick the players and the length there and go; the board fills the screen, the target glows yellow and is written in huge figures next to it.
+
+- **Fits everyone.** The goal of each task comes from what the player hits otherwise, so uneven players can train against each other. The first training only measures.
+- **Thinks along.** Weak numbers come up more often, strong ones in between, and at the end the task that went worst comes back for a revenge.
+- **Result.** Hits per target compared with last time, records, the wrong number hit most, in which direction the darts drift (from the positions of the board) and what to work on next.
+
+Everything is calculated in Home Assistant, nothing leaves it. The last 60 trainings of each player are kept. The page works without a login: whoever has the secret link can also start and stop a training, undo a throw and add a player, but nothing else. A new link on the TV card locks out the old one.
 
 **Party**
 
@@ -812,7 +823,7 @@ Private project, no outside contributions. The code meets all rules of the Home 
 
 **Was drin ist**
 
-- **Spielen:** 29 Spiele: X01, 8 Cricket-Spiele (u. a. Tactics, Verdeckt, Wild Mouse, Mickey Mouse), 8 Trainings (u. a. Catch 40, JDC, Checkout-Training) und 12 Partyspiele (u. a. Gotcha, Fußball, Scram, Nine Lives, Bermuda) für 1–8 Spieler, Bots und 2er-Teams, mit Regeltext, Ziel auf der Scheibe, Korrektur per Antippen und Bull-Off. Ohne Kameras erscheint von selbst ein Tastenfeld.
+- **Spielen:** 30 Spiele: X01, 8 Cricket-Spiele (u. a. Tactics, Verdeckt, Wild Mouse, Mickey Mouse), 9 Trainings (u. a. Smart-Training mit Aufgaben nach Maß: Link der Fernseher-Seite + `/training`, Catch 40, JDC, Checkout-Training) und 12 Partyspiele (u. a. Gotcha, Fußball, Scram, Nine Lives, Bermuda) für 1–8 Spieler, Bots und 2er-Teams, mit Regeltext, Ziel auf der Scheibe, Korrektur per Antippen und Bull-Off. Ohne Kameras erscheint von selbst ein Tastenfeld.
 - **Feiern:** Stadion-Effekte bei 180, Checkout und Matchgewinn; Töne über die Lautsprecher bei jedem Dart (je besser, desto größer), Fanfare und Publikum bei großen Würfen, Herzschlag, wenn der Nächste auschecken kann; Ansager in allen Spielarten mit Einlaufmusik je Spieler über Lautsprecher, Handy oder beides, mit Meisterschafts-Pack (Bühnen-Ansager-Stimme per Knopfdruck, jeder Punkte-Ton per Spracherkennung geprüft) oder eigenen Tönen; 18 Lichteffekte plus WLED-Effekte und -Presets per Klick.
 - **Besser werden:** Average, First 9, Checkout-Quote, Wertung, Trend, Abzeichen, direkter Vergleich, Rangliste und die **Zielhilfe** – wo du mit deiner Streuung am meisten triffst.
 - **Turniere:** K.-o. (3–32 Spieler), Doppel-K.-o. mit Verliererrunde (3–16), Gruppen + K.-o. (6–32) oder Liga (3–10), auch als 2er-Teams oder mit Handicap.

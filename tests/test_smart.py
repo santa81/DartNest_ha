@@ -1,0 +1,170 @@
+"""Smart training: choice of tasks, stars, memory of a player, direction, page with buttons."""
+
+from __future__ import annotations
+
+from datetime import date
+import json
+import random
+
+from homeassistant.core import HomeAssistant
+import pytest
+
+from custom_components.autodarts import smart, spielarten, x01
+
+from .test_fernseher import _token, mit_http  # noqa: F401
+from .test_spiel import SPIEL, _attr, _board, _dienst, _spieler
+
+HEUTE = date(2026, 12, 25)
+
+
+def _spiel(grundlagen: list, bloecke: int = 6) -> dict:
+    return {
+        "id": "abc", "phase": "laeuft", "aufnahmen": [], "reihenfolge": list(range(len(grundlagen))),
+        "einstellungen": {"spiel": "smart", "runden": bloecke, "legs": 1, "sets": 0},
+        "spieler": [{"id": str(i), "name": f"S{i}", "smart": g} for i, g in enumerate(grundlagen)],
+    }
+
+
+def _durchspielen(spiel: dict, wurf) -> dict:
+    """Play to the end; `wurf(player, target)` gives a field or a complete dart."""
+    stand = spielarten.auswerten(spiel)
+    for _ in range(500):
+        if stand["gewinner"] is not None:
+            return stand
+        p = stand["am_zug"]
+        ziel = stand["spieler"][p]["smart"]["block"]["z"]
+        d = [wurf(p, ziel) for _ in range(3)]
+        spiel["aufnahmen"].append({"p": p, "d": [x if isinstance(x, dict) else {"f": x, "q": "hand"} for x in d], "zu": True})
+        stand = spielarten.auswerten(spiel)
+    pytest.fail("the training does not end")
+
+
+def _treffer(ziel: str) -> str:
+    return "D25" if ziel == "B" else ziel
+
+
+@pytest.mark.parametrize(("ziel", "feld", "erwartet"), [
+    ("S20", "S20", (1, True)), ("S20", "T20", (1, True)), ("S20", "D20", (1, True)), ("S20", "S5", (0, False)), ("S20", "M", (0, False)),
+    ("T20", "T20", (3, True)), ("T20", "S20", (1, False)), ("D16", "D16", (3, True)), ("D16", "S16", (1, False)), ("D16", "D8", (0, False)),
+    ("B", "D25", (3, True)), ("B", "S25", (2, True)), ("B", "S20", (0, False)), ("S2", "S20", (0, False)),
+])
+def test_punkte(ziel: str, feld: str, erwartet: tuple) -> None:
+    assert smart.punkte(ziel, feld) == erwartet
+
+
+def test_erstes_training_misst_ein() -> None:
+    stand = _durchspielen(_spiel([smart.basis({})]), lambda p, z: _treffer(z))
+    m = stand["spieler"][0]["smart"]
+    assert m["neu"] and [z["z"] for z in m["ziele"]] == list(smart.EINMESSEN[:6])
+    assert m["sterne"] == [3] * 6 and m["summe"] == 18
+    # a new player starts with whole numbers, never with a treble
+    assert m["ziele"][0]["z"] == "S20" and all(z["z"][0] != "T" for z in m["ziele"])
+
+
+def test_schwache_zahlen_kommen_dran_und_triple_erst_wenn_sicher() -> None:
+    profil = {"smart": [{"id": "x", "t": "2026-12-24", "s": 5, "b": 6, "z": {
+        "S20": [27, 20, 8], "S19": [27, 3, 2], "S18": [27, 9, 4], "S17": [27, 10, 4], "S16": [27, 10, 4], "S15": [27, 10, 4]}}]}
+    plan = smart.Plan(smart.basis(profil), 6)
+    assert (plan.block["z"], plan.block["grund"]) == ("S19", "schwach")
+    assert "T20" in plan.zahlen() and "S19" in plan.zahlen() and "S20" not in plan.zahlen()
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_zwei_ungleiche_spieler_bleiben_fair(seed: int) -> None:
+    """Each one is measured by himself: over several trainings the weaker player gets stars as well."""
+    zufall, koennen, profile, sterne = random.Random(seed), [0.2, 0.7], [{}, {}], [0, 0]
+    for runde in range(10):
+        spiel = _spiel([smart.basis(p) for p in profile], 6)
+        stand = _durchspielen(spiel, lambda p, z: _treffer(z) if zufall.random() < koennen[p] * (1 if z[0] == "S" else 0.4) else "M")
+        for p, prof in enumerate(profile):
+            m = stand["spieler"][p]["smart"]
+            assert len(m["sterne"]) == 6 and all(b["d"] % 9 == 0 for b in m["ziele"])
+            smart.nachtragen(prof, f"g{runde}", m, 1, HEUTE)
+            sterne[p] += m["summe"] if runde > 3 else 0
+    assert sterne[0] >= 20 and sterne[1] >= 20 and max(sterne) < 2.5 * min(sterne)
+
+
+def test_sitzung_merken_und_vergessen() -> None:
+    profil: dict = {}
+    stand = _durchspielen(_spiel([smart.basis(profil)], 4), lambda p, z: _treffer(z))
+    m = stand["spieler"][0]["smart"]
+    smart.nachtragen(profil, "a", m, 1, HEUTE)
+    smart.nachtragen(profil, "a", m, 1, HEUTE)  # never twice
+    assert len(profil["smart"]) == 1 and smart.basis(profil)["rekord"]["S20"] == 9 and smart.basis(profil)["letzte"]["S20"] == 1
+    smart.nachtragen(profil, "a", m, -1, HEUTE)
+    assert profil["smart"] == [] and smart.Plan(smart.basis(profil), 4).neu
+
+
+@pytest.mark.parametrize("ziel", ["S20", "S17", "T20", "D20", "B"])
+def test_richtung(ziel: str) -> None:
+    """Darts 15 mm to the right of the target are reported as "right" on the upper and the lower half of the board."""
+    plan = smart.Plan(None, 6)
+    zx, zy = x01.zielpunkt("D25" if ziel == "B" else ziel)
+    for i in range(20):
+        plan._abweichung(ziel, {"q": "board", "x": (zx + 15 + i % 3) / x01.R_D2, "y": zy / x01.R_D2})
+    rechts, hoch = plan.richtung()
+    assert 12 <= rechts <= 20 and hoch == 0
+    plan.dx.clear()
+    plan._abweichung(ziel, {"q": "hand", "x": 0.5, "y": 0.5})  # typed in: no real position
+    assert plan.richtung() == [0, 0] and not plan.dx
+
+
+async def test_spiel_mit_board(hass: HomeAssistant, geladen) -> None:
+    anna, ben = await _spieler(hass, "Anna", "Ben")
+    await _dienst(hass, "spiel_starten", spieler=[anna, ben], spiel="smart", runden=4)
+    assert _attr(hass, "art") == "smart"
+    _board(hass, geladen, [])
+    _board(hass, geladen, ["S20", "T20", "S5"])
+    b = _attr(hass, "spieler")[0]["smart"]["block"]
+    assert (b["z"], b["p"], b["t"], b["a"]) == ("S20", 2, 2, 1)
+    _board(hass, geladen, [])
+    assert _attr(hass, "am_zug") == 1
+    for _ in range(23):
+        for k in range(3):
+            await _dienst(hass, "wurf_aendern", dart=k, feld="S20")
+        await _dienst(hass, "weiter")
+        if hass.states.get(SPIEL).state == "finished":
+            break
+    assert hass.states.get(SPIEL).state == "finished"
+    profil = geladen.runtime_data.spiel.daten["profil"]
+    assert len(profil[anna]["smart"]) == len(profil[ben]["smart"]) == 1
+    await _dienst(hass, "rueckgaengig")
+    assert not profil[anna]["smart"] and hass.states.get(SPIEL).state == "running"
+
+
+async def test_seite(hass: HomeAssistant, mit_http, hass_client_no_auth) -> None:  # noqa: F811
+    client = await hass_client_no_auth()
+    url = f"/autodarts/tv/{_token(hass)}/training"
+    for falsch in ("", "/live"):
+        assert (await client.get("/autodarts/tv/falsch/training" + falsch)).status == 404
+    assert (await client.post("/autodarts/tv/falsch/training/aktion", json={"aktion": "ende"})).status == 404
+    r = await client.get(url)
+    assert r.status == 200 and "Smart-Training" in await r.text()
+
+    async def aktion(**d) -> tuple[int, dict]:
+        r = await client.post(url + "/aktion", json=d)
+        return r.status, await r.json() if r.content_type == "application/json" else {}
+
+    assert await aktion(aktion="spieler", name="Anna") == (200, {"ok": True})
+    assert await aktion(aktion="spieler", name="Anna") == (400, {"fehler": "name_exists"})
+    assert (await aktion(aktion="spieler", name="Ben"))[0] == 200
+    r = await client.get(url + "/live")
+    d = json.loads((await r.content.readuntil(b"\n\n")).decode()[6:])
+    r.close()
+    assert [s["name"] for s in d["spieler"]] == ["Anna", "Ben"] and set(d["spieler"][0]) == {"id", "name", "trainings", "letzte"}
+    ids = [s["id"] for s in d["spieler"]]
+    assert (await aktion(aktion="start", spieler=[], bloecke=4))[0] in (200, 400)
+    for unsinn in ({"aktion": "start", "spieler": "x"}, {"aktion": "start", "spieler": ["gibtsnicht"]}, {"aktion": "board_neustart"}, {}):
+        assert (await aktion(**unsinn))[0] == 400
+    assert await aktion(aktion="start", spieler=ids, bloecke=4) == (200, {"ok": True})
+    assert _attr(hass, "art") == "smart" and _attr(hass, "spieler")[1]["smart"]["von"] == 4
+    assert (await aktion(aktion="weiter"))[0] == 200
+    assert (await aktion(aktion="zurueck"))[0] == 200
+    assert (await aktion(aktion="ende"))[0] == 200
+    # another game is none of the page's business
+    await _dienst(hass, "spiel_starten", spieler=ids, spiel="x01", startwert=301)
+    assert await aktion(aktion="ende") == (400, {"fehler": "no_game"})
+    assert hass.states.get(SPIEL).state == "running"
+    # no plain forms from other sites, no nonsense
+    assert (await client.post(url + "/aktion", data={"aktion": "ende"})).status == 415
+    assert (await client.post(url + "/aktion", data="[]", headers={"Content-Type": "application/json"})).status == 400

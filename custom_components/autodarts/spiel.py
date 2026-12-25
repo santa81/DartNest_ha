@@ -25,7 +25,7 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from . import auswertung, spielarten, turnier, x01
+from . import auswertung, smart, spielarten, turnier, x01
 from .board import AutodartsBoard, AutodartsError
 from .const import DOMAIN
 from .coordinator import ZustandKoordinator
@@ -656,6 +656,11 @@ class Spielleiter:
         einst = {k: e[k] for k in EINSTELLUNGEN}
         if e["spiel"] != "x01":
             einst["sets"] = 0
+        if e["spiel"] == "smart":
+            einst["legs"] = 1
+            for s in spieler:
+                if s.get("id"):
+                    s["smart"] = smart.basis(self.daten.get("profil", {}).get(s["id"], {}))
         bulloff = e["bull_off"] and len(spieler) > 1
         self.eigen["spiel"] = {
             "id": uuid.uuid4().hex[:8],
@@ -1083,7 +1088,7 @@ def _rund(v: Any) -> Any:
 
 ART_NAMEN = {"cricket": "Cricket", "wild_mouse": "Wild Mouse", "mickey": "Mickey Mouse",
              "atc": "Rund um die Uhr", "bobs27": "Bob's 27", "doppel": "Doppel-Training", "checkout121": "121 Checkout",
-             "checkout": "Checkout-Training", "catch40": "Catch 40", "jdc": "JDC Challenge", "singles": "Singles-Training",
+             "checkout": "Checkout-Training", "catch40": "Catch 40", "jdc": "JDC Challenge", "singles": "Singles-Training", "smart": "Smart-Training",
              "highscore": "Count-Up", "shanghai": "Shanghai", "killer": "Killer", "halve_it": "Halve-It", "golf": "Golf", "baseball": "Baseball",
              "bermuda": "Bermuda", "rtw": "Round the World", "gotcha": "Gotcha", "nine_lives": "Nine Lives", "football": "Fußball", "scram": "Scram"}
 
