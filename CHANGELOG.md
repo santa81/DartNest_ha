@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.42.1.2
+
+- **The TV page shows the smart training.** While a smart training runs, the open TV page changes to the big training page with the board and the target by itself, and back when another game starts or the training is cancelled. Before, it only showed the stars, without the target.
+
+**Deutsch**
+
+- **Die Fernseher-Seite zeigt das Smart-Training.** Läuft ein Smart-Training, wechselt die offene Fernseher-Seite von selbst auf die große Trainingsseite mit Scheibe und Ziel, und zurück, sobald ein anderes Spiel startet oder das Training abgebrochen wird. Bisher zeigte sie nur die Sterne, ohne das Ziel.
+
 ## 1.42.1.1
 
 - **Smart training.** A new training that picks tasks for every player by what they hit so far: whole numbers first, trebles once a number is safe, now and then a double or the bull. Stars instead of points keep uneven players level. With a big page of its own for the screen at the board (link of the TV page + `/training`) and a result that shows progress, records and in which direction the darts drift.

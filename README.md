@@ -241,7 +241,7 @@ All games run completely inside Home Assistant, for 1–8 players, people and bo
 
 #### Smart training
 
-A big page of its own for the screen at the board: open **Smart training** on the TV card, or copy its link from there (the link of the TV page + `/training`). Pick the players and the length there and go; the board fills the screen, the target glows yellow and is written in huge figures next to it.
+A big page of its own for the screen at the board: open **Smart training** on the TV card, or copy its link from there (the link of the TV page + `/training`). A TV page that is already open changes to it by itself while a smart training runs, and back when another game starts. Pick the players and the length there and go; the board fills the screen, the target glows yellow and is written in huge figures next to it.
 
 - **Fits everyone.** The goal of each task comes from what the player hits otherwise, so uneven players can train against each other. The first training only measures.
 - **Thinks along.** Weak numbers come up more often, strong ones in between, and at the end the task that went worst comes back for a revenge.
