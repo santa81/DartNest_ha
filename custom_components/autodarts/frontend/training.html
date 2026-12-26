@@ -250,6 +250,8 @@ input::placeholder{color:var(--grau)}
     S = String(D.sprache || 'de').startsWith('de') ? T.de : T.en;
     document.documentElement.lang = S === T.de ? 'de' : 'en'; document.title = S.titel;
     const a = D.spiel || {}, smart = a.art === 'smart';
+    // opened by the TV page: back to it as soon as there is no smart training to show
+    if (location.hash === '#tv' && !smart) { if (quelle) quelle.close(); location.replace(BASE.replace(/\/training$/, '')); return; }
     $('app').classList.remove('fertig');
     if (smart && a.phase === 'laeuft') spielen();
     else if (smart && a.phase === 'beendet' && schluss !== a.id) ende();

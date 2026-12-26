@@ -140,6 +140,8 @@ async def test_seite(hass: HomeAssistant, mit_http, hass_client_no_auth) -> None
     assert (await client.post("/autodarts/tv/falsch/training/aktion", json={"aktion": "ende"})).status == 404
     r = await client.get(url)
     assert r.status == 200 and "Smart-Training" in await r.text()
+    # the TV page changes to it by itself
+    assert "/training#tv" in await (await client.get(url.removesuffix("/training"))).text()
 
     async def aktion(**d) -> tuple[int, dict]:
         r = await client.post(url + "/aktion", json=d)

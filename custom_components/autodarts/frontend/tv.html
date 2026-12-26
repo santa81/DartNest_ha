@@ -1139,6 +1139,8 @@ body.spannung .vig{opacity:1}body.spannung.match .vig{background:radial-gradient
       let d; try { d = JSON.parse(e.data); } catch (x) { return; }
       // a new version was installed: load the new page
       if (d.version) { if (version === null) version = d.version; else if (version !== d.version) { location.reload(); return; } }
+      // the smart training has a page of its own; it comes back here when another game starts (#tv)
+      if (!OV && !/\/einzeln\/?$/.test(location.pathname) && d.spiel && d.spiel.art === 'smart' && d.spiel.phase === 'laeuft') { q.close(); location.replace(BASE + '/training#tv'); return; }
       D = d; document.body.classList.remove('weg');
       // after a break the game may be a different one: show it as it is, without effects for what was missed
       if (getrennt) { getrennt = false; kamAlt = null; if (Date.now() - wegSeit > 5000) erst = true; }
