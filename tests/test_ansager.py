@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import timedelta
+import os
 from unittest.mock import patch
 
 from homeassistant.components import media_source, tts  # noqa: F401  (loaded for patching)
@@ -742,6 +743,24 @@ def test_englisches_paket(tmp_path) -> None:
     with patch.object(ansager_modul, "_zu_wav", return_value=False):
         assert ansager_modul._auspacken(ansager_modul.PAKET, tmp_path / "b", "ffmpeg")
     assert ansager_modul._dateien(tmp_path / "b" / ansager_modul.PAKET_NAME)["180"] == "180.mp3"
+
+
+@pytest.mark.echtes_paket
+def test_paket_neue_namen(tmp_path) -> None:
+    """The names of an older pack are replaced, together with what was joined from them; own files stay."""
+    ordner = tmp_path / ansager_modul.PAKET_NAME
+    (ordner / ansager_modul.MIX).mkdir(parents=True)
+    for datei in ("name_linus.wav", "name_etienne.wav", "26.wav", f"{ansager_modul.MIX}/x.wav"):
+        (ordner / datei).write_bytes(b"old")
+    marke = tmp_path / ".dartnest_english"
+    marke.write_text("3", "utf-8")
+    spaeter = marke.stat().st_mtime + 60
+    os.utime(ordner / "name_etienne.wav", (spaeter, spaeter))
+    with patch.object(ansager_modul, "_zu_wav", side_effect=lambda _f, q, z: z.write_bytes(q.read_bytes()) > 0):
+        assert ansager_modul._auspacken(ansager_modul.PAKET, tmp_path, "ffmpeg")
+    assert len((ordner / "name_linus.wav").read_bytes()) > 1000
+    assert (ordner / "name_etienne.wav").read_bytes() == b"old" == (ordner / "26.wav").read_bytes()
+    assert not (ordner / ansager_modul.MIX).exists()
 
 
 async def test_paket_im_hintergrund(hass: HomeAssistant, geladen, caplog) -> None:

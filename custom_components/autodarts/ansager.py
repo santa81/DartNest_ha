@@ -56,7 +56,8 @@ ENDUNGEN = (".mp3", ".wav", ".ogg", ".m4a", ".flac")
 MEDIA_ANNOUNCE = 1048576  # MediaPlayerEntityFeature.MEDIA_ANNOUNCE
 PAKET = Path(__file__).parent / "stimme" / "english.zip"  # the pack that comes along
 PAKET_NAME = "DartNest English"
-PAKET_STAND = "3"  # count up when the zip has new sounds: they are added, existing files stay
+PAKET_STAND = "4"  # count up when the zip has new sounds: they are added, existing files stay
+NAMEN_NEU = 4  # since then the names are spoken the German way: older ones of the pack are replaced
 MIX = "_mix"  # joined announcements of a pack (cache)
 MIX_MAX = 300
 PAUSE = 6.5  # seconds between two sounds: Google AI allows 10 a minute
@@ -578,11 +579,17 @@ def _pruefen(ordner: Path, reparieren: bool, ffmpeg: str = "ffmpeg") -> dict[str
 
 
 def _auspacken(zipdatei: Path, caller: Path, ffmpeg: str) -> bool:
-    """Unpack the pack that comes along, once per PAKET_STAND; files that exist already stay as they are."""
+    """Unpack the pack that comes along, once per PAKET_STAND; files that exist already stay as they are.
+
+    The exception are the names of an older pack; one that was changed after it was unpacked is the user's own and stays."""
     marke = caller / ".dartnest_english"
+    bis = 0.0
     try:
-        if marke.read_text("utf-8").strip() == PAKET_STAND:
+        stand = marke.read_text("utf-8").strip()
+        if stand == PAKET_STAND:
             return False
+        if stand.isdigit() and int(stand) < NAMEN_NEU:
+            bis = marke.stat().st_mtime + 1
     except OSError:
         pass
     ordner = caller / PAKET_NAME
@@ -592,13 +599,18 @@ def _auspacken(zipdatei: Path, caller: Path, ffmpeg: str) -> bool:
         for name in z.namelist():
             key = Path(name).stem
             if key in da:
-                continue
+                alt = ordner / da[key]
+                if not key.startswith("name_") or alt.stat().st_mtime > bis:
+                    continue
+                alt.unlink()
             roh = ordner / f"{key}.neu.mp3"
             roh.write_bytes(z.read(name))
             if _zu_wav(ffmpeg, roh, ordner / f"{key}.wav"):  # joining needs WAV
                 roh.unlink()
             else:
                 roh.replace(ordner / f"{key}.mp3")  # no ffmpeg: single sounds still play
+    if bis:
+        shutil.rmtree(ordner / MIX, ignore_errors=True)  # announcements joined with the old names
     marke.write_text(PAKET_STAND, "utf-8")
     return True
 
