@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.15
+
+- **A dart fell out?** In the smart training choose it under **Correct** and tap **Fell out**: it does not count, and the extra miss that the board often sees in the falling dart is removed. The board log notes the moment.
+
+**Deutsch**
+
+- **Dart heruntergefallen?** Wähle ihn im Smart-Training unter **Korrigieren** und tippe auf **Heruntergefallen**: Er zählt nicht, und der zusätzliche Fehlwurf, den das Board oft im fallenden Dart sieht, verschwindet. Das Board-Protokoll merkt sich den Moment.
+
 ## 1.44.0.14
 
 - **Fixed: a checkout at the end of the smart training could not be corrected properly.** When a dart was wrongly seen as a checkout or a bust, the darts after it were lost and only one or two fields were left to correct. Now all three fields are always there, the later darts are kept and count as soon as the wrong one is corrected.

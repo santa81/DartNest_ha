@@ -313,6 +313,8 @@ class Fernseher:
             raise _fehler("unknown_visit")
         if _kommazahl(x) and _kommazahl(y):
             await self.spiel.wurf_aendern(aufnahme, dart, "", (float(x), float(y)))  # type: ignore[arg-type]
+        elif feld == "gefallen":
+            await self.spiel.wurf_aendern(aufnahme, dart, "M", gefallen=True)
         elif feld in ("M", ""):
             await self.spiel.wurf_aendern(aufnahme, dart, feld)
         else:

@@ -347,6 +347,16 @@ async def test_seite(hass: HomeAssistant, mit_http, hass_client_no_auth, aioclie
     r.close()
     assert d["aufnahmen"] == [{"i": 0, "s": 0, "d": ["T20", "M", "D6"]}]
     assert (await aktion(aktion="wurf", aufnahme=0, dart=2, feld=""))[0] == 200
+    # the first dart fell out, the board saw a miss in it: one dart is a miss, the other two are still to throw
+    _board(hass, mit_http, [])
+    _board(hass, mit_http, ["S20"])
+    _board(hass, mit_http, ["S20", "M"])
+    assert (await aktion(aktion="wurf", aufnahme=1, dart=0, feld="gefallen"))[0] == 200
+    assert [w["f"] for w in spiel.spiel["aufnahmen"][1]["d"]] == ["M"] and not spiel.stand["aufnahme"]["fertig"]
+    _board(hass, mit_http, ["S20", "M", "S19"])
+    assert (await aktion(aktion="wurf", aufnahme=1, dart=2, x=0.0, y=0.6))[0] == 200
+    assert [w["f"] for w in spiel.spiel["aufnahmen"][1]["d"]] == ["M", "S19", "T20"]
+    assert mit_http.runtime_data.zustand.protokoll.eintraege[-1]["k"] == "fell_out"
     for unsinn in ({"aufnahme": True, "dart": 0, "x": 0, "y": 0}, {"aufnahme": 0, "dart": 3, "x": 0, "y": 0}, {"aufnahme": -1, "dart": 0, "feld": "M"}, {"aufnahme": 99, "dart": 0, "feld": "M"},
                    {"aufnahme": 0, "dart": 0, "x": 9, "y": 0}, {"aufnahme": 0, "dart": 0, "x": "0", "y": 0}, {"aufnahme": 0, "dart": 0, "feld": "T20"}, {}):
         assert (await aktion(aktion="wurf", **unsinn))[0] == 400

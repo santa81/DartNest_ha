@@ -933,8 +933,10 @@ class Spielleiter:
         zieht = str(d.get("status") or "").lower().startswith("takeout") or len(d.get("wuerfe") or []) >= 3
         return "ziehen" if fertig or zieht or self._ist_bot_dran() else "frei"
 
-    async def wurf_aendern(self, aufnahme: int | None, dart: int, feld: str, ort: tuple[float, float] | None = None) -> None:
-        """`ort`: where the dart really is (1 = outer edge of the double ring); the field follows from it."""
+    async def wurf_aendern(self, aufnahme: int | None, dart: int, feld: str, ort: tuple[float, float] | None = None, gefallen: bool = False) -> None:
+        """`ort`: where the dart really is (1 = outer edge of the double ring); the field follows from it.
+
+        `gefallen`: the dart fell out and does not count; the miss that the board saw in the falling dart is no throw."""
         if ort:
             feld = x01.feld_an(ort[0] * x01.R_D2, ort[1] * x01.R_D2)
         sp = self.spiel
@@ -963,6 +965,11 @@ class Spielleiter:
             aufn = sp["aufnahmen"][aufnahme]
         if fertig:
             self._wieder_oeffnen()
+        if gefallen:
+            self.zustand.protokoll.dazu("fell_out", dart=dart + 1, throws=[d["f"] for d in aufn["d"]])
+            falscher = next((k for k in range(dart + 1, len(aufn["d"])) if aufn["d"][k]["f"] == "M" and aufn["d"][k].get("q") == "board"), None)
+            if falscher is not None:
+                aufn["d"].pop(falscher)
         neu = {"f": feld, "q": "hand"} | ({"x": _rund(ort[0]), "y": _rund(ort[1])} if ort else {})
         if not feld:
             if dart < len(aufn["d"]):
