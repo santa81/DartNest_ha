@@ -136,6 +136,57 @@ def test_jeder_dart_ist_nachzaehlbar() -> None:
             assert b["t"] == sum(smart.punkte(b["z"], f)[1] for f in erwartet) and b["p"] == sum(pkt for _, pkt in b["w"])
 
 
+def test_genau_zaehlt_nur_der_ring() -> None:
+    assert smart.punkte("T20", "T20", True) == (1, True) and smart.punkte("D16", "D16", True) == (1, True)
+    assert smart.punkte("T20", "S20", True) == (0, False) and smart.punkte("D16", "T16", True) == (0, False)
+
+
+@pytest.mark.parametrize(("darts", "treffer", "vorher", "erwartet"), [
+    (18, 18, False, False), (27, 5, False, False), (27, 6, False, True), (40, 5, True, True), (40, 3, True, False), (0, 0, False, False),
+])
+def test_stufe_haengt_an_der_quote(darts: int, treffer: int, vorher: bool, erwartet: bool) -> None:
+    assert smart.ist_genau([darts, treffer], vorher) is erwartet
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_jede_neue_stufe_wird_vorher_angesagt(seed: int) -> None:
+    """What the result announces is exactly what the next training does, up and down; the first task of it says so again."""
+    zufall, profil, angesagt, gesehen = random.Random(seed), {}, set(), set()
+    for runde in range(40):
+        # good for a while, then out of practice, then good again
+        q = 0.02 if 15 <= runde < 28 else 0.45
+        grund = json.loads(json.dumps(smart.basis(profil)))
+        plan = smart.Plan(grund, 6)
+        wechsel = {"genau" + r for r in plan.genau if r not in plan.vorher} | {"zurueck" + r for r in plan.vorher if r not in plan.genau}
+        assert wechsel == {a for a in angesagt if a[:5] in ("genau", "zurue")}
+        assert {a for a in angesagt if a[0] == "T"} <= set(plan.zahlen())
+        spiel = _spiel([grund], 6)
+        stand = _durchspielen(spiel, lambda p, z, q=q: _treffer(z) if zufall.random() < (0.8 if z[0] == "S" else q) else f"S{z[1:]}" if z[0] in "TD" else "M")
+        m = stand["spieler"][0]["smart"]
+        art = spielarten.SmartTraining(spiel["einstellungen"], 1, "abc")
+        art.vorbereiten(spiel["spieler"])
+        art.leg_start()
+        for a in spiel["aufnahmen"]:
+            for d in a["d"]:
+                art.plan[0].dart(d["f"], d)
+            art.plan[0].aufnahme_ende(True)
+        bloecke = art.plan[0].bloecke[:6]
+        for r in "TD":
+            erste = next((b for b in bloecke if b["z"][0] == r), None)
+            if erste and any(w.endswith(r) for w in wechsel):
+                assert erste["stufe"] in wechsel
+                gesehen.add(erste["stufe"])
+        smart.nachtragen(profil, f"g{runde}", m, 1, HEUTE)
+        # announced but the ring did not come up: it is announced again
+        angesagt = set(m["naechstes"])
+    assert {"genauT", "genauD", "zurueckT", "zurueckD"} <= gesehen
+
+
+def test_alte_trainings_ohne_treffer() -> None:
+    b = smart.basis({"smart": [{"id": "x", "t": "2026-12-26", "s": 5, "b": 6, "z": {"D20": [9, 5, 5], "S20": [9, 4, 4]}}]})
+    assert b["ringe"] == {} and b["genau"] == [] and b["werte"]["D20"] == [9, 5]
+
+
 def test_letzte_aufgabe_bleibt_sichtbar() -> None:
     """The third visit is closed after two darts: the next task is up, the finished one can still be read."""
     spiel = _spiel([smart.basis({})])

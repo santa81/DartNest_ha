@@ -3,6 +3,18 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.3
+
+- **Smart training: levels.** At first the rest of the number scores 1 point on trebles and doubles. Whoever hits 20 % of the trebles (or doubles) moves up: from then on only the treble (or double) itself counts. Below 10 % it goes back. Each player has their own levels, trebles and doubles separately.
+- **Always announced.** The result of a training says what changes next time, and before the first task of a new level the page says so in large print, also when a number is safe and its treble joins in.
+- **Clear goals.** Every task says what to reach ("4 hits with 9 darts, 3 stars from 6"), and the score reads "2 of 4 hits".
+
+**Deutsch**
+
+- **Smart-Training: Stufen.** Anfangs zählt bei Triple und Doppel die restliche Zahl 1 Punkt. Wer 20 % der Triples (oder Doppel) trifft, steigt auf: Ab dann zählt nur noch das Triple (oder Doppel) selbst. Unter 10 % geht es wieder zurück. Jeder Spieler hat eigene Stufen, Triple und Doppel getrennt.
+- **Immer mit Ansage.** Die Auswertung sagt, was sich beim nächsten Mal ändert, und vor der ersten Aufgabe einer neuen Stufe steht es groß auf der Seite, auch wenn eine Zahl sitzt und ihr Triple dazukommt.
+- **Klare Ziele.** Jede Aufgabe sagt, was zu schaffen ist („4 Treffer mit 9 Darts, 3 Sterne ab 6“), und der Stand heißt „2 von 4 Treffern“.
+
 ## 1.44.0.2
 
 - **Smart training: hit rate and every dart to check.** The page shows the hit rate in percent, during a task and in the result. All nine darts of a task stay visible, one group per visit; for trebles, doubles and the bull each dart shows its points, and for trebles and doubles there are two rates: the whole number and the ring. A dart the board did not see is a "?" and counts as a miss. The last task of each player stays on their card after the darts are pulled.
