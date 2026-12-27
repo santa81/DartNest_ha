@@ -85,6 +85,7 @@ button:disabled{opacity:.4;cursor:default}
 .darts .an div{height:calc(var(--u)*10);font-size:calc(var(--u)*4.4);border-radius:calc(var(--u)*1.4)}
 .darts small{font-size:.62em;font-weight:650;opacity:.8}
 .darts .t{background:var(--gut);color:#06210f}.darts .h{box-shadow:inset 0 0 0 calc(var(--u)*.4) var(--gut)}
+.darts .jetzt{background:var(--ziel);color:#10131a}.darts .offen{color:var(--grau)}.darts .fehl{color:var(--grau);box-shadow:inset 0 0 0 calc(var(--u)*.3) #4a5164}
 .spieler{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(var(--u)*1.4);margin-top:calc(var(--u)*2)}
 .sp{background:var(--karte);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.4) calc(var(--u)*2);min-width:0;border:calc(var(--u)*.4) solid transparent}
 .sp.an{border-color:var(--txt)}
@@ -148,7 +149,7 @@ input::placeholder{color:var(--grau)}
     de: { titel: 'Smart-Training', wer: 'Wer trainiert?', lang: 'Wie lange?', kurz: 'Kurz', normal: 'Normal', viel: 'Lang', bloecke: '{n} Aufgaben', los: 'Training starten', neu: 'Neuer Spieler', dazu: 'Hinzufügen',
       erstes: 'erstes Mal: Einmessen', trainings: '{n} Trainings', training1: '1 Training', laeuft: 'Gerade läuft „{m}“. Beim Start wird es beendet.', nr: 'Aufgabe {n} von {m} · Aufnahme {a} von 3',
       ganz: 'Triff die {n}', ganz2: 'Single, Doppel oder Triple zählt', e: 'Single {n}', e2: 'Nur das Single zählt, Doppel und Triple nicht', t: 'Triple {n}', t2: 'Triple 3 Punkte, sonst die {n} 1 Punkt', d: 'Doppel {n}', d2: 'Doppel 3 Punkte, sonst die {n} 1 Punkt', b: 'Bull', b2: 'Bullseye 3 Punkte, die 25 2 Punkte',
-      einmessen: 'Einmessen', schwach: 'Daran arbeiten wir', stark: 'Das kannst du', doppel: 'Zum Ausmachen', bull: 'Mitte halten', wenig: 'Selten geübt', revanche: 'Revanche',
+      einmessen: 'Einmessen', schwach: 'Daran arbeiten wir', stark: 'Das kannst du', doppel: 'Zum Ausmachen', bull: 'Mitte halten', wenig: 'Selten geübt', schnell: 'Schnellrunde', schnell2: 'Nach jedem Dart ein neues Ziel, jeder Treffer zählt 1', schnell3: 'Jeder Dart ein neues Ziel', revanche: 'Revanche',
       treffer: '{p} von {s} Treffern', punkte: '{p} von {s} Punkten', treffer_ok: '{p} Treffer · Ziel {s} erreicht', punkte_ok: '{p} Punkte · Ziel {s} erreicht', soll_treffer: 'Dein Ziel: {s} Treffer mit 9 Darts · 3 Sterne ab {d}', soll_punkte: 'Dein Ziel: {s} Punkte mit 9 Darts · 3 Sterne ab {d}', ziehen: 'Darts ziehen', s0: 'Abhaken, weiter!', s1: 'Fast!', s2: 'Geschafft!', s3: 'Überragend!', rekord: 'Neuer Rekord auf {z}',
       zurueck: 'Zurück', weiter: 'Weiter', abbruch: 'Abbrechen', sicher: 'Wirklich? Nichts wird gespeichert', aus: 'Das Board ist nicht erreichbar.', steht: 'Die Erkennung am Board ist gestoppt.', weg: 'Verbindung zu Home Assistant unterbrochen …',
       gewinnt: '{n} gewinnt!', ende1: 'Training geschafft!', trf: '{t} von {d} Treffer', pkt: ', {p} Punkte', vor: 'letztes Mal {q} %', davon: 'davon {x}', T: '{n}× Triple', D: '{n}× Doppel', zul: 'Zuletzt {z}: {t} von {d} · {q} %', fehlt: 'nicht erkannt',
@@ -159,7 +160,7 @@ input::placeholder{color:var(--grau)}
     en: { titel: 'Smart training', wer: 'Who is training?', lang: 'How long?', kurz: 'Short', normal: 'Normal', viel: 'Long', bloecke: '{n} tasks', los: 'Start training', neu: 'New player', dazu: 'Add',
       erstes: 'first time: calibration', trainings: '{n} trainings', training1: '1 training', laeuft: '“{m}” is running. Starting ends it.', nr: 'Task {n} of {m} · visit {a} of 3',
       ganz: 'Hit the {n}', ganz2: 'Single, double or treble counts', e: 'Single {n}', e2: 'Only the single counts, no double or treble', t: 'Treble {n}', t2: 'Treble 3 points, any other {n} 1 point', d: 'Double {n}', d2: 'Double 3 points, any other {n} 1 point', b: 'Bull', b2: 'Bullseye 3 points, the 25 2 points',
-      einmessen: 'Calibration', schwach: 'We work on this', stark: 'You can do this', doppel: 'For finishing', bull: 'Hold the centre', wenig: 'Rarely practised', revanche: 'Revenge',
+      einmessen: 'Calibration', schwach: 'We work on this', stark: 'You can do this', doppel: 'For finishing', bull: 'Hold the centre', wenig: 'Rarely practised', schnell: 'Quick round', schnell2: 'A new target after every dart, every hit scores 1', schnell3: 'Every dart a new target', revanche: 'Revenge',
       treffer: '{p} of {s} hits', punkte: '{p} of {s} points', treffer_ok: '{p} hits · goal {s} reached', punkte_ok: '{p} points · goal {s} reached', soll_treffer: 'Your goal: {s} hits with 9 darts · 3 stars from {d}', soll_punkte: 'Your goal: {s} points with 9 darts · 3 stars from {d}', ziehen: 'Pull the darts', s0: 'Shake it off!', s1: 'So close!', s2: 'Done!', s3: 'Outstanding!', rekord: 'New record on {z}',
       zurueck: 'Undo', weiter: 'Next', abbruch: 'Cancel', sicher: 'Sure? Nothing is saved', aus: 'The board can’t be reached.', steht: 'The detection of the board is stopped.', weg: 'Connection to Home Assistant lost …',
       gewinnt: '{n} wins!', ende1: 'Training done!', trf: '{t} of {d} hits', pkt: ', {p} points', vor: 'last time {q} %', davon: 'of these {x}', T: '{n}× treble', D: '{n}× double', zul: 'Last {z}: {t} of {d} · {q} %', fehlt: 'not detected',
@@ -198,10 +199,11 @@ input::placeholder{color:var(--grau)}
     return PM(x[0] === 'T' ? 103 : x[0] === 'D' ? 166 : 135, ORDER.indexOf(+x.slice(1)) * 18 + [-4, 3, 0][i]);
   }
   // as smart.punkte: 2 = the target, 1 = scores, 0 = nothing
+  const SCHNELL = 'schnell';  // quick round: every dart has its own target, see smart.py
   const wie = (z, f) => !f || f === 'M' ? 0 : z === 'B' ? (f.slice(1) === '25' ? 2 : 0) : f.slice(1) !== z.slice(1) ? 0 : z[0] === 'S' || f[0] === (z[0] === 'E' ? 'S' : z[0]) ? 2 : z[0] === 'E' ? 0 : 1;
   const feld = f => f === 'D25' ? 'Bull' : f === 'S25' ? '25' : f === 'M' ? '–' : f[0] === 'S' ? f.slice(1) : f;
-  const kurz = z => z === 'B' ? 'Bull' : z[0] === 'S' || z[0] === 'E' ? z.slice(1) : z;
-  const name = z => z === 'B' ? t('b') : z[0] === 'S' ? z.slice(1) : t(z[0].toLowerCase(), { n: z.slice(1) });
+  const kurz = z => z === SCHNELL ? t(SCHNELL) : z === 'B' ? 'Bull' : z[0] === 'S' || z[0] === 'E' ? z.slice(1) : z;
+  const name = z => z === SCHNELL ? t(SCHNELL) : z === 'B' ? t('b') : z[0] === 'S' ? z.slice(1) : t(z[0].toLowerCase(), { n: z.slice(1) });
   const sterne = n => '<span class="st" role="img" aria-label="' + n + '/3">' + '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i></span>';
 
   const proz = (n, d) => d ? Math.round(n / d * 100) : 0;
@@ -211,8 +213,8 @@ input::placeholder{color:var(--grau)}
 
   const eng = sp => sp.length > 2 ? ' eng' : '';  // more than two: less per player
 
-  function brett(ziel, darts, ruhig, genau) {
-    const punkte = darts.map((d, i) => { const [x, y] = ort(d, i); return '<g class="' + (wie(ziel, d.f) === 2 ? 't ' : '') + (i === darts.length - 1 ? 'neu' : '') + '" transform="translate(' + f1(x) + ' ' + f1(y) + ')"><circle r="11.5"/><text>' + (i + 1) + '</text></g>'; }).join('');
+  function brett(ziel, darts, ruhig, genau, ziele) {
+    const punkte = darts.map((d, i) => { const [x, y] = ort(d, i); return '<g class="' + (wie(ziele ? ziele[i] : ziel, d.f) === 2 ? 't ' : '') + (i === darts.length - 1 ? 'neu' : '') + '" transform="translate(' + f1(x) + ' ' + f1(y) + ')"><circle r="11.5"/><text>' + (i + 1) + '</text></g>'; }).join('');
     const neu = '<svg viewBox="-225 -225 450 450" aria-hidden="true"><g class="' + (ziel ? 'mitziel' : '') + (ruhig ? ' ruhig' : '') + '">' + scheibe(ziel, genau) + '</g><g class="pf">' + punkte + '</g></svg>';
     if (neu !== brettHtml) { brettHtml = neu; $('brett').innerHTML = neu; }
   }
@@ -244,24 +246,36 @@ input::placeholder{color:var(--grau)}
       '<button class="los" id="los" data-a="start"' + (wahl.length ? '' : ' disabled') + '>' + t('los') + '</button></div>');
   }
 
+  // quick round: every tile is a target; what was hit instead stands below it
+  function schnelldarts(b, aufn, fertig, korZiel) {
+    return '<div class="darts">' + [0, 1, 2].map(k => '<section class="' + (k === Math.min(3, aufn) - 1 ? 'an' : '') + '">' + [0, 1, 2].map(i => {
+      const n = k * 3 + i, d = b.w[n], z = esc(kurz(b.ziele[n]));
+      return !d ? '<div class="' + (n === b.w.length && !fertig ? 'jetzt' : 'offen') + '">' + z + '</div>' :
+        '<button data-kor="' + korZiel(k, i) + '" title="' + t(d[0] ? 'kor' : 'fehlt') + '" class="' + (d[1] ? 't' : 'fehl') + '">' + z + '<small>' + (d[1] ? '✓' : d[0] ? esc(feld(d[0])) : '?') + '</small></button>';
+    }).join('') + '</section>').join('') + '</div>';
+  }
+
   function spielen() {
-    const a = D.spiel, sp = a.spieler || [], w = sp[a.am_zug] || {}, m = w.smart, b = m.block, au = a.aufnahme || {}, darts = au.darts || [], z = b.z, fertig = !!au.fertig;
-    brett(z, darts, fertig, b.genau);
-    const ein = z[0] === 'S' || z[0] === 'E' || b.genau ? 'treffer' : 'punkte', art = z === 'B' ? 'b' : { S: 'ganz', E: 'e', T: 't', D: 'd' }[z[0]], v = { n: z.slice(1) };
+    const a = D.spiel, sp = a.spieler || [], w = sp[a.am_zug] || {}, m = w.smart, b = m.block, au = a.aufnahme || {}, darts = au.darts || [], fertig = !!au.fertig;
+    // quick round: the target of the next dart; between two visits there is none
+    const sr = b.z === SCHNELL, nr = b.w.length, z = !sr ? b.z : fertig ? '' : b.ziele[Math.min(nr, 8)], genau = b.genau || sr && z !== 'B';
+    brett(z, darts, fertig, genau, sr ? b.ziele.slice((fertig ? b.a - 1 : b.a) * 3) : null);
+    const ein = sr || z[0] === 'S' || z[0] === 'E' || b.genau ? 'treffer' : 'punkte', art = !z ? '' : z === 'B' ? 'b' : { S: 'ganz', E: 'e', T: 't', D: 'd' }[z[0]], v = { n: z.slice(1) };
     const aufn = fertig ? b.a : b.a + 1, max = Math.max(b.drei, b.p);
     const stand = t(ein + (b.p >= b.soll ? '_ok' : ''), { p: b.p, s: b.soll });
-    const regel = b.genau ? t('genau', { r: t('r' + z[0]) }) : t(art + '2', v);
+    const regel = sr ? t('schnell2') : b.genau ? t('genau', { r: t('r' + z[0]) }) : t(art + '2', v);
     // the visits of this task among the last visits of the player, for a click on a dart
     const eigen = (D.aufnahmen || []).filter(x => x.s === a.am_zug), nv = Math.ceil(b.w.length / 3), korZiel = (k, i) => { const x = eigen[eigen.length - nv + k]; return x ? x.i + ',' + i : ''; };
     // a new level is announced before the first dart and stays during the first visit
     const neu = b.stufe && aufn === 1 ? '<div class="stufe"><b>' + t(b.stufe.startsWith('zurueck') ? 'wieder' : 'stufe') + '</b>' + t('st_' + b.stufe, v) + (b.stufe === 'triple' ? '<br>' + regel + '.' : '') + '</div>' : '';
     const mitte = fertig && b.s != null
-      ? '<div class="erg">' + sterne(b.s) + '<h2>' + t('s' + b.s) + '</h2><p>' + (b.rekord ? t('rekord', { z: name(z) }) : stand) + '</p><p class="grau">' + t('ziehen') + '</p></div>'
+      ? '<div class="erg">' + sterne(b.s) + '<h2>' + t('s' + b.s) + '</h2><p>' + (b.rekord ? t('rekord', { z: name(b.z) }) : stand) + '</p><p class="grau">' + t('ziehen') + '</p></div>'
+      : sr && fertig ? '<div class="erg"><h2>' + t('f_von', { n: b.w.slice(-3).filter(d => d[1]).length }) + '</h2><p class="grau">' + t('ziehen') + '</p></div>'
       : '<div class="ziel' + (kurz(z).length > 2 ? ' lang' : '') + (neu ? ' neu' : '') + '"><b>' + esc(kurz(z)) + '</b><p>' + t(art, v) + '</p><p>' + (fertig ? t('ziehen') : regel) + '</p>' + (fertig ? '' : '<p class="soll">' + t('soll_' + ein, { s: b.soll, d: b.drei }) + '</p>') + neu + '</div>';
     seite('<div class="kopf"><div class="wer">' + esc(w.name) + '</div><div class="nr">' + t(b.grund) + '</div></div><div class="nr">' + t('nr', { n: m.nr, m: m.von, a: Math.min(3, aufn) }) + '</div>' + mitte +
-      '<div class="fort"><div class="zahl">' + stand.replace(/^(\d+)(.*)$/, '<span style="color:inherit">$1<span>$2</span></span>') + quote(z, b) + '</div><div class="balken' + (b.p >= b.soll ? ' voll' : '') + '"><i style="width:' + Math.min(100, b.p / max * 100) + '%"></i><u style="left:' + b.soll / max * 100 + '%"></u></div></div>' +
-      '<div class="darts">' + [0, 1, 2].map(k => '<section class="' + (k === Math.min(3, aufn) - 1 ? 'an' : '') + '">' + [0, 1, 2].map(i => [b.w[k * 3 + i], korZiel(k, i)]).map(([d, o]) => !d ? '<div></div>' : !d[0] ? '<button class="grau" title="' + t('fehlt') + '" data-kor="' + o + '">?</button>' :
-        '<button data-kor="' + o + '" title="' + t('kor') + '" class="' + ['', b.genau ? '' : 'h', 't'][wie(z, d[0])] + '">' + esc(feld(d[0])) + (ein === 'treffer' ? '' : '<small>+' + d[1] + '</small>') + '</button>').join('') + '</section>').join('') + '</div>' +
+      '<div class="fort"><div class="zahl">' + stand.replace(/^(\d+)(.*)$/, '<span style="color:inherit">$1<span>$2</span></span>') + quote(b.z, b) + '</div><div class="balken' + (b.p >= b.soll ? ' voll' : '') + '"><i style="width:' + Math.min(100, b.p / max * 100) + '%"></i><u style="left:' + b.soll / max * 100 + '%"></u></div></div>' +
+      (sr ? schnelldarts(b, aufn, fertig, korZiel) : '<div class="darts">' + [0, 1, 2].map(k => '<section class="' + (k === Math.min(3, aufn) - 1 ? 'an' : '') + '">' + [0, 1, 2].map(i => [b.w[k * 3 + i], korZiel(k, i)]).map(([d, o]) => !d ? '<div></div>' : !d[0] ? '<button class="grau" title="' + t('fehlt') + '" data-kor="' + o + '">?</button>' :
+        '<button data-kor="' + o + '" title="' + t('kor') + '" class="' + ['', b.genau ? '' : 'h', 't'][wie(z, d[0])] + '">' + esc(feld(d[0])) + (ein === 'treffer' ? '' : '<small>+' + d[1] + '</small>') + '</button>').join('') + '</section>').join('') + '</div>') +
       '<div class="spieler' + eng(sp) + '">' + sp.map((p, i) => '<div class="sp' + (i === a.am_zug ? ' an' : '') + '"><div class="n"><span>' + esc(p.name) + '</span><span class="st">' + p.smart.summe + ' ★</span></div><div class="r">' +
         Array.from({ length: p.smart.von }, (_, k) => '<i class="' + (k < p.smart.sterne.length ? 's' + p.smart.sterne[k] : '') + '"></i>').join('') + '</div>' + (p.smart.zuletzt ? '<div class="zu">' + t('zul', { z: p.smart.zuletzt.z[0] === 'E' ? name(p.smart.zuletzt.z) : kurz(p.smart.zuletzt.z), t: p.smart.zuletzt.t, d: p.smart.zuletzt.w.length, q: proz(p.smart.zuletzt.t, p.smart.zuletzt.w.length) }) + '</div>' : '') + '</div>').join('') + '</div>' + warnung() +
       '<div class="kn"><button id="zurueck" data-a="zurueck">' + t('zurueck') + '</button><button id="weiter" data-a="weiter">' + t('weiter') + '</button>' + ((D.aufnahmen || []).length ? '<button id="kor" data-a="kor">' + t('kor_kn') + '</button>' : '') + '<button class="ab" id="ende" data-a="ende">' + t(sicher ? 'sicher' : 'abbruch') + '</button></div>');
@@ -326,7 +340,7 @@ input::placeholder{color:var(--grau)}
     return teile.length ? '<p>' + S.richtung.replace('{r}', teile.join(S.und)) + '</p>' : '';
   }
   function zeile(z) {
-    const s = z.z[0] === 'S' || z.z[0] === 'E' || z.genau, u = z.vorher == null ? null : z.p / z.d - z.vorher, oben = [], unten = [];
+    const s = z.z === SCHNELL || z.z[0] === 'S' || z.z[0] === 'E' || z.genau, u = z.vorher == null ? null : z.p / z.d - z.vorher, oben = [], unten = [];
     if (z.rekord) oben.push('<span class="rk">' + t('rk') + '</span>');
     if (u != null && s) oben.push('<span class="' + (u > .03 ? 'auf">▲ ' : 'grau">') + t('vor', { q: Math.round(z.vorher * 100) }) + '</span>');
     else if (u != null && (u > .03 || !z.rekord)) oben.push(u > .03 ? '<span class="auf">▲ ' + t('besser') + '</span>' : '<span class="grau">' + t(u < -.03 ? 'schlechter' : 'gleich') + '</span>');
@@ -421,6 +435,7 @@ function cup(t){const g=x.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#b8
     else if (b && a.aufnahme.fertig && b.s != null) was = ['aufgabe', a.id, a.am_zug, w.smart.nr, b.s];
     else if (b && a.aufnahme.fertig && w.smart.gut) was = ['gut', a.id, a.am_zug, w.smart.nr, b.a];
     else if (b && b.stufe && !b.stufe.startsWith('zurueck') && !b.a && !da) was = ['stufe', a.id, a.am_zug, w.smart.nr];
+    else if (b && b.z === SCHNELL && !b.a && !da) was = [SCHNELL, a.id, a.am_zug];
     const k = String(was), neu = k !== gesehen, erstes = gesehen === null; gesehen = k;
     if (!neu) return;
     feier.aus();  // a dart, "Next" or "Undo": the board is free at once
@@ -428,6 +443,7 @@ function cup(t){const g=x.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#b8
     gefeiert = k;
     if (was[0] === 'ende') { if (sp.length > 1) feier.an('rekord', (sp[a.gewinner] || {}).name, t('f_sieg'), 4.5); else feier.an(3, t('ende1'), '', 4.5); }
     else if (was[0] === 'gut') feier.an('gut', t('f_gut'), t('f_von', { n: b.w.slice(-3).filter(d => d[1]).length }), 2);
+    else if (was[0] === SCHNELL) feier.an('stufe', t(SCHNELL) + '!', t('schnell3'), 2.2);
     else if (was[0] === 'stufe') feier.an('stufe', t('stufe'), name(b.z), 2.8);
     else feier.an(b.rekord ? 'rekord' : b.s, t(b.rekord ? 'f_rekord' : 's' + b.s), name(b.z) + (b.w.length ? ': ' + proz(b.t, b.w.length) + ' %' : ''), 4);
   }

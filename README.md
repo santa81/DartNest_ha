@@ -248,6 +248,7 @@ A big page of its own for the screen at the board: open **Smart training** on th
 - **Fits everyone.** The goal of each task comes from what the player hits otherwise, so uneven players can train against each other. The first training only measures.
 - **Thinks along.** Weak numbers come up more often, strong ones in between, and at the end the task that went worst comes back for a revenge.
 - **Levels.** Whole number first, then only its single (from a hit rate of about 55 %, over more than one task), then its treble (from about 50 %). On trebles and doubles the rest of the number scores 1 point at first; from a hit rate of 20 % (over at least 27 darts) only the treble or double itself counts, below 10 % it goes back. The page announces every change at the end of the training before and again before the first dart.
+- **Quick round.** Once per training every dart has a different target: seven numbers, a double and the bull, the same for all players. Every hit scores one.
 - **Easy to check.** All nine darts of a task stay on the screen with the hit rate in percent; a dart the board did not see is a "?" and counts as a miss. Click a dart, then the exact point on the board, to correct it.
 - **Celebrates.** Fireworks for 3 stars, a cup for a record and the winner, a rocket for a new level, a tumbleweed for no star: a few seconds over the board, gone with the next dart. Not shown with "reduce motion".
 - **Says what counts.** The caller names no scores here. After a task it says how it went, then who throws next at what ("Ben, treble 19").

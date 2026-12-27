@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.8
+
+- **Quick round in the smart training.** Once per training, in the middle, every dart has a different target: seven numbers, a double and the bull, the same for all players. Every hit scores one, the stars are measured by what the player hits otherwise. The caller names the three targets before each visit. Not in the very first training of a player.
+
+**Deutsch**
+
+- **Schnellrunde im Smart-Training.** Einmal pro Training, in der Mitte, hat jeder Dart ein anderes Ziel: sieben Zahlen, ein Doppel und der Bull, für alle Spieler dieselben. Jeder Treffer zählt einen Punkt, die Sterne richten sich danach, was der Spieler sonst trifft. Der Ansager nennt vor jeder Aufnahme die drei Ziele. Nicht im allerersten Training eines Spielers.
+
 ## 1.44.0.7
 
 - **Correct a dart on the training page.** Click a dart (or *Correct*), then the exact point on the board; while you move, the field is shown large. Missing darts can be added, wrong ones removed, also in the last visits of the other players.

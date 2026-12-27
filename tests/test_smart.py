@@ -356,3 +356,51 @@ async def test_gute_aufnahme_meldet_sich(hass: HomeAssistant, geladen) -> None:
     _board(hass, geladen, [])
     _board(hass, geladen, ["S20", "S20", "S20"])
     assert "good_visit" in typen and "ton" not in typen
+
+
+def test_schnellrunde() -> None:
+    """One task in the middle: nine different targets, the same for both players, every hit is one."""
+    profil = {"smart": [{"id": "x", "t": "2026-12-24", "s": 5, "b": 6, "z": {"S20": [27, 11, 5], "S19": [27, 11, 5], "D16": [18, 6, 3, 2]}}]}
+    for seed in range(200):
+        ziele = smart.schnellziele(str(seed))
+        assert len(ziele) == 9 and len({z[1:] for z in ziele}) == 9 and ziele.count("B") == 1 and sum(z[0] == "D" for z in ziele) == 1
+        assert all(z[0] == "S" for i, z in enumerate(ziele) if i % 3 != 2)
+    spiel = _spiel([smart.basis(profil), smart.basis(profil), smart.basis({})])
+    spiel["einstellungen"]["schnell"] = True
+    gesehen: list[list] = [[], [], []]
+    ansagen = []
+    stand = spielarten.auswerten(spiel)
+    while stand["gewinner"] is None:
+        p = stand["am_zug"]
+        m = stand["spieler"][p]["smart"]
+        b = m["block"]
+        if b["z"] == "schnell":
+            assert m["nr"] == 4 and stand["spieler"][p]["ziel"] == b["ziele"][b["a"] * 3]
+            ansagen.append(m["kommt_ziele"])
+        d = [_treffer(x) for x in b["ziele"][b["a"] * 3:][:3]] if b["z"] == "schnell" else ["M"] * 3
+        if b["z"] == "schnell" and b["a"] == 1:
+            d = [d[0], "M"]  # one missed, one not seen
+        spiel["aufnahmen"].append({"p": p, "d": [{"f": x, "q": "hand"} for x in d], "zu": False})
+        zu = spielarten.auswerten(spiel)["spieler"][p]["smart"]
+        gesehen[p].append(json.loads(json.dumps(zu["block"])))
+        spiel["aufnahmen"][-1]["zu"] = True
+        stand = spielarten.auswerten(spiel)
+    for p in range(2):
+        z = next(z for z in stand["spieler"][p]["smart"]["ziele"] if z["z"] == "schnell")
+        assert (z["d"], z["t"], z["p"], z["oft"]) == (9, 7, 7, None)
+        assert sum(z["z"] == "schnell" for z in stand["spieler"][p]["smart"]["ziele"]) == 1
+    assert len(ansagen) == 6 and ansagen[0] == ansagen[1] and all(len(x) == 3 for x in ansagen)
+    assert all(b["z"] != "schnell" for b in gesehen[2])  # the first training only finds out what the player can do
+    block = next(b for b in gesehen[0] if b["z"] == "schnell")
+    assert 2 <= block["soll"] <= 4 and block["drei"] > block["soll"]
+    smart.nachtragen(profil, "a", stand["spieler"][0]["smart"], 1, HEUTE)
+    grund = smart.basis(profil)
+    assert grund["rekord"]["schnell"] == 7 and grund["werte"]["schnell"] == [9, 7]
+    plan = smart.Plan(grund, 6, smart.schnellziele("b"))
+    assert plan.quote("schnell") > 0.45  # it adapts like every other task
+
+
+async def test_schnellrunde_im_spiel(hass: HomeAssistant, geladen) -> None:
+    (anna,) = await _spieler(hass, "Anna")
+    await _dienst(hass, "spiel_starten", spieler=[anna], spiel="smart")
+    assert geladen.runtime_data.spiel.spiel["einstellungen"]["schnell"] is True

@@ -11,12 +11,16 @@ Stufen: erst die ganze Zahl, dann nur ihr Single, dann ihr Triple. Bei Triple un
 anfangs einen Punkt; wer den Ring oft genug trifft, kommt in die Stufe "genau", in der nur noch
 der Ring zählt. Sie gilt für alle Triple oder alle Doppel und wird nur beim Start eines Trainings
 gewechselt, damit sie am Ende des vorigen angekündigt werden kann. Gespeichert wird sie als "T20!".
+
+Schnellrunde: eine Aufgabe je Training, in der jeder Dart ein anderes Ziel hat, für alle Spieler dieselben. Jeder
+Treffer zählt einen Punkt. Ihr Ziel heißt "schnell", die neun einzelnen stehen in `ziele`.
 """
 
 from __future__ import annotations
 
 from datetime import date
 import math
+import random
 from typing import Any
 
 from . import x01
@@ -41,6 +45,7 @@ EINMESSEN = ("S20", "S19", "S18", "D20", "S17", "B", "S16", "S15", "D16", "T20",
 ANNAHME = {"S": 0.35, "E": 0.30, "T": 0.45, "D": 0.30, "B": 0.20}
 ABLAUF = ("schwach", "stark", "doppel", "schwach", "wenig", "bull", "schwach", "stark", "doppel")
 ABWECHSLUNG = 100  # so viele geübte Darts lassen eine Zahl bei der Auswahl doppelt so stark aussehen
+SCHNELL = "schnell"
 MAX_ABWEICHUNG = 90.0  # mm; weiter weg war es ein Ausrutscher und keine Richtung
 
 
@@ -63,7 +68,22 @@ def punkte(ziel: str, feld: str, genau: bool = False) -> tuple[int, bool]:
 
 def hoechstens(ziel: str, genau: bool = False) -> int:
     """Die meisten Punkte, die ein Block auf dieses Ziel bringt."""
-    return DARTS_JE_BLOCK * (1 if genau or ziel[0] in "SE" else 3)
+    return DARTS_JE_BLOCK * (1 if genau or ziel == SCHNELL or ziel[0] in "SE" else 3)
+
+
+def schnellziele(seed: str) -> list[str]:
+    """Neun verschiedene Ziele: sieben ganze Zahlen (vier der hohen, drei andere), dazu je einmal am Ende einer Aufnahme ein Doppel und der Bull."""
+    zufall = random.Random(seed)
+    doppel = zufall.choice(DOPPEL)
+    zahlen = zufall.sample([n for n in ZAHLEN if n != int(doppel[1:])], 4) + zufall.sample([n for n in range(1, 15) if n != int(doppel[1:])], 3)
+    zufall.shuffle(zahlen)
+    aus = [f"S{n}" for n in zahlen]
+    stellen = sorted(zufall.sample([2, 5, 8], 2))
+    besondere = [doppel, "B"]
+    zufall.shuffle(besondere)
+    for stelle, ziel in zip(stellen, besondere, strict=True):
+        aus.insert(stelle, ziel)
+    return aus
 
 
 def stufe(werte: dict[str, list[float]], zahl: int) -> str:
@@ -121,7 +141,7 @@ def nachtragen(profil: dict[str, Any], spiel_id: str, smart: dict[str, Any], vor
 class Plan:
     """Wählt die Aufgaben eines Spielers und zählt mit."""
 
-    def __init__(self, grundlage: dict[str, Any] | None, bloecke: int) -> None:
+    def __init__(self, grundlage: dict[str, Any] | None, bloecke: int, schnell: list[str] | None = None) -> None:
         b = grundlage or {}
         self.werte: dict[str, list[float]] = {z: list(w) for z, w in (b.get("werte") or {}).items()}
         self.letzte: dict[str, float] = b.get("letzte") or {}
@@ -132,6 +152,8 @@ class Plan:
         self.vorher: list[str] = b.get("genau") or []
         self.genau = [r for r in RINGE if ist_genau(self.ringe.get(r, [0.0, 0.0]), r in self.vorher)]
         self.von = bloecke
+        # erst wenn es etwas über den Spieler weiß, und nicht in ganz kurzen Trainings
+        self.schnell = schnell if schnell and not self.neu and bloecke >= 4 else None
         self.bloecke: list[dict[str, Any]] = []
         self.falsch: dict[str, dict[str, int]] = {}
         self.dx: list[float] = []
@@ -152,12 +174,26 @@ class Plan:
 
     def quote(self, z: str) -> float:
         """Erwartete Punkte je Dart auf ein Ziel."""
+        if z == SCHNELL:
+            darts, pkt = self.werte.get(z, (0.0, 0.0))
+            annahme = sum(self._trefferquote(x) for x in self.schnell or []) / DARTS_JE_BLOCK
+            return (VORWISSEN * annahme + pkt) / (VORWISSEN + darts)
         darts, pkt = self.werte.get(self._schluessel(z), (0.0, 0.0))
         annahme = ANNAHME[z[0]]
         if z[0] in self.genau:
             d, t = self.ringe.get(z[0], (0.0, 0.0))
             annahme = t / d if d else GENAU_AB
         return (VORWISSEN * annahme + pkt) / (VORWISSEN + darts)
+
+    def _trefferquote(self, z: str) -> float:
+        """Für die Schnellrunde: Trefferquote auf irgendeine ganze Zahl, irgendein Doppel oder Bull und 25."""
+        if z[0] == "D":
+            darts, treffer = self.ringe.get("D", (0.0, 0.0))
+            return (VORWISSEN * GENAU_BIS + treffer) / (VORWISSEN + darts)
+        if z == "B":
+            return self.quote("B") / 2
+        zahlen = [w for x, w in self.werte.items() if x[0] == "S"]
+        return (VORWISSEN * ANNAHME["S"] + sum(p for _, p in zahlen)) / (VORWISSEN + sum(d for d, _ in zahlen))
 
     def _staerke(self, z: str) -> float:
         return self.quote(z) / (GENAU_AB if z[0] in self.genau else ANNAHME[z[0]])
@@ -168,7 +204,7 @@ class Plan:
 
     def _frei(self, ziele: list[str]) -> list[str]:
         """Ohne die letzten beiden Aufgaben und ohne alles, was schon zweimal dran war."""
-        letzte = {b["z"][1:] or "B" for b in self.bloecke[-2:]}
+        letzte = {b["z"][1:] or "B" for b in [b for b in self.bloecke if b["z"] != SCHNELL][-2:]}
         alle = [b["z"] for b in self.bloecke]
         frei = [z for z in ziele if (z[1:] or "B") not in letzte and alle.count(z) < 2]
         return frei or ziele
@@ -177,13 +213,15 @@ class Plan:
         nr = len(self.bloecke)
         if self.neu:
             return EINMESSEN[nr % len(EINMESSEN)], "einmessen"
+        if self.schnell and nr == self.von // 2:
+            return SCHNELL, SCHNELL
         if nr == self.von - 1 and nr >= 3:
             # zum Schluss noch einmal, was in diesem Training am schlechtesten lief
             alle = [b["z"][1:] for b in self.bloecke]
-            offen = [b for b in self.bloecke[:-1] if b["s"] < 3 and alle.count(b["z"][1:]) < 2]
+            offen = [b for b in self.bloecke[:-1] if b["z"] != SCHNELL and b["s"] < 3 and alle.count(b["z"][1:]) < 2]
             if offen:
                 return min(offen, key=lambda b: (b["s"], b["p"] / b["soll"]))["z"], "revanche"
-        art = ABLAUF[nr % len(ABLAUF)]
+        art = ABLAUF[(nr - (bool(self.schnell) and nr > self.von // 2)) % len(ABLAUF)]
         if art == "bull":
             return "B", "bull"
         if art == "doppel":
@@ -213,15 +251,33 @@ class Plan:
         soll = max(1, min(math.floor(self.quote(z) * DARTS_JE_BLOCK + 0.25), hoechstens(z, genau)))
         self.bloecke.append({"z": z, "genau": genau, "stufe": self._stufe(z), "grund": grund, "soll": soll, "drei": min(max(soll + 1, math.ceil(soll * 1.4)), hoechstens(z, genau)),
                              "p": 0, "t": 0, "a": 0, "s": None, "rekord": False, "w": []})
+        if z == SCHNELL:
+            self.block["ziele"] = self.schnell
 
     # ---------- Würfe ----------
 
+    @staticmethod
+    def _zaehlen(b: dict[str, Any], nr: int, feld: str) -> tuple[int, bool]:
+        """(Punkte, getroffen) des Darts `nr` dieser Aufgabe."""
+        if b["z"] != SCHNELL:
+            return punkte(b["z"], feld, b["genau"])
+        getroffen = punkte(b["ziele"][nr], feld)[1]
+        return int(getroffen), getroffen
+
+    def ziel(self) -> str:
+        """Worauf der nächste Dart soll."""
+        b = self.block
+        return str(b["ziele"][min(len(b["w"]), DARTS_JE_BLOCK - 1)] if b["z"] == SCHNELL else b["z"])
+
     def dart(self, feld: str, wurf: dict[str, Any]) -> int:
         b = self.block
-        pkt, getroffen = punkte(b["z"], feld, b["genau"])
+        pkt, getroffen = self._zaehlen(b, len(b["w"]), feld)
         b["p"] += pkt
         b["t"] += getroffen
         b["w"].append([feld, pkt])
+        if b["z"] == SCHNELL:
+            self._abweichung(b["ziele"][len(b["w"]) - 1], wurf)
+            return pkt
         if not pkt and feld != "M":
             nachbarn = self.falsch.setdefault(b["z"], {})
             nachbarn[feld[1:]] = nachbarn.get(feld[1:], 0) + 1
@@ -247,10 +303,10 @@ class Plan:
             self.dy.append(dy)
 
     def gute_aufnahme(self) -> bool:
-        """Alle drei Darts der laufenden Aufnahme zählen, oder zwei treffen Triple, Doppel oder Bull."""
+        """Alle drei Darts der laufenden Aufnahme zählen, oder zwei treffen Triple, Doppel, Bull oder in der Schnellrunde ihr Ziel."""
         b = self.block
-        darts = [punkte(b["z"], feld, b["genau"]) for feld, _ in b["w"][b["a"] * 3:]]
-        return sum(p > 0 for p, _ in darts) == 3 or (b["z"][0] in "TDB" and sum(t for _, t in darts) >= 2)
+        darts = [self._zaehlen(b, nr, b["w"][nr][0]) for nr in range(b["a"] * 3, len(b["w"]))]
+        return sum(p > 0 for p, _ in darts) == 3 or (b["z"][0] in "TDBs" and sum(t for _, t in darts) >= 2)
 
     def aufnahme_ende(self, weiter: bool) -> dict[str, Any] | None:
         """Eine Aufnahme ist vorbei. Gibt den Block zurück, wenn er damit fertig ist."""
