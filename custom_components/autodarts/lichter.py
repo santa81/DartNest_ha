@@ -29,6 +29,7 @@ from homeassistant.helpers.storage import Store
 import voluptuous as vol
 
 from .const import EREIGNISSE
+from .protokoll import Protokoll
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -162,8 +163,9 @@ class WledStand:
 class Lichtshow:
     """Plays the effects of the stored rules."""
 
-    def __init__(self, hass: HomeAssistant, endung: str = "") -> None:
+    def __init__(self, hass: HomeAssistant, endung: str = "", protokoll: Protokoll | None = None) -> None:
         self.hass = hass
+        self._protokoll = protokoll
         # every board has its own lights; the first board keeps the store of the time before several boards
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"autodarts.lichter{endung}")
         self.regeln: list[dict[str, Any]] = []
@@ -211,7 +213,14 @@ class Lichtshow:
         if soll and not self._grund_soll:
             self._grund_merken()
         self._grund_soll = soll
+        self._notieren("board_light", state={"frei": "free", "ziehen": "pull"}.get(soll or "", "off"))
         self._grund_starten()
+
+    @callback
+    def _notieren(self, art: str, **daten: Any) -> None:
+        """For the board log: a light that changes at the board can look like a hand to it."""
+        if self._protokoll:
+            self._protokoll.dazu(art, **daten)
 
     @callback
     def _grund_starten(self) -> None:
@@ -300,6 +309,7 @@ class Lichtshow:
             self._besitz[e] = lauf
             if alt and alt in self._laeufe:
                 self._laeufe[alt].cancel()
+        self._notieren("light_effect", event=regel.get("ereignis"), effect=regel["effekt"], brightness=regel.get("helligkeit"), seconds=regel.get("dauer"))
         self._laeufe[lauf] = self.hass.async_create_background_task(self._lauf(lauf, regel, lichter, geraete), "autodarts light effect")
 
     @callback

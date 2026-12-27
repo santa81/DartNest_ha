@@ -29,6 +29,7 @@ from .fernseher import Fernseher, async_setup_tv
 from .kamerawache import KameraWache
 from .lichter import Lichtshow
 from .pixel import PixelAnzeigen
+from .protokoll import Protokoll
 from .services import async_setup_services
 from .spiel import Spielleiter, ablage_holen
 from .verteiler import Bildverteiler
@@ -83,11 +84,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: DartsEntry) -> bool:
     reports "Offline" until the board answers again (see quality_scale.yaml).
     """
     board = board_erstellen(hass, entry.data[CONF_HOST], entry.data.get(CONF_PORT, STANDARD_PORT))
-    zustand = ZustandKoordinator(hass, entry, board)
-    system = SystemKoordinator(hass, entry, board, zustand)
+    haupt = ist_haupt(entry)
+    endung = "" if haupt else f"_{entry.entry_id}"
+    protokoll = Protokoll(hass, endung)
+    await protokoll.laden()
+    board.on_command = lambda pfad, fehler: protokoll.dazu("command", path=pfad, **({"error": fehler} if fehler else {}))
+    zustand = ZustandKoordinator(hass, entry, board, protokoll)
+    system = zustand.system = SystemKoordinator(hass, entry, board, zustand)
     await zustand.async_config_entry_first_refresh()
     await system.async_config_entry_first_refresh()
-    haupt = ist_haupt(entry)
     geraet = DeviceInfo(
         identifiers={(DOMAIN, entry.entry_id)},
         name=GERAETENAME if haupt else entry.title,
@@ -98,8 +103,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: DartsEntry) -> bool:
     ablage = ablage_holen(hass)
     spiel = Spielleiter(hass, board, zustand, ablage, entry.entry_id, haupt, lambda: board_name(hass, entry))
     await spiel.laden()
-    endung = "" if haupt else f"_{entry.entry_id}"
-    lichter = Lichtshow(hass, endung)
+    lichter = Lichtshow(hass, endung, protokoll)
     await lichter.laden()
 
     def werkstatt() -> Ansager | None:
@@ -167,4 +171,5 @@ async def async_unload_entry(hass: HomeAssistant, entry: DartsEntry) -> bool:
         await entry.runtime_data.clips.beenden()
         await entry.runtime_data.pixel.beenden()
         await entry.runtime_data.bilder.beenden()
+        await entry.runtime_data.zustand.protokoll.speichern()
     return ok

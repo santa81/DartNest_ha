@@ -3,6 +3,16 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.13
+
+- **Board log in the diagnostics file.** It shows afterwards why a board hung: every change of its state, commands, light effects and, when "remove darts" takes long, the load of the board PC and what the cameras saw. It covers the last hours of play and survives a restart.
+- **Names in the diagnostics file.** The smart trainings now carry the names of the players, so remove them before you post the file in public. API key and board ID are blacked out.
+
+**Deutsch**
+
+- **Board-Protokoll in der Diagnosedatei.** Damit lässt sich hinterher sehen, warum ein Board hing: jede Änderung seines Zustands, Befehle, Lichteffekte und, wenn „Darts ziehen“ lange dauert, die Auslastung des Board-PCs und was die Kameras gesehen haben. Es umfasst die letzten Stunden Spielzeit und übersteht einen Neustart.
+- **Namen in der Diagnosedatei.** Bei den Smart-Trainings stehen jetzt die Namen der Spieler, nimm sie also heraus, bevor du die Datei öffentlich teilst. API-Schlüssel und Board-ID sind geschwärzt.
+
 ## 1.44.0.12
 
 - **More different numbers in the smart training.** The numbers 1 to 14 now have their turn as a task in every training, the least practised first. Numbers from your last training usually sit out once, and only a long training still ends with a revenge.

@@ -120,6 +120,7 @@ class ZiehWaechter:
             else:
                 pixel = [await self.hass.async_add_executor_job(_geaendert, self._leer[k], bilder[k]) for k in KAMERAS]
                 treffer = treffer + 1 if max(pixel) <= MAX_PIXEL else 0
+                self.zustand.protokoll.dazu("takeout_check", changed_pixels=pixel, free_up_to=MAX_PIXEL)
                 _LOGGER.debug("Darts ziehen: geänderte Pixel je Kamera %s", pixel)
             if treffer >= TREFFER_NOETIG:
                 _LOGGER.info("Board hing bei „Darts ziehen“, obwohl es leer ist: freigegeben")

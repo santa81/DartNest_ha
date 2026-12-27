@@ -257,7 +257,7 @@ A big page of its own for the screen at the board: open **Smart training** on th
 - **Says what counts.** The caller names no scores here. After a task it says how it went, then who throws next at what ("Ben, treble 19").
 - **Result.** Hits and hit rate per target compared with last time, records, the wrong number hit most, in which direction the darts drift (from the positions of the board) and what to work on next.
 
-Everything is calculated in Home Assistant, nothing leaves it. The trainings without names are part of the diagnostics file (Settings → Devices & services → DartNest → ⋮ → Download diagnostics). The last 60 trainings of each player are kept. The page works without a login: whoever has the secret link can also start and stop a training, undo or correct a throw, free the board and add a player, but nothing else. A new link on the TV card locks out the old one.
+Everything is calculated in Home Assistant, nothing leaves it. The trainings, with the names of the players, are part of the diagnostics file (Settings → Devices & services → DartNest → ⋮ → Download diagnostics). The last 60 trainings of each player are kept. The page works without a login: whoever has the secret link can also start and stop a training, undo or correct a throw, free the board and add a player, but nothing else. A new link on the TV card locks out the old one.
 
 **Party**
 
@@ -784,7 +784,7 @@ Only the documented local endpoints of the Board Manager are used. The connectio
 | Cards are not found | Restart Home Assistant after installing, then reload the browser (clear the app cache on phones). |
 | Darts are not counted in the game | Check that `sensor.autodarts_board_throw_1` changes when you throw. Darts are ignored while a bot is throwing. |
 
-For a bug report, download the diagnostics (**Settings → Devices & services → DartNest → three dots → Download diagnostics**). The board address and host name are removed automatically.
+For a bug report, download the diagnostics (**Settings → Devices & services → DartNest → three dots → Download diagnostics**). The board address, host name and keys are removed automatically. The names of the players in the smart training are in it, so remove them if you post the file in public. The part `board_log` holds the last hours at the board: changes of its state, commands, light effects and, when "remove darts" takes long, the load of the board PC and what the takeout guard saw. It survives a restart of Home Assistant.
 
 To get debug logs:
 

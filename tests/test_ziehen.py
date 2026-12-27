@@ -6,7 +6,7 @@ import asyncio
 import io
 import time
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from homeassistant.core import HomeAssistant
 from PIL import Image, ImageDraw
@@ -49,6 +49,7 @@ class _Board:
 class _Zustand:
     def __init__(self) -> None:
         self.data: dict[str, Any] = {"status": "throw", "wuerfe": []}
+        self.protokoll = Mock()
 
 
 async def _ticken(w: ZiehWaechter, sekunden: float) -> None:

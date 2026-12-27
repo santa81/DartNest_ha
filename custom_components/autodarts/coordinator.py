@@ -20,6 +20,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .board import AutodartsBoard, AutodartsError
 from .const import DOMAIN
+from .protokoll import Protokoll
 
 if TYPE_CHECKING:
     from .ansager import Ansager
@@ -71,35 +72,43 @@ OFFLINE = {
 class ZustandKoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Fragt jede Sekunde den Spielzustand ab (Board aus: alle 30 s)."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, board: AutodartsBoard) -> None:
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, board: AutodartsBoard, protokoll: Protokoll) -> None:
         super().__init__(hass, _LOGGER, name=f"{DOMAIN} Zustand", update_interval=TAKT_ONLINE, config_entry=entry)
         self.board = board
         self.online = False
         self.aussetzer = 0
         # stopped with the Stop button of DartNest; any other stop is the camera standby of the board
         self.manuell_gestoppt = False
+        self.protokoll = protokoll
+        self.system: SystemKoordinator | None = None  # load of the board PC, for the log
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
             daten = await self.board.state()
         except AutodartsError:
             self.aussetzer += 1
+            if self.online:
+                self.protokoll.dazu("no_answer", number=self.aussetzer)
             if self.online and self.aussetzer < AUSSETZER and self.data:
                 # busy board (game start, full CPU): keep the last state and ask again right away
                 self.update_interval = TAKT_ONLINE
                 return self.data
             if self.online:
                 _LOGGER.info("Autodarts Board nicht mehr erreichbar")
+                self.protokoll.dazu("offline")
             self.online = False
             self.update_interval = TAKT_OFFLINE
             return dict(OFFLINE)
         if not self.online:
             _LOGGER.info("Autodarts Board verbunden")
+            self.protokoll.dazu("online")
         self.online = True
         self.aussetzer = 0
         self.update_interval = TAKT_ONLINE
         wuerfe = [wurf_lesen(t) for t in (daten.get("throws") or []) if isinstance(t, dict)]
         status = daten.get("status") or "unbekannt"
+        self.protokoll.zustand(str(status), str(daten.get("event") or ""), bool(daten.get("running")), [w["feld"] for w in wuerfe],
+                               self.system.data if self.system else None)
         if status == "stopped" and not self.manuell_gestoppt:
             status = "standby"
         return {

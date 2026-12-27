@@ -264,8 +264,8 @@ async def test_ansage_und_diagnose(hass: HomeAssistant, geladen) -> None:
     assert texte[4][2][0].startswith("smart_") and len(texte[4][2]) == 1  # Ben is still busy with his task
     assert texte[5][2][1] == "name_anna" and texte[-1][2][0].startswith("smart_")
     daten = (await async_get_config_entry_diagnostics(hass, geladen))["smart_training"]
-    assert [p["player"] for p in daten["players"]] == [1, 2] and daten["players"][0]["trainings"][0]["b"] == 2
-    assert len(daten["last_visits"]) == 12 and "Anna" not in str(daten)
+    assert [p["name"] for p in daten["players"]] == ["Anna", "Ben"] and daten["players"][0]["trainings"][0]["b"] == 2
+    assert len(daten["last_visits"]) == 12
 
 
 async def _freigeben_pruefen(aktion, spiel, aioclient_mock) -> None:
