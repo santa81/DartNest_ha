@@ -762,6 +762,8 @@ class SmartTraining(Art):
 
     def visit_ende(self, p: int, felder: list[str]) -> None:
         super().visit_ende(p, felder)
+        if self.plan[p].gute_aufnahme():
+            self.tags.append("gut")
         block = self.plan[p].aufnahme_ende(weiter=not self.fertig[p])
         if block:
             self.score[p] += block["s"]
@@ -779,6 +781,7 @@ class SmartTraining(Art):
         nr = self.gezeigt[p] if p == self.wer_wirft and not self.noch_darts else len(plan.bloecke) - 1
         aus: dict[str, Any] = {"block": plan.bloecke[nr], "nr": nr + 1, "von": self.bloecke, "summe": self.score[p],
                                "sterne": [b["s"] for b in plan.bloecke if b["s"] is not None], "neu": plan.neu}
+        aus["gut"] = p == self.wer_wirft and not self.noch_darts and "gut" in self.tags
         # bleibt sichtbar, wenn die nächste Aufgabe schon dran ist
         vorige = [b for b in plan.bloecke if b["s"] is not None]
         aus["zuletzt"] = {k: vorige[-1][k] for k in ("z", "p", "t", "w")} if vorige else None

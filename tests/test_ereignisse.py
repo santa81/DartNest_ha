@@ -29,11 +29,11 @@ async def test_180_und_checkout(hass: HomeAssistant, geladen) -> None:
     assert liste[-1][1] == {"player": "Anna", "score": 180, "darts": ["T20", "T20", "T20"], "remaining": 121}
     state = hass.states.get(EREIGNIS)
     assert state.attributes["event_type"] == "three_in_a_bed"
-    # darts pulled, Ben: bull and bullseye, nothing special about the visit
+    # darts pulled, Ben: bull and bullseye, 75 points are a good visit
     _board(hass, geladen, [])
     liste.clear()
     _board(hass, geladen, ["S25", "D25", "M"])
-    assert [t for t, _ in liste] == ["dart", "bull", "dart", "bullseye", "dart", "visit"]
+    assert [t for t, _ in liste] == ["dart", "bull", "dart", "bullseye", "dart", "visit", "good_visit"]
     _board(hass, geladen, [])
     # Anna checks out 121: T20 T11 D14 -> high finish, leg and match
     liste.clear()

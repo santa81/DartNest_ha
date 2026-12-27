@@ -424,7 +424,7 @@ Let your lights celebrate with you – no YAML needed.
 3. Choose what happens **after the effect**: *Back to how it was* (default), *Stay as they are*, *Switch off* or – for WLED – *WLED preset …* with a preset of your choice.
 4. Tap **Test** to see it, then **Save**.
 
-In a hurry? **Ready-made light pack** adds effects for 100+, 140+, 180, bust, leg, set, match and tournament won in one go: tick the lights and choose the brightness. Events that have an effect already stay as they are. For a WLED with several segments, tick only the segment that may change; the entry marked *whole WLED* changes all of them.
+In a hurry? **Ready-made light pack** adds effects for a good visit, 100+, 140+, 180, bust, leg, set, match and tournament won in one go: tick the lights and choose the brightness. Events that have an effect already stay as they are. For a WLED with several segments, tick only the segment that may change; the entry marked *whole WLED* changes all of them.
 
 Effects run in Home Assistant itself, also when no dashboard is open. Unless you choose otherwise, every light goes back to how it was afterwards (on/off, brightness, colour including the white channel). A new effect on the same light takes over smoothly. Colour lights show the colour, other lights just light up. The rules are stored by the integration and can also be set with the action `autodarts.lichteffekte_setzen`.
 
@@ -547,7 +547,7 @@ All entities belong to the device **Autodarts Board**. Entity IDs below are for 
 | `sensor.autodarts_board_number_of_throws` | Darts on the board *(disabled by default)* |
 | `binary_sensor.autodarts_board_detection_running` | Detection is running |
 | `sensor.autodarts_board_game` | Local game: `idle` / `bull_off` / `running` / `finished` (shown translated), everything else as attributes (players, scores, checkout, visits, statistics) |
-| `event.autodarts_board_game_event` | Fires on game events: `dart`, `triple`, `bull`, `bullseye`, `visit`, `ton`, `ton_forty`, `one_eighty`, `no_score`, `bust`, `three_in_a_bed`, `checkout`, `high_finish`, `nine_darter`, `leg_won`, `set_won`, `match_won`, and for the other games `nine_marks`, `shanghai`, `killer`, `eliminated`, `halved`, `hole_in_one`, plus `tournament_won`; attributes `player` and, depending on the event, `field`/`points`/`x`/`y`/`source` (darts; `x`/`y` relative to the double ring, `source` `board`, `hand` or `bot`), `score`/`darts`/`remaining` (visits) or `finish` (checkouts) |
+| `event.autodarts_board_game_event` | Fires on game events: `dart`, `triple`, `bull`, `bullseye`, `visit`, `good_visit` (60–99 points, or a good visit in the smart training), `ton`, `ton_forty`, `one_eighty`, `no_score`, `bust`, `three_in_a_bed`, `checkout`, `high_finish`, `nine_darter`, `leg_won`, `set_won`, `match_won`, and for the other games `nine_marks`, `shanghai`, `killer`, `eliminated`, `halved`, `hole_in_one`, plus `tournament_won`; attributes `player` and, depending on the event, `field`/`points`/`x`/`y`/`source` (darts; `x`/`y` relative to the double ring, `source` `board`, `hand` or `bot`), `score`/`darts`/`remaining` (visits) or `finish` (checkouts) |
 | `sensor.autodarts_board_players` | Number of players, attributes with all players, statistics and recent games |
 | `camera.autodarts_board_camera_1` … `_3` | Board cameras (attribute `kalibrierung` with the calibration points) |
 | `camera.autodarts_board_detection_image`, `_live_image` | Detection image and live image |

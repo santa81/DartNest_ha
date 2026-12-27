@@ -259,6 +259,8 @@ class Spielleiter:
             self._ereignis("ton_forty", daten)
         elif z["p"] >= 100:
             self._ereignis("ton", daten)
+        elif z["p"] >= 60:
+            self._ereignis("good_visit", daten)
         elif z["p"] == 0:
             self._ereignis("no_score", daten)
         if len(z["d"]) == 3 and len(set(z["d"])) == 1 and z["d"][0] != "M":
@@ -285,7 +287,7 @@ class Spielleiter:
         if st["art"] == "highscore" and z["p"] == 180:
             self._ereignis("one_eighty", daten)
         namen = {"nine_marks": "nine_marks", "shanghai": "shanghai", "killer": "killer", "halbiert": "halved", "hole_in_one": "hole_in_one",
-                 "tor": "goal", "check": "checkout"}
+                 "tor": "goal", "check": "checkout", "gut": "good_visit"}
         for tag in z.get("x") or []:
             if tag in namen:
                 self._ereignis(namen[tag], daten)
