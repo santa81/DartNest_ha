@@ -773,10 +773,10 @@ async def test_paket_im_hintergrund(hass: HomeAssistant, geladen, caplog) -> Non
     assert "could not be unpacked" in caplog.text
 
 
-def _smart(s=None, rekord=False, kommt=None, stufe=False, danach=1, bot=False, ziele=None) -> dict:
+def _smart(s=None, rekord=False, kommt=None, stufe=False, danach=1, bot=False, ziele=None, rest=None, bust=False) -> dict:
     return {"art": "smart", "am_zug": 0, "danach": danach, "gewinner": None, "spieler": [
-        {"name": "Etienne", "smart": {"block": {"s": s, "rekord": rekord}, "kommt": None}},
-        {"name": "Linus", "bot": bot, "smart": {"block": {"s": None, "rekord": False}, "kommt": kommt, "kommt_stufe": stufe, "kommt_ziele": ziele}}]}
+        {"name": "Etienne", "smart": {"block": {"s": s, "rekord": rekord, "bust": bust}, "kommt": None}},
+        {"name": "Linus", "bot": bot, "smart": {"block": {"s": None, "rekord": False}, "kommt": kommt, "kommt_stufe": stufe, "kommt_ziele": ziele, "kommt_rest": rest}}]}
 
 
 @pytest.mark.parametrize(("stand", "text", "keys"), [
@@ -792,6 +792,9 @@ def _smart(s=None, rekord=False, kommt=None, stufe=False, danach=1, bot=False, z
      ["smart_1", "smart_schnell", "name_linus", "20", "7", "smart_double", "16"]),
     (_smart(ziele=["S3", "S18", "B"]), "Linus: 3, 18, Bullseye", ["name_linus", "3", "18", "smart_bull"]),
     (_smart(ziele=["S3", "S18", "B"], bot=True), None, None),
+    (_smart(2, kommt="aus", rest=45), "Well done! Linus, you require 45", ["smart_2", "name_linus", "require", "45"]),
+    (_smart(rest=45, bust=True), "No score! Linus, you require 45", ["bust", "name_linus", "require", "45"]),
+    (_smart(rest=45, bot=True), None, None),
     (_smart(1, kommt="B", bot=True), "So close!", ["smart_1"]),
     (_smart(1, danach=None), "So close!", ["smart_1"]),
 ])

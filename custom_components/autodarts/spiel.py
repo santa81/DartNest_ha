@@ -38,9 +38,9 @@ MAX_SPIELER = 8
 MAX_VERLAUF = 50
 STANDARD = {"spiel": "x01", "startwert": 501, "einwurf": "straight", "auswurf": "double", "legs": 1, "sets": 0, "bull_off": False,
             "variante": "", "zahlen": "classic", "runden": 0, "leben": 3, "zielwert": 0,
-            "bull_5050": False, "max_runden": 0, "handicap": {}}
+            "bull_5050": False, "max_runden": 0, "handicap": {}, "abschluss": False}
 EINSTELLUNGEN = ("spiel", "startwert", "einwurf", "auswurf", "legs", "sets", "bull_off", "variante", "zahlen", "runden", "leben", "zielwert",
-                 "bull_5050", "max_runden", "handicap")
+                 "bull_5050", "max_runden", "handicap", "abschluss")
 STARTWERTE = (101, 170, 301, 501, 701, 901)
 MAX_TEAM = 4
 MODI = ("straight", "double", "master")
@@ -583,6 +583,7 @@ class Spielleiter:
         e["zahlen"] = str(e.get("zahlen") or "classic")
         e["zielwert"] = max(0, min(int(e.get("zielwert") or 0), 1001))
         e["bull_5050"] = bool(e.get("bull_5050"))
+        e["abschluss"] = bool(e.get("abschluss"))
         e["max_runden"] = max(0, min(int(e.get("max_runden") or 0), 50))
         hc = e.get("handicap") or {}
         if not isinstance(hc, dict) or any(int(v) not in STARTWERTE for v in hc.values()):

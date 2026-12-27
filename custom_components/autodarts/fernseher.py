@@ -289,6 +289,7 @@ class Fernseher:
             # the last visits, to correct a dart: number of the visit, player, darts
             "aufnahmen": [{"i": z["i"], "s": z["s"], "d": z["d"]} for z in ((sp.stand or {}).get("verlauf") or [])[-12:]],
             "auswahl": [x for x in (sp.daten.get("letzte") or {}).get("spieler") or [] if any(s["id"] == x for s in spieler)],
+            "abschluss": bool((sp.daten.get("letzte") or {}).get("abschluss")),
             "board": {"online": bool(zustand and zustand.online), "laeuft": bool(d.get("laeuft"))},
             "kameras": self.training_kameras(),
             "sprache": self.hass.config.language,
@@ -323,7 +324,7 @@ class Fernseher:
             spieler = d.get("spieler")
             if not isinstance(spieler, list) or not all(isinstance(x, str) for x in spieler):
                 raise _fehler("no_player")
-            await sp.starten(spieler, {"spiel": "smart", "runden": _ganzzahl(d.get("bloecke")), "bull_off": False})
+            await sp.starten(spieler, {"spiel": "smart", "runden": _ganzzahl(d.get("bloecke")), "bull_off": False, "abschluss": d.get("abschluss") is True})
         elif was == "spieler":
             await sp.spieler_anlegen(str(d.get("name") or ""))
         elif was in ("weiter", "zurueck", "ende", "wurf"):

@@ -412,3 +412,96 @@ async def test_schnellrunde_im_spiel(hass: HomeAssistant, geladen) -> None:
     (anna,) = await _spieler(hass, "Anna")
     await _dienst(hass, "spiel_starten", spieler=[anna], spiel="smart")
     assert geladen.runtime_data.spiel.spiel["einstellungen"]["schnell"] == "mehrere"
+
+
+def test_checkout_bereich() -> None:
+    """The finish suits the player, moves with every result, and equal players get the same one."""
+    def grund(quote: float, checkouts: list) -> dict:
+        return {"werte": {"S20": [200, round(200 * quote)]}, "checkouts": checkouts}
+
+    for quote, frueher in ((0.1, []), (0.42, []), (0.8, []), (0.42, [[45, 2]] * 30), (0.42, [[45, 0]] * 30)):
+        b = grund(quote, frueher)
+        bis = smart.checkout_bis(b)
+        werte = {smart.checkout_wert(b, str(i)) for i in range(300)}
+        assert 32 <= bis <= 170 and len(werte) > 10
+        assert all(bis - smart.AUS_BREITE <= w <= bis and x01.weg(w, 3) for w in werte)
+        assert smart.checkout_wert(b, "a") == smart.checkout_wert(grund(quote, frueher), "a")
+    assert smart.checkout_bis(grund(0.2, [])) < smart.checkout_bis(grund(0.8, []))
+    mitte = smart.checkout_bis(grund(0.6, []))
+    assert smart.checkout_bis(grund(0.6, [[40, 0]])) < mitte < smart.checkout_bis(grund(0.6, [[40, 3]])) < smart.checkout_bis(grund(0.6, [[40, 1]]))
+    assert smart.checkout_wert(None, "a") >= 2
+
+
+def _bis_checkout() -> dict:
+    spiel = _spiel([None, None])
+    spiel["einstellungen"] |= {"runden": 4, "abschluss": True}
+    for v in range(24):
+        spiel["aufnahmen"].append({"p": v % 2, "d": [{"f": "S20", "q": "hand"}] * 3, "zu": True})
+    return spiel
+
+
+def _wirf(spiel: dict, felder: list[str], zu: bool = True) -> dict:
+    p = spielarten.auswerten(spiel)["am_zug"]
+    spiel["aufnahmen"].append({"p": p, "d": [{"f": f, "q": "hand"} for f in felder], "zu": zu})
+    return spielarten.auswerten(spiel)
+
+
+def test_checkout_zum_schluss() -> None:
+    spiel = _bis_checkout()
+    stand = spielarten.auswerten(spiel)
+    m = stand["spieler"][0]["smart"]
+    wert = m["block"]["wert"]
+    assert m["block"]["z"] == "aus" and (m["nr"], m["von"], m["aufgaben"]) == (5, 5, 4) and m["kommt_rest"] == wert
+    assert x01.weg(wert, 3) == m["weg"] and stand["spieler"][1]["smart"]["block"]["z"] == "aus"
+    # bust: the visit is over at once and the rest is back
+    stand = _wirf(spiel, ["T20"], False)
+    m = stand["spieler"][0]["smart"]
+    assert stand["aufnahme"]["fertig"] and m["block"]["bust"] and m["block"]["rest"] == wert and m["kommt_rest"] == wert
+    spiel["aufnahmen"][-1]["zu"] = True
+    # done in the first visit: three stars, no further visit
+    stand = _wirf(spiel, x01.weg(wert, 3), False)
+    m = stand["spieler"][1]["smart"]
+    assert stand["aufnahme"]["fertig"] and m["block"]["ok"] and m["block"]["s"] == 3 and m["checkout"]["a"] == 1
+    spiel["aufnahmen"][-1]["zu"] = True
+    # the other one goes on alone and does it in the third visit: two stars
+    assert _wirf(spiel, ["M", "M", "M"])["am_zug"] == 0
+    stand = _wirf(spiel, x01.weg(wert, 3))
+    assert stand["gewinner"] == 1
+    enden = [s["smart"] for s in stand["spieler"]]
+    assert [e["checkout"]["s"] for e in enden] == [2, 3] and all(z["z"] != "aus" for e in enden for z in e["ziele"])
+    profil: dict = {}
+    smart.nachtragen(profil, "a", enden[0], 1, HEUTE)
+    grund = smart.basis(profil)
+    assert profil["smart"][0]["c"] == [wert, 3] and grund["checkouts"] == [[wert, 3]]
+    assert "aus" not in grund["werte"] and "aus" not in grund["rekord"]
+
+
+def test_checkout_nicht_geschafft() -> None:
+    """One star if a double is left, none otherwise; a single down to zero is a bust."""
+    for einmal, sterne in ((True, 1), (False, 0)):
+        spiel = _bis_checkout()
+        wert = spielarten.auswerten(spiel)["spieler"][0]["smart"]["block"]["wert"]
+        rest = 32 if einmal else None
+        for v in range(3):
+            felder = ["M", "M", "M"]
+            if v == 0 and rest and wert > rest:
+                felder[0] = f"S{wert - rest}"
+            stand = _wirf(spiel, felder)
+            stand = _wirf(spiel, ["M", "M", "M"])
+        b = stand["spieler"][0]["smart"]["checkout"]
+        assert not b["ok"] and b["s"] == int(x01.ein_dart_finish(b["rest"], "double"))
+        if einmal and wert >= 32:
+            assert b["s"] == sterne
+        profil: dict = {}
+        smart.nachtragen(profil, "a", stand["spieler"][0]["smart"], 1, HEUTE)
+        assert profil["smart"][0]["c"] == [wert, 0]
+
+
+async def test_checkout_einstellung(hass: HomeAssistant, geladen) -> None:
+    """Off unless asked for, and remembered for the next time."""
+    (anna,) = await _spieler(hass, "Anna")
+    sp = geladen.runtime_data.spiel
+    await _dienst(hass, "spiel_starten", spieler=[anna], spiel="smart")
+    assert sp.spiel["einstellungen"]["abschluss"] is False and spielarten.auswerten(sp.spiel)["spieler"][0]["smart"]["von"] == 6
+    await sp.starten([anna], {"spiel": "smart", "abschluss": True})
+    assert spielarten.auswerten(sp.spiel)["spieler"][0]["smart"]["von"] == 7 and sp.daten["letzte"]["abschluss"] is True
