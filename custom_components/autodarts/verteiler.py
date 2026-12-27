@@ -124,7 +124,7 @@ class Bildverteiler:
         finally:
             q.abmelden(schluessel)
 
-    async def mjpeg(self, request: web.Request, strom: Stream) -> web.StreamResponse:
+    async def mjpeg(self, request: web.Request, strom: Stream, takt: float = LIVE_TAKT) -> web.StreamResponse:
         """Live view as MJPEG for cards and the TV page, from the shared images."""
         antwort = web.StreamResponse(headers={
             "Content-Type": f"multipart/x-mixed-replace;boundary={GRENZE}",
@@ -132,7 +132,7 @@ class Bildverteiler:
         })
         await antwort.prepare(request)
         q = self._quelle(strom)
-        schluessel = q.anmelden(LIVE_TAKT)
+        schluessel = q.anmelden(takt)
         nr = -1
         try:
             while not _zu(request):

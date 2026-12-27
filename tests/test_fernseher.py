@@ -211,6 +211,34 @@ async def test_von_selbst_beim_spielstart(hass: HomeAssistant, geladen) -> None:
     assert hass.states.get("sensor.autodarts_board_game").attributes["phase"] == "laeuft"
 
 
+async def test_trainingskamera(hass: HomeAssistant, mit_http, aioclient_mock, hass_client_no_auth) -> None:
+    """The training page shows the cameras only during a smart training and while the board detects."""
+    from .conftest import BASIS
+
+    client = await hass_client_no_auth()
+    token = _token(hass)
+    d = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    tv = d.fernseher
+    pfad = f"/autodarts/tv/{token}/training/kamera/"
+    assert tv.training()["kameras"] == {} and (await client.get(pfad + "1")).status == 404
+    anna = (await _dienst(hass, "spieler_anlegen", name="Anna"))["id"]
+    await _dienst(hass, "spiel_starten", spieler=[anna], startwert=101)
+    assert tv.training()["kameras"] == {}  # another game
+    await _dienst(hass, "spiel_abbrechen")
+    await _dienst(hass, "spiel_starten", spieler=[anna], spiel="smart")
+    kameras = tv.training()["kameras"]
+    assert "1" in kameras and len(kameras["1"]["ringe"]) == 4
+    aioclient_mock.get(f"{BASIS}/api/img/cams/0", content=b"jpg-0")
+    r = await client.get(pfad + "1")
+    assert r.status == 200 and (await asyncio.wait_for(r.content.readuntil(b"jpg-0"), 5)).endswith(b"jpg-0")
+    r.close()
+    for falsch in ("0", "9", "x"):
+        assert (await client.get(pfad + falsch)).status == 404
+    assert (await client.get("/autodarts/tv/falsch/training/kamera/1")).status == 404
+    d.zustand.async_set_updated_data({**d.zustand.data, "laeuft": False})
+    assert tv.training()["kameras"] == {} and (await client.get(pfad + "1")).status == 404
+
+
 async def test_dartscheibe(hass: HomeAssistant, mit_http, aioclient_mock, hass_client_no_auth) -> None:
     """Dartboard next to the score: drawn, or the straightened camera image while the board detects."""
     from .conftest import BASIS

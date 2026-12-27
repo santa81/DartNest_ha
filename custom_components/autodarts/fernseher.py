@@ -50,6 +50,7 @@ TV_VERSION = f"{DOMAIN}_tv_version"
 ANSICHTEN = ("graphic", "camera_1", "camera_2", "camera_3")
 EFFEKTE = ("voll", "leicht", "aus")  # effects on the page: all, light (weak TVs: fewer particles, no shaking), none
 _STROEME: tuple[Stream, ...] = ("cam0", "cam1", "cam2")
+TRAINING_TAKT = 1 / 5  # seconds between two images on the training page: enough to see the darts, less work for the board PC
 SILK_AUS = "DARTNEST_SILK_OFF"  # printed by the ADB command when Silk is switched off
 
 
@@ -289,9 +290,19 @@ class Fernseher:
             "aufnahmen": [{"i": z["i"], "s": z["s"], "d": z["d"]} for z in ((sp.stand or {}).get("verlauf") or [])[-12:]],
             "auswahl": [x for x in (sp.daten.get("letzte") or {}).get("spieler") or [] if any(s["id"] == x for s in spieler)],
             "board": {"online": bool(zustand and zustand.online), "laeuft": bool(d.get("laeuft"))},
+            "kameras": self.training_kameras(),
             "sprache": self.hass.config.language,
             "version": self.hass.data.get(TV_VERSION),
         }
+
+    def training_kameras(self) -> dict[str, dict[str, Any]]:
+        """Calibration of each camera (1–3) the training page may show now: only during a smart training, while the board detects."""
+        sp, d = self.spiel.spiel, self.daten
+        if d is None or not sp or sp["einstellungen"].get("spiel") != "smart" or self.spiel.spiel_attribute().get("phase") != "laeuft":
+            return {}
+        if not d.zustand.online or not (d.zustand.data or {}).get("laeuft"):
+            return {}
+        return {str(nr + 1): k for nr in range(len(_STROEME)) if (k := self._kalibrierung(nr))}
 
     async def _wurf(self, d: dict[str, Any]) -> None:
         """Correct one dart: the point on the board, "M" for a miss or "" to remove it."""
@@ -534,6 +545,20 @@ class TvKamera(HomeAssistantView):
         return await f.daten.bilder.mjpeg(request, _STROEME[int(nr) - 1])
 
 
+class TrainingKamera(HomeAssistantView):
+    """Live image of a board camera for the training page (only during a smart training)."""
+
+    url = TV_URL + "/{token}/training/kamera/{nr}"
+    name = "autodarts:tv:training:kamera"
+    requires_auth = False
+
+    async def get(self, request: web.Request, token: str, nr: str) -> web.StreamResponse:
+        f = _fernseher_fuer(request.app["hass"], token)
+        if f is None or f.daten is None or nr not in f.training_kameras():
+            return web.Response(status=404)
+        return await f.daten.bilder.mjpeg(request, _STROEME[int(nr) - 1], TRAINING_TAKT)
+
+
 async def async_setup_tv(hass: HomeAssistant) -> None:
     """Register the page once for the whole integration."""
     hass.data[TV_VERSION] = str((await async_get_integration(hass, DOMAIN)).version or "")
@@ -547,6 +572,7 @@ async def async_setup_tv(hass: HomeAssistant) -> None:
     hass.http.register_view(Training(training))
     hass.http.register_view(TrainingLive())
     hass.http.register_view(TrainingAktion())
+    hass.http.register_view(TrainingKamera())
     hass.http.register_view(TvOverlay(html))
     hass.http.register_view(TvEinzeln(html))
     hass.http.register_view(TvBoards())
