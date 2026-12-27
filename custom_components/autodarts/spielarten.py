@@ -782,7 +782,7 @@ class SmartTraining(Art):
         vorige = [b for b in plan.bloecke if b["s"] is not None]
         aus["zuletzt"] = {k: vorige[-1][k] for k in ("z", "p", "t", "w")} if vorige else None
         if self.fertig[p]:
-            aus |= {"ziele": plan.ziele(), "richtung": plan.richtung(), "tipp": plan.tipp()}
+            aus |= {"ziele": plan.ziele(), "richtung": plan.richtung(), "tipp": plan.tipp(), "naechstes": plan.naechstes_mal()}
         return {"smart": aus}
 
     def bot_ziel(self, p: int, uebrig: int) -> str:
