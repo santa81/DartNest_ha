@@ -247,7 +247,8 @@ A big page of its own for the screen at the board: open **Smart training** on th
 
 - **Fits everyone.** The goal of each task comes from what the player hits otherwise, so uneven players can train against each other. The first training only measures.
 - **Thinks along.** Weak numbers come up more often, strong ones in between, and at the end the task that went worst comes back for a revenge.
-- **Result.** Hits per target compared with last time, records, the wrong number hit most, in which direction the darts drift (from the positions of the board) and what to work on next.
+- **Easy to check.** All nine darts of a task stay on the screen with the hit rate in percent; a dart the board did not see is a "?" and counts as a miss.
+- **Result.** Hits and hit rate per target compared with last time, records, the wrong number hit most, in which direction the darts drift (from the positions of the board) and what to work on next.
 
 Everything is calculated in Home Assistant, nothing leaves it. The last 60 trainings of each player are kept. The page works without a login: whoever has the secret link can also start and stop a training, undo a throw and add a player, but nothing else. A new link on the TV card locks out the old one.
 
