@@ -78,7 +78,7 @@
       ranking_elo: 'Ranking', wins_losses: '{w} {w|win|wins} · {l} {l|loss|losses}', gold: 'Gold', silver: 'Silver', bronze: 'Bronze', next_at: 'next at {n}', points_hint: 'Only darts detected by the board have a position.',
       b_n180: '180s', b_ton: '100+ visits', b_high_finish: 'High finish', b_kurzes_leg: 'Short leg (darts)', b_average: 'Best average', b_siege: 'Wins', b_spiele: 'Games', b_darts: 'Darts thrown',
       b_serie: 'Days in a row', b_nine_marks: 'Nine marks', b_shanghai: 'Shanghai', b_hole_in_one: 'Hole in one', b_allrounder: 'Allrounder (game types)',
-      d_overview: 'Dartboard scene with live darts, optional power on/off and shortcuts', d_game: 'Local games (X01, Cricket, training, party): lobby, bull-off, match, result', d_manager: 'Cameras, controls, system values, settings', d_players: 'Players, overall statistics, recent games', d_lights: 'Light effects on game events (180, bust, checkout …)', tab_board: 'Board', lights_title: 'Light effects', n_rules: '{n} {n|rule|rules}', no_rules: 'No light effect yet. Choose an event, lights and an effect – the lights go back to how they were afterwards.', new_rule: 'New light effect', edit_rule: 'Edit light effect', trigger: 'Event', effect: 'Effect', color: 'Colour', brightness: 'Brightness', duration: 'Duration', seconds: '{n} s', lights: 'Lights', search: 'Search …', test: 'Test', active: 'active', inactive: 'off', delete: 'Delete', no_lights: 'Choose at least one light.', n_lights: '{n} {n|light|lights}', e_farbe: 'Colour', e_blinken: 'Blink', e_blitz: 'Flash', e_regenbogen: 'Rainbow', e_pulsieren: 'Pulse', e_lampe: 'Light effect', e_preset: 'WLED preset', fx_name: 'Effect of the light', preset_name: 'Preset', speed: 'Speed', intensity: 'Intensity', only_fx: 'Only lights with their own effects are shown (e.g. WLED, Hue).', only_wled: 'Only WLED lights are shown.', no_wled: 'No WLED device yet. Add it under Settings → Devices & services → WLED, then it shows up here.', no_fx: 'Choose a light first.', lights_hint: 'Effects run in Home Assistant, also when the dashboard is closed. Colour lights show the colour, others only light up.', ev_game_started: 'Game started', ev_dart: 'Every dart', ev_triple: 'Triple', ev_bull: 'Bull (25)', ev_bullseye: 'Bullseye', ev_visit: 'Every visit', ev_ton: '100+', ev_ton_forty: '140+', ev_one_eighty: '180', ev_no_score: 'No score', ev_bust: 'Bust', ev_three_in_a_bed: 'Three in a bed', ev_checkout: 'Checkout', ev_high_finish: 'High finish (100+)', ev_nine_darter: 'Nine-darter', ev_leg_won: 'Leg won', ev_set_won: 'Set won', ev_match_won: 'Match won', ev_nine_marks: 'Nine marks (Cricket)', ev_shanghai: 'Shanghai', ev_killer: 'Becomes killer', ev_eliminated: 'Player out', ev_halved: 'Halved (Halve-It)', ev_hole_in_one: 'Hole in one', ev_tournament_won: 'Tournament won'
+      d_overview: 'Dartboard scene with live darts, optional power on/off and shortcuts', d_game: 'Local games (X01, Cricket, training, party): lobby, bull-off, match, result', d_manager: 'Cameras, controls, system values, settings', d_players: 'Players, overall statistics, recent games', d_lights: 'Light effects on game events (180, bust, checkout …)', tab_board: 'Board', lights_title: 'Light effects', n_rules: '{n} {n|rule|rules}', no_rules: 'No light effect yet. Choose an event, lights and an effect – the lights go back to how they were afterwards.', new_rule: 'New light effect', lp_pack: 'Ready-made light pack', lp_text: 'Adds matching effects for the big moments. Tick the lights, the brightness counts for the whole pack. You can change every effect afterwards.', lp_has: 'has an effect already, stays as it is', lp_add: 'Add {n} {n|effect|effects}', lp_none: 'Every event of the pack has an effect already.', whole_wled: 'whole WLED, all segments', edit_rule: 'Edit light effect', trigger: 'Event', effect: 'Effect', color: 'Colour', brightness: 'Brightness', duration: 'Duration', seconds: '{n} s', lights: 'Lights', search: 'Search …', test: 'Test', active: 'active', inactive: 'off', delete: 'Delete', no_lights: 'Choose at least one light.', n_lights: '{n} {n|light|lights}', e_farbe: 'Colour', e_blinken: 'Blink', e_blitz: 'Flash', e_regenbogen: 'Rainbow', e_pulsieren: 'Pulse', e_lampe: 'Light effect', e_preset: 'WLED preset', fx_name: 'Effect of the light', preset_name: 'Preset', speed: 'Speed', intensity: 'Intensity', only_fx: 'Only lights with their own effects are shown (e.g. WLED, Hue).', only_wled: 'Only WLED lights are shown.', no_wled: 'No WLED device yet. Add it under Settings → Devices & services → WLED, then it shows up here.', no_fx: 'Choose a light first.', lights_hint: 'Effects run in Home Assistant, also when the dashboard is closed. Colour lights show the colour, others only light up.', ev_game_started: 'Game started', ev_dart: 'Every dart', ev_triple: 'Triple', ev_bull: 'Bull (25)', ev_bullseye: 'Bullseye', ev_visit: 'Every visit', ev_ton: '100+', ev_ton_forty: '140+', ev_one_eighty: '180', ev_no_score: 'No score', ev_bust: 'Bust', ev_three_in_a_bed: 'Three in a bed', ev_checkout: 'Checkout', ev_high_finish: 'High finish (100+)', ev_nine_darter: 'Nine-darter', ev_leg_won: 'Leg won', ev_set_won: 'Set won', ev_match_won: 'Match won', ev_nine_marks: 'Nine marks (Cricket)', ev_shanghai: 'Shanghai', ev_killer: 'Becomes killer', ev_eliminated: 'Player out', ev_halved: 'Halved (Halve-It)', ev_hole_in_one: 'Hole in one', ev_tournament_won: 'Tournament won'
     },
     de: {
       dart: 'Dart', visit: 'Aufnahme', on: 'Einschalten', off: 'Ausschalten', off_q: 'Wirklich aus?', play: 'Spielen', manager: 'Board Manager', players: 'Spieler',
@@ -146,7 +146,7 @@
       ranking_elo: 'Rangliste', wins_losses: '{w} {w|Sieg|Siege} · {l} {l|Niederlage|Niederlagen}', gold: 'Gold', silver: 'Silber', bronze: 'Bronze', next_at: 'nächste Stufe bei {n}', points_hint: 'Nur vom Board erkannte Darts haben eine Position.',
       b_n180: '180er', b_ton: '100+-Aufnahmen', b_high_finish: 'High Finish', b_kurzes_leg: 'Kurzes Leg (Darts)', b_average: 'Bester Average', b_siege: 'Siege', b_spiele: 'Spiele', b_darts: 'Geworfene Darts',
       b_serie: 'Tage in Folge', b_nine_marks: 'Neun Marks', b_shanghai: 'Shanghai', b_hole_in_one: 'Hole in One', b_allrounder: 'Allrounder (Spielarten)',
-      d_overview: 'Dartscheibe mit Live-Würfen, optional Ein/Aus und Abkürzungen', d_game: 'Lokale Spiele (X01, Cricket, Training, Party): Lobby, Bull-Off, Spiel, Ergebnis', d_manager: 'Kameras, Steuerung, Systemwerte, Einstellungen', d_players: 'Spieler, Gesamtstatistik, letzte Spiele', d_lights: 'Lichteffekte bei Spielereignissen (180, Überworfen, Checkout …)', tab_board: 'Board', lights_title: 'Lichteffekte', n_rules: '{n} {n|Regel|Regeln}', no_rules: 'Noch kein Lichteffekt. Wähle ein Ereignis, Lampen und einen Effekt – danach gehen die Lampen zurück, wie sie waren.', new_rule: 'Neuer Lichteffekt', edit_rule: 'Lichteffekt ändern', trigger: 'Ereignis', effect: 'Effekt', color: 'Farbe', brightness: 'Helligkeit', duration: 'Dauer', seconds: '{n} s', lights: 'Lampen', search: 'Suchen …', test: 'Testen', active: 'an', inactive: 'aus', delete: 'Löschen', no_lights: 'Wähle mindestens eine Lampe.', n_lights: '{n} {n|Lampe|Lampen}', e_farbe: 'Farbe', e_blinken: 'Blinken', e_blitz: 'Aufblitzen', e_regenbogen: 'Regenbogen', e_pulsieren: 'Pulsieren', e_lampe: 'Lampen-Effekt', e_preset: 'WLED-Preset', fx_name: 'Effekt der Lampe', preset_name: 'Preset', speed: 'Tempo', intensity: 'Stärke', only_fx: 'Es werden nur Lampen mit eigenen Effekten gezeigt (z. B. WLED, Hue).', only_wled: 'Es werden nur WLED-Lampen gezeigt.', no_wled: 'Noch kein WLED-Gerät. Unter Einstellungen → Geräte & Dienste → WLED hinzufügen, dann erscheint es hier.', no_fx: 'Wähle zuerst eine Lampe.', lights_hint: 'Die Effekte laufen in Home Assistant, auch wenn das Dashboard zu ist. Farblampen zeigen die Farbe, andere leuchten nur auf.', ev_game_started: 'Spiel gestartet', ev_dart: 'Jeder Dart', ev_triple: 'Triple', ev_bull: 'Bull (25)', ev_bullseye: 'Bullseye', ev_visit: 'Jede Aufnahme', ev_ton: '100+', ev_ton_forty: '140+', ev_one_eighty: '180', ev_no_score: 'Kein Treffer', ev_bust: 'Überworfen', ev_three_in_a_bed: 'Three in a bed', ev_checkout: 'Checkout', ev_high_finish: 'High Finish (100+)', ev_nine_darter: 'Neun-Darter', ev_leg_won: 'Leg gewonnen', ev_set_won: 'Satz gewonnen', ev_match_won: 'Spiel gewonnen', ev_nine_marks: 'Neun Marks (Cricket)', ev_shanghai: 'Shanghai', ev_killer: 'Wird Killer', ev_eliminated: 'Spieler raus', ev_halved: 'Halbiert (Halve-It)', ev_hole_in_one: 'Hole in One', ev_tournament_won: 'Turnier gewonnen'
+      d_overview: 'Dartscheibe mit Live-Würfen, optional Ein/Aus und Abkürzungen', d_game: 'Lokale Spiele (X01, Cricket, Training, Party): Lobby, Bull-Off, Spiel, Ergebnis', d_manager: 'Kameras, Steuerung, Systemwerte, Einstellungen', d_players: 'Spieler, Gesamtstatistik, letzte Spiele', d_lights: 'Lichteffekte bei Spielereignissen (180, Überworfen, Checkout …)', tab_board: 'Board', lights_title: 'Lichteffekte', n_rules: '{n} {n|Regel|Regeln}', no_rules: 'Noch kein Lichteffekt. Wähle ein Ereignis, Lampen und einen Effekt – danach gehen die Lampen zurück, wie sie waren.', new_rule: 'Neuer Lichteffekt', lp_pack: 'Fertiges Lichtpaket', lp_text: 'Legt passende Effekte für die großen Momente an. Hak die Lampen an, die Helligkeit gilt für das ganze Paket. Danach kannst du jeden Effekt einzeln ändern.', lp_has: 'hat schon einen Effekt, bleibt so', lp_add: '{n} {n|Effekt|Effekte} hinzufügen', lp_none: 'Jedes Ereignis des Pakets hat schon einen Effekt.', whole_wled: 'ganzes WLED, alle Segmente', edit_rule: 'Lichteffekt ändern', trigger: 'Ereignis', effect: 'Effekt', color: 'Farbe', brightness: 'Helligkeit', duration: 'Dauer', seconds: '{n} s', lights: 'Lampen', search: 'Suchen …', test: 'Testen', active: 'an', inactive: 'aus', delete: 'Löschen', no_lights: 'Wähle mindestens eine Lampe.', n_lights: '{n} {n|Lampe|Lampen}', e_farbe: 'Farbe', e_blinken: 'Blinken', e_blitz: 'Aufblitzen', e_regenbogen: 'Regenbogen', e_pulsieren: 'Pulsieren', e_lampe: 'Lampen-Effekt', e_preset: 'WLED-Preset', fx_name: 'Effekt der Lampe', preset_name: 'Preset', speed: 'Tempo', intensity: 'Stärke', only_fx: 'Es werden nur Lampen mit eigenen Effekten gezeigt (z. B. WLED, Hue).', only_wled: 'Es werden nur WLED-Lampen gezeigt.', no_wled: 'Noch kein WLED-Gerät. Unter Einstellungen → Geräte & Dienste → WLED hinzufügen, dann erscheint es hier.', no_fx: 'Wähle zuerst eine Lampe.', lights_hint: 'Die Effekte laufen in Home Assistant, auch wenn das Dashboard zu ist. Farblampen zeigen die Farbe, andere leuchten nur auf.', ev_game_started: 'Spiel gestartet', ev_dart: 'Jeder Dart', ev_triple: 'Triple', ev_bull: 'Bull (25)', ev_bullseye: 'Bullseye', ev_visit: 'Jede Aufnahme', ev_ton: '100+', ev_ton_forty: '140+', ev_one_eighty: '180', ev_no_score: 'Kein Treffer', ev_bust: 'Überworfen', ev_three_in_a_bed: 'Three in a bed', ev_checkout: 'Checkout', ev_high_finish: 'High Finish (100+)', ev_nine_darter: 'Neun-Darter', ev_leg_won: 'Leg gewonnen', ev_set_won: 'Satz gewonnen', ev_match_won: 'Spiel gewonnen', ev_nine_marks: 'Neun Marks (Cricket)', ev_shanghai: 'Shanghai', ev_killer: 'Wird Killer', ev_eliminated: 'Spieler raus', ev_halved: 'Halbiert (Halve-It)', ev_hole_in_one: 'Hole in One', ev_tournament_won: 'Turnier gewonnen'
     }
   };
   // texts of the further light effects (1.15)
@@ -3092,6 +3092,18 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
   const OHNE_FARBE = ['regenbogen', 'welle', 'konfetti', 'polizei', 'feuer'];
   const hex = c => '#' + (c || [255, 0, 0]).map(x => ('0' + (+x).toString(16)).slice(-2)).join('');
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  // the ready-made pack: only events at the end of a visit, because changing light at the board can disturb the
+  // detection. hell = share of the brightness of the pack; lampe = effects of the light itself (WLED), first match counts
+  const LICHTPAKET = [
+    { ereignis: 'ton', effekt: 'pulsieren', farbe: [0, 200, 255], hell: 0.5, dauer: 3 },
+    { ereignis: 'ton_forty', effekt: 'pulsieren', farbe: [0, 70, 255], hell: 0.7, dauer: 4 },
+    { ereignis: 'one_eighty', effekt: 'regenbogen', farbe: [255, 170, 0], hell: 1, dauer: 6, lampe: ['Rainbow', 'Colorloop'] },
+    { ereignis: 'bust', effekt: 'farbe', farbe: [255, 0, 0], hell: 0.5, dauer: 3 },
+    { ereignis: 'leg_won', effekt: 'pulsieren', farbe: [255, 170, 0], hell: 0.8, dauer: 6, lampe: ['Glitter', 'Sparkle'] },
+    { ereignis: 'set_won', effekt: 'pulsieren', farbe: [180, 0, 255], hell: 0.9, dauer: 7, lampe: ['Glitter', 'Sparkle'] },
+    { ereignis: 'match_won', effekt: 'konfetti', farbe: [255, 170, 0], hell: 1, dauer: 10, lampe: ['Fireworks 1D', 'Fireworks', 'Fireworks Starburst'] },
+    { ereignis: 'tournament_won', effekt: 'konfetti', farbe: [255, 170, 0], hell: 1, dauer: 15, lampe: ['Fireworks 1D', 'Fireworks', 'Fireworks Starburst'] },
+  ];
   class AutodartsLightsCard extends DartsSeite {
     static get CSS() { return LICHT_CSS; }
     getCardSize() { return 6; }
@@ -3105,7 +3117,8 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       if (!this._daten) { if (!this._lade) { this._lade = true; this._laden(); } return; }
       const r = this._daten.regeln || [];
       this._kopf(t('lights_title'), t('n_rules', { n: r.length }));
-      let s = '<button class="start" style="background:linear-gradient(135deg,var(--primary-color),color-mix(in srgb,var(--primary-color) 70%,#000));min-height:52px;font-size:16px;margin:0 0 12px" data-act="neu"><ha-icon icon="mdi:lightbulb-auto-outline"></ha-icon>' + t('new_rule') + '</button>';
+      let s = '<button class="start" style="background:linear-gradient(135deg,var(--primary-color),color-mix(in srgb,var(--primary-color) 70%,#000));min-height:52px;font-size:16px;margin:0 0 12px" data-act="neu"><ha-icon icon="mdi:lightbulb-auto-outline"></ha-icon>' + t('new_rule') + '</button>' +
+        '<button class="feld" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border-radius:16px;font-weight:700;margin:0 0 12px" data-act="paket"><ha-icon icon="mdi:creation-outline"></ha-icon>' + t('lp_pack') + '</button>';
       if (!r.length) s += '<div class="leer">' + t('no_rules') + '</div>';
       r.forEach((x, i) => {
         const MUSTER = { feuer: '#ff6d00;background:linear-gradient(135deg,#ff1744,#ffab00)', polizei: '#2962ff;background:linear-gradient(90deg,#f00 50%,#0028ff 50%)' };
@@ -3119,6 +3132,41 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       });
       s += '<div class="klein">' + t('lights_hint') + '</div>';
       this._setze(s);
+    }
+    // the pack for the ticked lights; events that have an effect already are left out
+    _paketRegeln() {
+      const p = this._pk, belegt = new Set((this._daten.regeln || []).map(r => r.ereignis));
+      const fxl = p.lichter.map(id => (st(this._h, id) || { attributes: {} }).attributes.effect_list || []);
+      return LICHTPAKET.filter(x => !belegt.has(x.ereignis)).map(x => {
+        const eigen = fxl.length ? (x.lampe || []).find(n => fxl.every(l => l.includes(n))) : null;
+        return this._regel({ ereignis: x.ereignis, lichter: p.lichter, effekt: eigen ? 'lampe' : x.effekt, lampen_effekt: eigen, farbe: x.farbe,
+          helligkeit: Math.max(1, Math.round(p.hell * x.hell)), dauer: x.dauer });
+      });
+    }
+    _paket() {
+      const p = this._pk, wled = this._daten.wled || {}, neu = this._paketRegeln();
+      const alle = Object.keys(this._h.states).filter(id => id.startsWith('light.') && this._h.states[id].state !== 'unavailable')
+        .sort((a, b) => (!!wled[b] - !!wled[a]) || this._name(a).localeCompare(this._name(b)));
+      this._modal('<h3>' + t('lp_pack') + '</h3><div class="klein">' + t('lp_text') + '</div>' +
+        '<label>' + t('lights') + ' · ' + t('n_lights', { n: p.lichter.length }) + '</label><div class="ll feld">' + alle.map(id => '<label><input type="checkbox" data-l="' + id + '"' + (p.lichter.includes(id) ? ' checked' : '') + '>' + esc(this._name(id)) +
+          '<small>' + (wled[id] && wled[id].haupt ? t('whole_wled') : id.slice(6)) + '</small></label>').join('') + '</div>' +
+        '<label>' + t('brightness') + '</label><div class="fz"><input type="range" min="10" max="100" step="5" data-f="hell" value="' + p.hell + '"><b class="hw">' + p.hell + ' %</b></div>' +
+        LICHTPAKET.map(x => {
+          const r = neu.find(n => n.ereignis === x.ereignis);
+          return '<div class="klein"' + (r ? '' : ' style="opacity:.6"') + '><b>' + esc(t('ev_' + x.ereignis)) + '</b> · ' + (r ? esc(r.effekt === 'lampe' ? r.lampen_effekt : t('e_' + r.effekt)) + ' · ' + r.helligkeit + ' % · ' + t('seconds', { n: r.dauer }) : t('lp_has')) + '</div>';
+        }).join('') +
+        (this._edFehler && neu.length ? '<div class="klein" style="color:var(--red-color,#e53935)">' + t('no_lights') + '</div>' : '') +
+        (neu.length ? '' : '<div class="klein">' + t('lp_none') + '</div>') +
+        '<div class="mknoepfe"><button class="feld" data-act="mzu">' + t('cancel') + '</button>' + (neu.length ? '<button class="ja" data-act="paketok">' + t('lp_add', { n: neu.length }) + '</button>' : '') + '</div>');
+      const box = this._r.querySelector('.mbox'), neuZeigen = () => {
+        const y = box.scrollTop, ly = box.querySelector('.ll').scrollTop; this._paket();
+        const b = this._r.querySelector('.mbox'); b.scrollTop = y; b.querySelector('.ll').scrollTop = ly;
+      };
+      box.querySelector('[data-f=hell]').addEventListener('input', ev => { p.hell = +ev.target.value; box.querySelector('.hw').textContent = p.hell + ' %'; });
+      box.querySelector('[data-f=hell]').addEventListener('change', neuZeigen);
+      box.querySelectorAll('[data-l]').forEach(c => c.addEventListener('change', () => {
+        const id = c.dataset.l; p.lichter = c.checked ? p.lichter.concat(id) : p.lichter.filter(x => x !== id); this._edFehler = false; neuZeigen();
+      }));
     }
     async _speichern(regeln) {
       await this._h.callService('autodarts', 'lichteffekte_setzen', { regeln: regeln.map(r => { const x = Object.assign({}, r); return x; }) });
@@ -3219,6 +3267,11 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       }
       if (act === 'test') { this._h.callService('autodarts', 'lichteffekt_testen', { regel: this._regel(r[+b.dataset.i]) }); return; }
       if (act === 'aktiv') { const n = r.map((x, i) => i === +b.dataset.i ? Object.assign({}, x, { aktiv: !x.aktiv }) : x); this._speichern(n); return; }
+      if (act === 'paket') { this._ed = null; this._pk = { lichter: [], hell: 60 }; this._edFehler = false; this._paket(); return; }
+      if (act === 'paketok') {
+        if (!this._pk.lichter.length) { this._edFehler = true; this._paket(); return; }
+        const n = r.concat(this._paketRegeln()); this._modal(null); this._speichern(n); return;
+      }
       const e = this._ed; if (!e) return;
       if (act === 'fx') { e.effekt = b.dataset.v; this._editor(); return; }
       if (act === 'dauer') { e.dauer = Math.max(1, Math.min(30, e.dauer + +b.dataset.v)); this._editor(); return; }

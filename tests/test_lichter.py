@@ -175,7 +175,7 @@ async def test_wled_effekt_und_preset(hass: HomeAssistant, geladen, lampen, wled
     auswahl = async_mock_service(hass, "select", "select_option")
     ws = await hass_ws_client(hass)
     await ws.send_json({"id": 1, "type": "autodarts/lichteffekte"})
-    assert (await ws.receive_json())["result"]["wled"] == {"light.streifen": {"presets": ["Abend", "Party"], "tempo": True}}
+    assert (await ws.receive_json())["result"]["wled"] == {"light.streifen": {"presets": ["Abend", "Party"], "tempo": True, "haupt": False}}
 
     with patch.object(lichter_modul.asyncio, "sleep", side_effect=_kurz):
         show.abspielen(lichter_modul.regel_pruefen({"ereignis": "bust", "lichter": ["light.streifen", "light.weiss"], "effekt": "lampe",

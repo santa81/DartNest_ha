@@ -111,7 +111,7 @@ def wled_teile(hass: HomeAssistant, licht: str) -> dict[str, list[str]]:
 
 
 def wled_uebersicht(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
-    """For the lights card: WLED lights with their presets and whether speed/intensity exist."""
+    """For the lights card: WLED lights with their presets, whether speed/intensity exist and which one is the whole device."""
     aus: dict[str, dict[str, Any]] = {}
     for e in er.async_get(hass).entities.values():
         if e.domain != "light" or e.platform != "wled" or e.disabled_by:
@@ -121,7 +121,8 @@ def wled_uebersicht(hass: HomeAssistant) -> dict[str, dict[str, Any]]:
         for sel in teile.get("preset", []):
             if (s := hass.states.get(sel)) and isinstance(s.attributes.get("options"), list):
                 presets += [o for o in s.attributes["options"] if o not in presets]
-        aus[e.entity_id] = {"presets": presets, "tempo": bool(teile.get("tempo") or teile.get("staerke"))}
+        aus[e.entity_id] = {"presets": presets, "tempo": bool(teile.get("tempo") or teile.get("staerke")),
+                            "haupt": e.translation_key == "main"}
     return aus
 
 

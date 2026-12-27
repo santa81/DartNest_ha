@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.5
+
+- **Ready-made light pack.** DartNest → Light effects → *Ready-made light pack*: tick the lights, choose the brightness, and the effects for 100+, 140+, 180, bust, leg, set, match and tournament won are there. WLED lights use their own effects. Events that have an effect already stay as they are.
+
+**Deutsch**
+
+- **Fertiges Lichtpaket.** DartNest → Lichteffekte → *Fertiges Lichtpaket*: Lampen anhaken, Helligkeit wählen, und die Effekte für 100+, 140+, 180, Überworfen, Leg-, Satz-, Match- und Turniersieg sind da. WLED-Lampen nutzen ihre eigenen Effekte. Ereignisse, die schon einen Effekt haben, bleiben, wie sie sind.
+
 ## 1.44.0.4
 
 - **English caller included.** The sound pack "DartNest English" comes along: scores, checkouts, game shot, smart training and about 100 first names, with a synthetic voice. Pick it under Caller, step 2.
