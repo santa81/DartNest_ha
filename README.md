@@ -424,6 +424,8 @@ Let your lights celebrate with you – no YAML needed.
 3. Choose what happens **after the effect**: *Back to how it was* (default), *Stay as they are*, *Switch off* or – for WLED – *WLED preset …* with a preset of your choice.
 4. Tap **Test** to see it, then **Save**.
 
+In a hurry? **Ready-made light pack** adds effects for 100+, 140+, 180, bust, leg, set, match and tournament won in one go: tick the lights and choose the brightness. Events that have an effect already stay as they are. For a WLED with several segments, tick only the segment that may change; the entry marked *whole WLED* changes all of them.
+
 Effects run in Home Assistant itself, also when no dashboard is open. Unless you choose otherwise, every light goes back to how it was afterwards (on/off, brightness, colour including the white channel). A new effect on the same light takes over smoothly. Colour lights show the colour, other lights just light up. The rules are stored by the integration and can also be set with the action `autodarts.lichteffekte_setzen`.
 
 #### WLED and lights with their own effects
