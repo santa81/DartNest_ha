@@ -14,7 +14,7 @@ from typing import Any
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
-from .spiel import Spielleiter
+from .spiel import Spielleiter, modus_in, modus_text
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -227,7 +227,7 @@ async def ausfuehren(leiter: Spielleiter, befehl: str, sprache: str, slots: dict
                     return tx["unbekannt"].format(s=name)
                 e = gefunden
             await leiter.starten(None, e)
-            return tx["gestartet"].format(m=leiter.spiel_attribute().get("modus") or "")
+            return tx["gestartet"].format(m=modus_in(modus_text(leiter.spiel["einstellungen"]), sprache) if leiter.spiel else "")
         if befehl == "naechstes":
             await leiter.turnier_weiter()
             sp = leiter.spiel_attribute().get("spieler") or []

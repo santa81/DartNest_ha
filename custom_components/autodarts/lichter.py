@@ -3,7 +3,11 @@ the light's own effect (WLED, Hue) or a WLED preset.
 
 The rules are kept by the integration (storage autodarts.lichter) and edited in the
 lights card or with the action autodarts.lichteffekte_setzen. After an effect every
-light goes back to the state it had before.
+light goes back to the state it had before, unless the rule says otherwise ("danach").
+
+A WLED device is put back as a whole: any change of colour, brightness or effect ends its
+active preset, and a preset changes all segments and outputs of the controller. So the preset
+(or playlist) that ran before is selected again; without one every changed part is restored.
 """
 
 from __future__ import annotations
@@ -11,13 +15,14 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable, Iterable
 import colorsys
+from dataclasses import dataclass, field
 import logging
 import random
 from typing import Any
 import uuid
 
 from homeassistant.components.light.const import ColorMode
-from homeassistant.const import STATE_ON
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
@@ -35,7 +40,15 @@ EFFEKTE = [
 OHNE_FARBE = {"regenbogen", "welle", "konfetti", "polizei", "feuer"}
 # "lampe" = an effect of the light itself (WLED, Hue …), "preset" = a WLED preset
 WLED_ZAHLEN = {"speed": "tempo", "segment_speed": "tempo", "intensity": "staerke", "segment_intensity": "staerke"}
-FARBMODI = {ColorMode.HS, ColorMode.XY, ColorMode.RGB, ColorMode.RGBW, ColorMode.RGBWW}
+# colour mode -> attribute that holds the exact colour (hs_color would lose the white channel)
+FARBMODI: dict[str, str] = {ColorMode.HS: "hs_color", ColorMode.XY: "xy_color", ColorMode.RGB: "rgb_color",
+                            ColorMode.RGBW: "rgbw_color", ColorMode.RGBWW: "rgbww_color"}
+# what happens after the effect: state from before, stay as the effect ends, off, a WLED preset
+DANACH = ["vorher", "bleiben", "aus", "preset"]
+# effects that may end in a dark phase: with "bleiben" the colour stays on
+WECHSELHAFT = {"blinken", "blitz", "pulsieren", "herzschlag", "stroboskop", "lauflicht", "funkeln", "gewitter"}
+# WLED reports a selected preset with a delay: a new effect within this time still counts from the state before
+NACHLAUF = 5.0
 # Zigbee and Wi-Fi lights cope with about two commands per second
 TAKT = 0.5
 
@@ -63,25 +76,37 @@ REGEL = vol.Schema({
     vol.Optional("aktiv", default=True): bool,
     vol.Optional("lampen_effekt", default=""): str,
     vol.Optional("preset", default=""): str,
+    vol.Optional("danach", default="vorher"): vol.In(DANACH),
+    vol.Optional("danach_preset", default=""): str,
     vol.Optional("tempo"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(0, 255))),
     vol.Optional("staerke"): vol.Any(None, vol.All(vol.Coerce(int), vol.Range(0, 255))),
 })
 
 
+def wled_geraet(hass: HomeAssistant, licht: str) -> str | None:
+    """Device id if the light belongs to a WLED device."""
+    eintrag = er.async_get(hass).async_get(licht)
+    return eintrag.device_id if eintrag and eintrag.platform == "wled" else None
+
+
 def wled_teile(hass: HomeAssistant, licht: str) -> dict[str, list[str]]:
-    """Preset select and speed/intensity numbers of the WLED device a light belongs to."""
-    reg = er.async_get(hass)
-    eintrag = reg.async_get(licht)
-    if not eintrag or eintrag.platform != "wled" or not eintrag.device_id:
+    """Everything of the WLED device a light belongs to: lights (main last), presets, playlists, palettes, speed, intensity."""
+    geraet = wled_geraet(hass, licht)
+    if not geraet:
         return {}
-    teile: dict[str, list[str]] = {"preset": [], "tempo": [], "staerke": []}
-    for e in er.async_entries_for_device(reg, eintrag.device_id):
+    teile: dict[str, list[str]] = {k: [] for k in ("licht", "haupt", "playlist", "preset", "tempo", "staerke", "palette")}
+    for e in er.async_entries_for_device(er.async_get(hass), geraet):
         if e.platform != "wled" or e.disabled_by:
             continue
-        if e.domain == "select" and e.translation_key == "preset":
-            teile["preset"].append(e.entity_id)
+        if e.domain == "light":
+            teile["haupt" if e.translation_key == "main" else "licht"].append(e.entity_id)
+        elif e.domain == "select" and e.translation_key in ("preset", "playlist"):
+            teile[e.translation_key].append(e.entity_id)
+        elif e.domain == "select" and e.translation_key in ("color_palette", "segment_color_palette"):
+            teile["palette"].append(e.entity_id)
         elif e.domain == "number" and e.translation_key in WLED_ZAHLEN:
             teile[WLED_ZAHLEN[e.translation_key]].append(e.entity_id)
+    teile["licht"] += teile.pop("haupt")
     return teile
 
 
@@ -111,6 +136,17 @@ def regel_pruefen(daten: dict[str, Any]) -> dict[str, Any]:
     return r
 
 
+@dataclass
+class WledStand:
+    """A WLED device while effects run on it."""
+
+    teile: dict[str, list[str]]
+    vorher: dict[str, State]  # all its parts before the first effect
+    laeufe: set[str] = field(default_factory=set)
+    beruehrt: set[str] = field(default_factory=set)  # parts that an effect may have changed
+    neues_preset: bool = False  # goes on with a preset chosen in the rule
+
+
 class Lichtshow:
     """Plays the effects of the stored rules."""
 
@@ -119,7 +155,9 @@ class Lichtshow:
         # every board has its own lights; the first board keeps the store of the time before several boards
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"autodarts.lichter{endung}")
         self.regeln: list[dict[str, Any]] = []
-        self._vorher: dict[str, State] = {}  # state of each light before its effect
+        self._vorher: dict[str, State] = {}  # state of each light before its effect, until it is restored
+        self._wled: dict[str, WledStand] = {}  # WLED devices with a running effect
+        self._wled_letzte: dict[str, tuple[float, dict[str, State]]] = {}  # just restored: when, state
         self._besitz: dict[str, str] = {}  # light -> run that currently drives it
         self._laeufe: dict[str, asyncio.Task[None]] = {}
 
@@ -149,27 +187,44 @@ class Lichtshow:
         if not lichter:
             return
         lauf = uuid.uuid4().hex
-        zahlen: list[str] = []  # WLED speed/intensity, restored afterwards like the lights
-        if regel["effekt"] == "lampe":
-            for e in lichter:
-                t = wled_teile(self.hass, e)
-                zahlen += [z for k in ("tempo", "staerke") if regel.get(k) is not None for z in t.get(k, [])
-                           if z not in zahlen and self.hass.states.get(z)]
-        for e in lichter + zahlen:
-            if e not in self._besitz:
-                self._vorher[e] = self.hass.states.get(e)  # type: ignore[assignment]
+        geraete: dict[str, str] = {}  # light -> WLED device
+        for e in lichter:
+            if g := wled_geraet(self.hass, e):
+                geraete[e] = g
+                self._wled_merken(g, e, lauf, regel)
+        for e in lichter:
+            if e not in self._vorher:
+                stand = self._wled[geraete[e]].vorher.get(e) if e in geraete else None
+                self._vorher[e] = stand or self.hass.states.get(e)  # type: ignore[assignment]
             alt = self._besitz.get(e)
             self._besitz[e] = lauf
             if alt and alt in self._laeufe:
                 self._laeufe[alt].cancel()
-        self._laeufe[lauf] = self.hass.async_create_background_task(self._lauf(lauf, regel, lichter, zahlen), "autodarts light effect")
+        self._laeufe[lauf] = self.hass.async_create_background_task(self._lauf(lauf, regel, lichter, geraete), "autodarts light effect")
+
+    @callback
+    def _wled_merken(self, geraet: str, licht: str, lauf: str, regel: dict[str, Any]) -> None:
+        """Remember a WLED device as a whole before the first effect on it."""
+        if geraet not in self._wled:
+            teile = wled_teile(self.hass, licht)
+            zeit, vorher = self._wled_letzte.pop(geraet, (0.0, {}))
+            if not vorher or self.hass.loop.time() - zeit > NACHLAUF:
+                vorher = {e: s for liste in teile.values() for e in liste if (s := self.hass.states.get(e))}
+            self._wled[geraet] = WledStand(teile, vorher)
+        w = self._wled[geraet]
+        w.laeufe.add(lauf)
+        w.beruehrt.add(licht)
+        if regel["effekt"] == "preset":  # changes the whole device
+            w.beruehrt.update(w.vorher)
+        elif regel["effekt"] == "lampe":
+            w.beruehrt.update(z for k in ("tempo", "staerke") if regel.get(k) is not None for z in w.teile[k])
 
     async def beenden(self) -> None:
         for task in list(self._laeufe.values()):
             task.cancel()
         await asyncio.gather(*self._laeufe.values(), return_exceptions=True)
 
-    async def _lauf(self, lauf: str, r: dict[str, Any], lichter: list[str], zahlen: list[str]) -> None:
+    async def _lauf(self, lauf: str, r: dict[str, Any], lichter: list[str], geraete: dict[str, str]) -> None:
         try:
             await self._effekt(r, lichter)
         except asyncio.CancelledError:
@@ -177,11 +232,54 @@ class Lichtshow:
         except Exception:  # a light that does not answer must not break the game
             _LOGGER.warning("Light effect failed", exc_info=True)
         finally:
-            eigene = [e for e in lichter + zahlen if self._besitz.get(e) == lauf]
+            eigene = [e for e in lichter if self._besitz.get(e) == lauf]
             for e in eigene:
                 del self._besitz[e]
             self._laeufe.pop(lauf, None)
-            await self._zurueck(eigene)
+            fertig: dict[str, WledStand] = {}  # WLED devices without a further effect
+            for g in dict.fromkeys(geraete.values()):
+                self._wled[g].laeufe.discard(lauf)
+                if not self._wled[g].laeufe:
+                    fertig[g] = self._wled.pop(g)
+            await self._danach(r, eigene, geraete, fertig)
+
+    async def _danach(self, r: dict[str, Any], eigene: list[str], geraete: dict[str, str], fertig: dict[str, WledStand]) -> None:
+        """After the effect: as before, stay, off or a WLED preset."""
+        if r["danach"] in ("bleiben", "aus"):
+            for e in eigene:
+                self._vorher.pop(e, None)
+            try:
+                if r["danach"] == "aus":
+                    # a preset may have switched on other parts of the device
+                    weitere = [e for w in fertig.values() for e in w.teile["licht"] if e in w.beruehrt and e not in eigene]
+                    if ziel := eigene + weitere:
+                        await self._dienst("turn_off", ziel, {})
+                elif eigene and r["effekt"] in WECHSELHAFT:
+                    await self._an(eigene, tuple(r["farbe"]), r["helligkeit"], 0.3)
+            except Exception:
+                _LOGGER.warning("Could not switch the lights after the effect", exc_info=True)
+            return
+        if r["danach"] == "preset":
+            for g in {geraete[e] for e in eigene if e in geraete}:
+                if w := fertig.get(g) or self._wled.get(g):
+                    self._preset_vormerken(w, r["danach_preset"])
+        await self._zurueck([e for e in eigene if geraete.get(e) not in fertig])
+        for g, w in fertig.items():
+            await self._wled_zurueck(g, w)
+            for e in w.teile["licht"]:
+                if e not in self._besitz:
+                    self._vorher.pop(e, None)
+
+    @staticmethod
+    def _preset_vormerken(w: WledStand, name: str) -> None:
+        """Go on with this preset instead of the state before."""
+        for e in w.teile["preset"]:
+            if (s := w.vorher.get(e)) and name in (s.attributes.get("options") or []):
+                w.vorher[e] = State(e, name, s.attributes)
+                w.neues_preset = True
+        if w.neues_preset:
+            for e in w.teile["playlist"]:
+                w.vorher.pop(e, None)
 
     async def _effekt(self, r: dict[str, Any], lichter: list[str]) -> None:
         rgb, hell, dauer, art = tuple(r["farbe"]), r["helligkeit"], r["dauer"], r["effekt"]
@@ -336,7 +434,7 @@ class Lichtshow:
     def _farbig(self, e: str) -> bool:
         s = self.hass.states.get(e)
         modi = set((s.attributes.get("supported_color_modes") or []) if s else [])
-        return bool(modi & FARBMODI)
+        return bool(modi & set(FARBMODI))
 
     async def _an(self, lichter: list[str], rgb: tuple[int, ...], hell: int, uebergang: float, extra: dict[str, Any] | None = None) -> None:
         farbig = [e for e in lichter if self._farbig(e)]
@@ -353,34 +451,73 @@ class Lichtshow:
     async def _dienst(self, name: str, lichter: list[str], daten: dict[str, Any]) -> None:
         await self.hass.services.async_call("light", name, {"entity_id": lichter, **daten}, blocking=True)
 
+    async def _wled_zurueck(self, geraet: str, w: WledStand) -> None:
+        """Put a WLED device back: its preset or playlist from before, otherwise every part an effect changed."""
+        def merken() -> None:
+            if geraet not in self._wled:
+                self._wled_letzte[geraet] = (self.hass.loop.time(), w.vorher)
+
+        merken()
+        wahl = next((s for k in ("playlist", "preset") for e in w.teile[k]
+                     if (s := w.vorher.get(e)) and s.state in (s.attributes.get("options") or [])), None)
+        folge = [e for k in ("licht", "tempo", "staerke", "palette") for e in w.teile[k] if e in w.beruehrt]
+        if wahl:  # a preset need not contain the brightness; selecting it comes last, any later change would end it
+            folge = [e for e in w.teile["licht"] if e in w.beruehrt
+                     and not (w.neues_preset and (s := w.vorher.get(e)) and s.state != STATE_ON)] + [wahl.entity_id]
+        for e in folge:
+            if geraet in self._wled:  # a new effect has taken over, it restores from the same state
+                return
+            if stand := w.vorher.get(e):
+                await self._stellen(e, stand, wled=True, nur_hell=wahl is not None)
+        merken()
+
     async def _zurueck(self, lichter: list[str]) -> None:
         """Put every light back the way it was before the effect."""
         for e in lichter:
-            s = self._vorher.pop(e, None)
-            if s is None:
+            if e in self._besitz or not (s := self._vorher.get(e)):  # a new effect has taken over
                 continue
-            try:
-                if s.domain == "number":
+            await self._stellen(e, s, wled=wled_geraet(self.hass, e) is not None)
+            if e not in self._besitz:
+                self._vorher.pop(e, None)
+
+    async def _stellen(self, e: str, s: State, wled: bool = False, nur_hell: bool = False) -> None:
+        """Bring one light, number or select to a remembered state."""
+        try:
+            if s.domain == "number":
+                if s.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE):
                     await self.hass.services.async_call("number", "set_value", {"entity_id": e, "value": float(s.state)}, blocking=True)
-                    continue
-                if s.state != STATE_ON:
-                    await self._dienst("turn_off", [e], {})
-                    continue
-                a = s.attributes
-                daten: dict[str, Any] = {}
-                if a.get("brightness") is not None:
-                    daten["brightness"] = a["brightness"]
-                modus = a.get("color_mode")
-                if modus in FARBMODI and a.get("hs_color"):
-                    daten["hs_color"] = a["hs_color"]
-                elif modus == ColorMode.COLOR_TEMP and a.get("color_temp_kelvin"):
-                    daten["color_temp_kelvin"] = a["color_temp_kelvin"]
-                jetzt = self.hass.states.get(e)
-                if jetzt and jetzt.attributes.get("effect") != a.get("effect"):
-                    liste = a.get("effect_list") or []
-                    zurueck = next((x for x in (a.get("effect"), "Solid", "off", "None") if x in liste), None)
-                    if zurueck:
-                        daten["effect"] = zurueck
-                await self._dienst("turn_on", [e], daten)
-            except Exception:
-                _LOGGER.warning("Could not restore %s", e, exc_info=True)
+            elif s.domain == "select":
+                if s.state in (s.attributes.get("options") or []):
+                    await self.hass.services.async_call("select", "select_option", {"entity_id": e, "option": s.state}, blocking=True)
+            elif s.state == STATE_ON:
+                await self._dienst("turn_on", [e], self._lichtdaten(e, s, wled, nur_hell))
+            elif s.state == STATE_OFF:
+                await self._dienst("turn_off", [e], {})
+        except Exception:
+            _LOGGER.warning("Could not restore %s", e, exc_info=True)
+
+    def _lichtdaten(self, e: str, s: State, wled: bool, nur_hell: bool) -> dict[str, Any]:
+        a = s.attributes
+        daten: dict[str, Any] = {}
+        if a.get("brightness") is not None:
+            daten["brightness"] = a["brightness"]
+        if nur_hell:
+            return daten
+        modus = a.get("color_mode")
+        if modus in FARBMODI:
+            if farbe := a.get(FARBMODI[modus]):
+                daten[FARBMODI[modus]] = farbe
+            elif a.get("hs_color"):
+                daten["hs_color"] = a["hs_color"]
+        elif modus == ColorMode.COLOR_TEMP and a.get("color_temp_kelvin"):
+            daten["color_temp_kelvin"] = a["color_temp_kelvin"]
+        elif modus == ColorMode.WHITE and "brightness" in daten and not wled:  # the WLED integration ignores "white"
+            daten["white"] = daten.pop("brightness")
+        jetzt = self.hass.states.get(e)
+        # WLED reports its effect with a delay, so it is always sent
+        if (wled and a.get("effect")) or (jetzt and jetzt.attributes.get("effect") != a.get("effect")):
+            liste = a.get("effect_list") or []
+            zurueck = next((x for x in (a.get("effect"), "Solid", "off", "None") if x in liste), None)
+            if zurueck:
+                daten["effect"] = zurueck
+        return daten

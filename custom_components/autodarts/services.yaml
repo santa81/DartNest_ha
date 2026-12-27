@@ -361,7 +361,8 @@ lichteffekte_setzen:
     Alle Regeln der Lichteffekte auf einmal setzen (ersetzt die bisherigen). Jede Regel:
     ereignis (z. B. one_eighty, bust, checkout, leg_won), lichter (Liste light.*),
     effekt (farbe, blinken, blitz, pulsieren, herzschlag, stroboskop, ausblenden, wechsel, regenbogen, welle, konfetti, lauflicht, funkeln, polizei, feuer, gewitter, lampe, preset), farbe [r, g, b], farbe2 (bei wechsel), helligkeit 1–100,
-    dauer 1–60 s, aktiv; bei lampe lampen_effekt, tempo/staerke 0–255 (WLED), bei preset preset. Die Karte „DartNest Lichteffekte“ macht das per Klick.
+    dauer 1–60 s, aktiv; bei lampe lampen_effekt, tempo/staerke 0–255 (WLED), bei preset preset;
+    danach (vorher, bleiben, aus, preset) mit danach_preset (WLED). Die Karte „DartNest Lichteffekte“ macht das per Klick.
   fields:
     board:
       name: Board
