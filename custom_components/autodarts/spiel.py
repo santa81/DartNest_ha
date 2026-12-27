@@ -16,6 +16,7 @@ import asyncio
 from collections.abc import Callable
 import logging
 import random
+import re
 import time
 from typing import Any
 import uuid
@@ -558,7 +559,12 @@ class Spielleiter:
 
     def _pruefen(self, einstellungen: dict[str, Any]) -> dict[str, Any]:
         """Einstellungen mit den letzten zusammenführen und prüfen."""
-        e = {**STANDARD, **self.daten["letzte"], **{k: v for k, v in einstellungen.items() if v is not None}}
+        neu = {k: v for k, v in einstellungen.items() if v is not None}
+        letzte = self.daten["letzte"]
+        if neu.get("spiel") and neu["spiel"] != letzte.get("spiel"):
+            # another game: its variant, rounds and target do not come from the game before
+            letzte = {k: v for k, v in letzte.items() if k not in ("variante", "runden", "zielwert")}
+        e = {**STANDARD, **letzte, **neu}
         if e["spiel"] not in spielarten.GRUPPEN:
             raise _fehler("invalid_game")
         if int(e["startwert"]) not in STARTWERTE:
@@ -986,7 +992,7 @@ class Spielleiter:
             "quelle": "HA",
             "id": sp["id"],
             "phase": sp["phase"],
-            "modus": modus_text(sp["einstellungen"]),
+            "modus": modus_in(modus_text(sp["einstellungen"]), self.hass.config.language),
             "einstellungen": sp["einstellungen"],
             "beginn": sp["beginn"],
         }
@@ -1050,7 +1056,7 @@ class Spielleiter:
                 "abzeichen": auswertung.abzeichen(g, pr, beste),
             })
         tv = self.eigen.get("tv") or {}
-        return {"spieler": liste, "verlauf": self.daten.get("verlauf", [])[:20], "letzte": self.daten.get("letzte"),
+        return {"spieler": liste, "verlauf": [{**v, "modus": modus_in(v.get("modus"), self.hass.config.language)} for v in self.daten.get("verlauf", [])[:20]], "letzte": self.daten.get("letzte"),
                 "strom": self.eigen.get("strom") or {},
                 "tv": {"geraete": tv.get("geraete") or [], "auto": bool(tv.get("auto")),
                        "brett": bool(tv.get("brett")), "ansicht": tv.get("ansicht") or "camera_1", "alle": bool(tv.get("alle")),
@@ -1088,9 +1094,30 @@ def _rund(v: Any) -> Any:
 
 ART_NAMEN = {"cricket": "Cricket", "wild_mouse": "Wild Mouse", "mickey": "Mickey Mouse",
              "atc": "Rund um die Uhr", "bobs27": "Bob's 27", "doppel": "Doppel-Training", "checkout121": "121 Checkout",
-             "checkout": "Checkout-Training", "catch40": "Catch 40", "jdc": "JDC Challenge", "singles": "Singles-Training", "smart": "Smart-Training",
+             "checkout": "Jedes Finish", "catch40": "Catch 40", "jdc": "JDC Challenge", "singles": "Singles-Training", "smart": "Smart-Training",
              "highscore": "Count-Up", "shanghai": "Shanghai", "killer": "Killer", "halve_it": "Halve-It", "golf": "Golf", "baseball": "Baseball",
-             "bermuda": "Bermuda", "rtw": "Round the World", "gotcha": "Gotcha", "nine_lives": "Nine Lives", "football": "Fußball", "scram": "Scram"}
+             "bermuda": "Bermuda", "rtw": "Rund um die Welt", "gotcha": "Gotcha", "nine_lives": "Neun Leben", "football": "Fußball", "scram": "Scram"}
+
+
+# The stored text is German (also in games saved by older versions); it is translated when it is shown
+MODUS_EN = tuple((re.compile(muster), ersatz) for muster, ersatz in (
+    (r"^Rund um die Uhr\b", "Around the Clock"), (r"^Rund um die Welt\b", "Round the World"), (r"^Doppel-Training\b", "Doubles"),
+    (r"^(?:Jedes Finish|Checkout-Training)\b", "Every finish"), (r"^Singles-Training\b", "Singles training"), (r"^Smart-Training\b", "Smart training"),
+    (r"^Neun Leben\b", "Nine Lives"), (r"^Fußball\b", "Football"),
+    (r"\bOhne Punkte\b", "No score"), (r"\bZufall\b", "Random"), (r"\bVerdeckt\b", "Hidden"), (r"(\d+) Tore\b", r"\1 goals"),
+    (r"\bErster bis (\d+) Sets à (\d+) Legs\b", r"First to \1 sets of \2 legs"),
+    (r"\bErster bis (\d+) Legs\b", r"First to \1 legs"), (r"\bErster bis (\d+) Leg\b", r"First to \1 leg"),
+))
+
+
+def modus_in(text: str | None, sprache: str | None) -> str:
+    """The stored mode text in the language of Home Assistant (German or English)."""
+    text = text or ""
+    if (sprache or "").lower().startswith("de"):
+        return text
+    for muster, ersatz in MODUS_EN:
+        text = muster.sub(ersatz, text)
+    return text
 
 
 def modus_text(e: dict[str, Any]) -> str:

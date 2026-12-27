@@ -118,7 +118,7 @@ async def test_gotcha_und_fussball_ereignisse(hass: HomeAssistant, geladen) -> N
     assert ("gotcha", {"player": "Ben", "victim": "Anna"}) in [(t, {k: d[k] for k in ("player", "victim") if k in d}) for t, d in liste]
     assert [p["rest"] for p in _attr(hass, "spieler")] == [0, 60]
     await _dienst(hass, "spiel_starten", spieler=[anna, ben], spiel="football", zielwert=5)
-    assert _attr(hass, "modus") == "Fußball · 5 Tore"
+    assert _attr(hass, "modus") == "Football · 5 goals"
     _board(hass, geladen, [])
     _board(hass, geladen, ["S25", "D20", "M"])
     assert "goal" in [t for t, _ in liste]
@@ -138,3 +138,39 @@ async def test_neue_spielarten_per_bot(hass: HomeAssistant, geladen) -> None:
                     break
             assert hass.states.get(SPIEL).state == "finished", art
             assert _attr(hass, "gewinner") in (0, 1), art
+
+
+async def test_modus_in_der_sprache_von_ha(hass: HomeAssistant, geladen) -> None:
+    """The mode is shown in the language of Home Assistant, also for games saved in German."""
+    (anna,) = await _spieler(hass, "Anna")
+    leiter = geladen.runtime_data.spiel
+    leiter.daten["verlauf"] = [{"modus": "301 · Double Out · Erster bis 3 Legs", "spieler": []}]
+    await _dienst(hass, "spiel_starten", spieler=[anna], spiel="nine_lives", legs=2)
+    assert _attr(hass, "modus") == "Nine Lives · First to 2 legs"
+    assert hass.states.get(SPIELER).attributes["verlauf"][0]["modus"] == "301 · Double Out · First to 3 legs"
+    assert geladen.runtime_data.fernseher.live()["verlauf"][0]["modus"] == "301 · Double Out · First to 3 legs"
+    hass.config.language = "de"
+    assert leiter.spiel_attribute()["modus"] == "Neun Leben · Erster bis 2 Legs"
+    assert geladen.runtime_data.fernseher.live()["verlauf"][0]["modus"] == "301 · Double Out · Erster bis 3 Legs"
+    assert leiter.daten["verlauf"][0]["modus"] == "301 · Double Out · Erster bis 3 Legs"  # stored unchanged
+
+
+def test_modus_englisch_ohne_deutschen_rest() -> None:
+    from custom_components.autodarts.spiel import ART_NAMEN, modus_in
+
+    for art in ART_NAMEN:
+        for zusatz in ({}, {"variante": "no_score", "zahlen": "random"}, {"zahlen": "hidden"}):
+            text = modus_in(modus_text({"spiel": art, "legs": 3, "startwert": 501, "einwurf": "straight", "auswurf": "double", **zusatz}), "en")
+            assert not any(w in text for w in ("Erster", "Tore", "Runde", "Rund ", "Ohne", "Zufall", "Verdeckt", "ß", "Leben", "Jedes")), text
+
+
+async def test_ziel_gilt_nicht_fuer_die_naechste_spielart(hass: HomeAssistant, geladen) -> None:
+    """Goals of Football are not the target score of Gotcha."""
+    (anna,) = await _spieler(hass, "Anna")
+    await _dienst(hass, "spiel_starten", spieler=[anna], spiel="football", zielwert=5)
+    await _dienst(hass, "spiel_starten", spieler=[anna], spiel="gotcha")
+    assert _attr(hass, "modus") == "Gotcha · 301"
+    # the same game again keeps its target
+    await _dienst(hass, "spiel_starten", spieler=[anna], spiel="gotcha", zielwert=101)
+    await _dienst(hass, "spiel_starten", spieler=[anna])
+    assert _attr(hass, "modus") == "Gotcha · 101"

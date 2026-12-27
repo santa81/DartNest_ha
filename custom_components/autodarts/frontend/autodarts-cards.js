@@ -24,14 +24,14 @@
       board_off_hint: 'The board is off. Without the board you can only enter darts by hand.', start_game: 'Start game', move_up: 'move up', remove: 'remove',
       out: 'out', aims_bull: 'throws at bull …', waits: 'waits', tie: 'Tie – throw again', bulloff_title: 'Bull-off – closest to the bull starts', one_dart: '1 dart each',
       undo: 'Undo', enter: 'Enter', missed: 'Missed', next: 'Next', leg_won: '{n} wins the leg – remove darts', bust: 'Bust – remove darts', remove_darts: 'Remove darts',
-      throws_now: '{n} throws …', to_start_d: '{n} – double to start', to_start_m: '{n} – double or treble to start', your_turn: '{n} to throw', pts: 'pts', rest: 'Rest {n}',
+      throws_now: '{n} throws …', to_start_d: '{n} – double to start', to_start_m: '{n} – double or treble to start', your_turn: '{n} to throw', pts: '{n} {n|pt|pts}', rest: 'Rest {n}',
       visits: 'Visits', leg: 'Leg', set: 'Set', statistics: 'Statistics', cancel_noscore: 'Cancel game (not counted)', really_cancel: 'Really cancel?', no_visit: 'No visit yet.', tap_fix: 'Tap to correct.',
-      first9: 'First 9', highest: 'Highest', best_finish: 'Highest finish', best_leg: 'Best leg', n_darts: '{n} darts', wins: '{n} wins!', rematch: 'Rematch', undo_last: 'Undo last dart',
+      first9: 'First 9', highest: 'Highest', best_finish: 'Highest finish', best_leg: 'Best leg', n_darts: '{n} {n|dart|darts}', wins: '{n} wins!', rematch: 'Rematch', undo_last: 'Undo last dart',
       single: 'Single', double: 'Double', treble: 'Triple', clear: 'Clear', cancel: 'Cancel', create: 'Create', name: 'Name', cancel_q: 'Cancel game?', cancel_text: 'The game ends without being counted.',
       keep_playing: 'Keep playing', which_dart: 'Which dart?', close: 'Close', enter_dart: 'Enter or change dart {n}', visit_dart: 'Visit {a}, dart {d}', last: 'last',
       tap_mode: 'Tap the board', tap_on: 'Tap input on: tap the board where the dart landed, outside = miss. Keyboard: T20, D16, 25, 50, 0 + Enter; Enter alone = next, Backspace = undo.', tap_full: 'Three darts – tap Next',
       cam: 'Camera {n}', cams_off: 'Cameras off', graphic: 'graphic', tap_view: 'Tap: next camera / graphic', grid: 'Grid',
-      first_leg: 'First to {n} leg', first_legs: 'First to {n} legs', sets_legs: 'First to {s} sets of {l} legs', din: 'Double In', min: 'Master In', sout: 'Straight Out', dout: 'Double Out', mout: 'Master Out',
+      first_leg: 'First to {n} leg', first_legs: 'First to {n} legs', sets_legs: 'First to {s} {s|set|sets} of {l} {l|leg|legs}', din: 'Double In', min: 'Master In', sout: 'Straight Out', dout: 'Double Out', mout: 'Master Out',
       say_180: 'One hundred and eighty!', say_bust: 'Bust', say_game: 'Game shot, and the match, {n}!', say_set: 'Game shot, and the set, {n}!', say_leg: 'Game shot, {n}!', say_0: 'No score',
       say_need: '{n}, you require {r}', caller_on: 'Caller on',
       online: 'Online', offline: 'Offline', connection: 'Connection', detection: 'Detection', running: 'running', stopped: 'stopped', fps: 'Frame rate', cameras: 'Cameras', cpu: 'CPU', memory: 'Memory',
@@ -41,8 +41,8 @@
       software: 'Software & updates', board_sw: 'Board software', vision: 'Detection (vision)', host: 'Computer', kernel: 'Kernel', install: 'Install', open_orig: 'Open original Board Manager', home_only: 'Only in your home network.',
       tap_cam: 'Tap a camera = large and live', calib_grid: 'Calibration grid', cams_start: 'Cameras off – start detection',
       st_throw: 'ready', st_takeout: 'remove darts', st_calibrating: 'calibrating', st_starting: 'starting', st_stopped: 'stopped', st_standby: 'standby',
-      players_stats: 'Players & statistics', n_players: '{p} players · {g} games saved', no_players: 'No players yet. Add yourself and your opponents – every game then counts towards the statistics.',
-      games_wins: '{g} games · {w} wins', best_avg: 'Best avg', n180: '180s', legs: 'Legs', rename: 'Rename', del_stats: 'Delete statistics', del_player: 'Delete player', really_del: 'Really delete?',
+      players_stats: 'Players & statistics', n_players: '{p} {p|player|players} · {g} {g|game|games} saved', no_players: 'No players yet. Add yourself and your opponents – every game then counts towards the statistics.',
+      games_wins: '{g} {g|game|games} · {w} {w|win|wins}', best_avg: 'Best avg', n180: '180s', legs: 'Legs', rename: 'Rename', del_stats: 'Delete statistics', del_player: 'Delete player', really_del: 'Really delete?',
       recent: 'Recent games', no_game_yet: 'No finished game yet.', reset_all: 'Reset everything', del_all: 'Delete statistics of all players and game history', del_all_q: 'Sure? This cannot be undone',
       players_stay: 'The players themselves are kept.', save: 'Save',
       effects: 'Effects', fx_nine: 'NINE-DARTER', fx_perfect: 'The perfect leg', fx_match: 'and the match, {n}', fx_set: 'and the set, {n}', fx_leg: 'Leg {n}', fx_bust: 'BUST',
@@ -72,13 +72,13 @@
       single_game: 'Single game', tournament: 'Tournament', start_tour: 'Start tournament', tour_hint: 'Knockout for 3–16 players, byes are drawn automatically. Every match uses the settings below.', of16: '{n} of 16',
       t_final: 'Final', t_semi: 'Semi-final', t_quarter: 'Quarter-final', t_last16: 'Round of 16', t_round: 'Round {n}', match_of: 'Match {n} of {m}', bye: 'bye',
       next_match: 'Next match: {a} vs {b}', champion: 'Tournament winner', fx_champion: 'CHAMPION', end_tour: 'End tournament', cancel_tour: 'Cancel tournament', tour_running: 'Tournament running', bracket: 'Bracket', really_tour: 'Cancel the tournament?',
-      fx_done: 'DONE', fx_check: 'CHECKED', fx_missed: 'MISSED', fx_closed: '{z} closed', fx_lives: '{n} lives left', fx_life1: '1 life left',
+      fx_done: 'DONE', fx_check: 'CHECKED', fx_missed: 'MISSED', fx_closed: '{z} closed', fx_lives: '{n} {n|life|lives} left', fx_life1: '1 life left',
       elo: 'Rating', streak: 'Streak', n_days: '{n} days', n_day: '1 day', best_streak: 'Best streak', heatmap: 'Hit map', t_fields: 'Fields', t_points: 'Darts', top_fields: 'Most hit fields',
       trend: 'Trend (X01 average, last games)', badges: 'Badges', vs: 'Head to head', export: 'Export statistics (CSV)', no_data: 'No data yet – play a game.', n_of: '{a} of {b}',
-      ranking_elo: 'Ranking', wins_losses: '{w} wins · {l} losses', gold: 'Gold', silver: 'Silver', bronze: 'Bronze', next_at: 'next at {n}', points_hint: 'Only darts detected by the board have a position.',
+      ranking_elo: 'Ranking', wins_losses: '{w} {w|win|wins} · {l} {l|loss|losses}', gold: 'Gold', silver: 'Silver', bronze: 'Bronze', next_at: 'next at {n}', points_hint: 'Only darts detected by the board have a position.',
       b_n180: '180s', b_ton: '100+ visits', b_high_finish: 'High finish', b_kurzes_leg: 'Short leg (darts)', b_average: 'Best average', b_siege: 'Wins', b_spiele: 'Games', b_darts: 'Darts thrown',
       b_serie: 'Days in a row', b_nine_marks: 'Nine marks', b_shanghai: 'Shanghai', b_hole_in_one: 'Hole in one', b_allrounder: 'Allrounder (game types)',
-      d_overview: 'Dartboard scene with live darts, optional power on/off and shortcuts', d_game: 'Local games (X01, Cricket, training, party): lobby, bull-off, match, result', d_manager: 'Cameras, controls, system values, settings', d_players: 'Players, overall statistics, recent games', d_lights: 'Light effects on game events (180, bust, checkout …)', tab_board: 'Board', lights_title: 'Light effects', n_rules: '{n} rules', no_rules: 'No light effect yet. Choose an event, lights and an effect – the lights go back to how they were afterwards.', new_rule: 'New light effect', edit_rule: 'Edit light effect', trigger: 'Event', effect: 'Effect', color: 'Colour', brightness: 'Brightness', duration: 'Duration', seconds: '{n} s', lights: 'Lights', search: 'Search …', test: 'Test', active: 'active', inactive: 'off', delete: 'Delete', no_lights: 'Choose at least one light.', n_lights: '{n} lights', e_farbe: 'Colour', e_blinken: 'Blink', e_blitz: 'Flash', e_regenbogen: 'Rainbow', e_pulsieren: 'Pulse', e_lampe: 'Light effect', e_preset: 'WLED preset', fx_name: 'Effect of the light', preset_name: 'Preset', speed: 'Speed', intensity: 'Intensity', only_fx: 'Only lights with their own effects are shown (e.g. WLED, Hue).', only_wled: 'Only WLED lights are shown.', no_wled: 'No WLED device yet. Add it under Settings → Devices & services → WLED, then it shows up here.', no_fx: 'Choose a light first.', lights_hint: 'Effects run in Home Assistant, also when the dashboard is closed. Colour lights show the colour, others only light up.', ev_game_started: 'Game started', ev_dart: 'Every dart', ev_triple: 'Triple', ev_bull: 'Bull (25)', ev_bullseye: 'Bullseye', ev_visit: 'Every visit', ev_ton: '100+', ev_ton_forty: '140+', ev_one_eighty: '180', ev_no_score: 'No score', ev_bust: 'Bust', ev_three_in_a_bed: 'Three in a bed', ev_checkout: 'Checkout', ev_high_finish: 'High finish (100+)', ev_nine_darter: 'Nine-darter', ev_leg_won: 'Leg won', ev_set_won: 'Set won', ev_match_won: 'Match won', ev_nine_marks: 'Nine marks (Cricket)', ev_shanghai: 'Shanghai', ev_killer: 'Becomes killer', ev_eliminated: 'Player out', ev_halved: 'Halved (Halve-It)', ev_hole_in_one: 'Hole in one', ev_tournament_won: 'Tournament won'
+      d_overview: 'Dartboard scene with live darts, optional power on/off and shortcuts', d_game: 'Local games (X01, Cricket, training, party): lobby, bull-off, match, result', d_manager: 'Cameras, controls, system values, settings', d_players: 'Players, overall statistics, recent games', d_lights: 'Light effects on game events (180, bust, checkout …)', tab_board: 'Board', lights_title: 'Light effects', n_rules: '{n} {n|rule|rules}', no_rules: 'No light effect yet. Choose an event, lights and an effect – the lights go back to how they were afterwards.', new_rule: 'New light effect', edit_rule: 'Edit light effect', trigger: 'Event', effect: 'Effect', color: 'Colour', brightness: 'Brightness', duration: 'Duration', seconds: '{n} s', lights: 'Lights', search: 'Search …', test: 'Test', active: 'active', inactive: 'off', delete: 'Delete', no_lights: 'Choose at least one light.', n_lights: '{n} {n|light|lights}', e_farbe: 'Colour', e_blinken: 'Blink', e_blitz: 'Flash', e_regenbogen: 'Rainbow', e_pulsieren: 'Pulse', e_lampe: 'Light effect', e_preset: 'WLED preset', fx_name: 'Effect of the light', preset_name: 'Preset', speed: 'Speed', intensity: 'Intensity', only_fx: 'Only lights with their own effects are shown (e.g. WLED, Hue).', only_wled: 'Only WLED lights are shown.', no_wled: 'No WLED device yet. Add it under Settings → Devices & services → WLED, then it shows up here.', no_fx: 'Choose a light first.', lights_hint: 'Effects run in Home Assistant, also when the dashboard is closed. Colour lights show the colour, others only light up.', ev_game_started: 'Game started', ev_dart: 'Every dart', ev_triple: 'Triple', ev_bull: 'Bull (25)', ev_bullseye: 'Bullseye', ev_visit: 'Every visit', ev_ton: '100+', ev_ton_forty: '140+', ev_one_eighty: '180', ev_no_score: 'No score', ev_bust: 'Bust', ev_three_in_a_bed: 'Three in a bed', ev_checkout: 'Checkout', ev_high_finish: 'High finish (100+)', ev_nine_darter: 'Nine-darter', ev_leg_won: 'Leg won', ev_set_won: 'Set won', ev_match_won: 'Match won', ev_nine_marks: 'Nine marks (Cricket)', ev_shanghai: 'Shanghai', ev_killer: 'Becomes killer', ev_eliminated: 'Player out', ev_halved: 'Halved (Halve-It)', ev_hole_in_one: 'Hole in one', ev_tournament_won: 'Tournament won'
     },
     de: {
       dart: 'Dart', visit: 'Aufnahme', on: 'Einschalten', off: 'Ausschalten', off_q: 'Wirklich aus?', play: 'Spielen', manager: 'Board Manager', players: 'Spieler',
@@ -92,25 +92,25 @@
       board_off_hint: 'Das Board ist aus. Ohne Board kannst du nur von Hand eintragen.', start_game: 'Spiel starten', move_up: 'nach oben', remove: 'entfernen',
       out: 'raus', aims_bull: 'wirft auf Bull …', waits: 'wartet', tie: 'Gleichstand – nochmal werfen', bulloff_title: 'Bull-Off – wer am nächsten am Bull ist, fängt an', one_dart: 'je 1 Dart',
       undo: 'Zurück', enter: 'Eintragen', missed: 'Daneben', next: 'Weiter', leg_won: '{n} gewinnt das Leg – Darts ziehen', bust: 'Überworfen – Darts ziehen', remove_darts: 'Darts ziehen',
-      throws_now: '{n} wirft …', to_start_d: '{n} – Double zum Starten', to_start_m: '{n} – Double oder Triple zum Starten', your_turn: '{n} ist dran', pts: 'Pkt.', rest: 'Rest {n}',
+      throws_now: '{n} wirft …', to_start_d: '{n} – Double zum Starten', to_start_m: '{n} – Double oder Triple zum Starten', your_turn: '{n} ist dran', pts: '{n} Pkt.', rest: 'Rest {n}',
       visits: 'Aufnahmen', leg: 'Leg', set: 'Satz', statistics: 'Statistik', cancel_noscore: 'Spiel abbrechen (ohne Wertung)', really_cancel: 'Wirklich abbrechen?', no_visit: 'Noch keine Aufnahme.', tap_fix: 'Antippen zum Korrigieren.',
-      first9: 'First 9', highest: 'Höchste', best_finish: 'Höchstes Finish', best_leg: 'Bestes Leg', n_darts: '{n} Darts', wins: '{n} gewinnt!', rematch: 'Revanche', undo_last: 'Letzten Dart zurücknehmen',
+      first9: 'First 9', highest: 'Höchste', best_finish: 'Höchstes Finish', best_leg: 'Bestes Leg', n_darts: '{n} {n|Dart|Darts}', wins: '{n} gewinnt!', rematch: 'Revanche', undo_last: 'Letzten Dart zurücknehmen',
       single: 'Single', double: 'Double', treble: 'Triple', clear: 'Löschen', cancel: 'Abbrechen', create: 'Anlegen', name: 'Name', cancel_q: 'Spiel abbrechen?', cancel_text: 'Das Spiel endet ohne Wertung.',
       keep_playing: 'Weiterspielen', which_dart: 'Welchen Dart ändern?', close: 'Schließen', enter_dart: 'Dart {n} eintragen oder ändern', visit_dart: 'Aufnahme {a}, Dart {d}', last: 'zuletzt',
       tap_mode: 'Scheibe antippen', tap_on: 'Antippen an: tippe auf die Stelle, wo der Dart steckt, außerhalb = daneben. Tastatur: T20, D16, 25, 50, 0 + Enter; nur Enter = Weiter, Rücktaste = Zurück.', tap_full: 'Drei Darts – Weiter tippen',
       cam: 'Kamera {n}', cams_off: 'Kameras aus', graphic: 'Grafik', tap_view: 'Antippen: nächste Kamera / Grafik', grid: 'Netz',
-      first_leg: 'Erster bis {n} Leg', first_legs: 'Erster bis {n} Legs', sets_legs: 'Erster bis {s} Sets à {l} Legs', din: 'Double In', min: 'Master In', sout: 'Straight Out', dout: 'Double Out', mout: 'Master Out',
+      first_leg: 'Erster bis {n} Leg', first_legs: 'Erster bis {n} Legs', sets_legs: 'Erster bis {s} {s|Set|Sets} à {l} {l|Leg|Legs}', din: 'Double In', min: 'Master In', sout: 'Straight Out', dout: 'Double Out', mout: 'Master Out',
       say_180: 'Einhundertachtzig!', say_bust: 'Überworfen', say_game: 'Game shot! Spiel für {n}', say_set: 'Game shot! Satz für {n}', say_leg: 'Game shot! Leg für {n}', say_0: 'No score',
       say_need: '{n}, du brauchst {r}', caller_on: 'Ansage an',
       online: 'Online', offline: 'Offline', connection: 'Verbindung', detection: 'Erkennung', running: 'läuft', stopped: 'gestoppt', fps: 'Bildrate', cameras: 'Kameras', cpu: 'CPU', memory: 'Speicher',
       calibrated: 'Kalibriert', yes: 'ja', no: 'nein', controls: 'Steuerung', start: 'Start', stop: 'Stop', reset: 'Reset', calibrate: 'Kalibrieren', calibrate_q: 'Jetzt kalibrieren?',
       restart_sw: 'Software neu starten', restart_pc: 'PC neu starten', sure: 'Sicher?', extra_imgs: 'Erkennungsbild & Live-Bild', detection_img: 'Erkennung', live_img: 'Live-Bild', cam_settings: 'Kamera-Einstellungen',
-      resolution: 'Auflösung', standby: 'Standby nach', minutes: '{n} Minuten', standby_hint: 'Ohne Wurf stoppt das Board nach dieser Zeit die Erkennung und spart Strom und Rechenleistung. DartNest weckt sie von selbst, wenn ein Spiel startet, und während eines Spiels, das noch gespielt wird.',
+      resolution: 'Auflösung', standby: 'Standby nach', minutes: '{n} {n|Minute|Minuten}', standby_hint: 'Ohne Wurf stoppt das Board nach dieser Zeit die Erkennung und spart Strom und Rechenleistung. DartNest weckt sie von selbst, wenn ein Spiel startet, und während eines Spiels, das noch gespielt wird.',
       software: 'Software & Updates', board_sw: 'Board-Software', vision: 'Erkennung (Vision)', host: 'Rechner', kernel: 'Kernel', install: 'Installieren', open_orig: 'Original Board Manager öffnen', home_only: 'Nur im Heimnetz.',
       tap_cam: 'Kamera antippen = groß und live', calib_grid: 'Kalibriernetz', cams_start: 'Kameras aus – Erkennung starten',
       st_throw: 'bereit', st_takeout: 'Darts ziehen', st_calibrating: 'kalibriert', st_starting: 'startet', st_stopped: 'gestoppt', st_standby: 'Standby',
-      players_stats: 'Spieler & Statistik', n_players: '{p} Spieler · {g} Spiele gespeichert', no_players: 'Noch keine Spieler. Lege dich und deine Mitspieler an – danach zählt jedes Spiel in die Statistik.',
-      games_wins: '{g} Spiele · {w} Siege', best_avg: 'Bester Avg', n180: '180er', legs: 'Legs', rename: 'Umbenennen', del_stats: 'Statistik löschen', del_player: 'Spieler löschen', really_del: 'Wirklich löschen?',
+      players_stats: 'Spieler & Statistik', n_players: '{p} Spieler · {g} {g|Spiel|Spiele} gespeichert', no_players: 'Noch keine Spieler. Lege dich und deine Mitspieler an – danach zählt jedes Spiel in die Statistik.',
+      games_wins: '{g} {g|Spiel|Spiele} · {w} {w|Sieg|Siege}', best_avg: 'Bester Avg', n180: '180er', legs: 'Legs', rename: 'Umbenennen', del_stats: 'Statistik löschen', del_player: 'Spieler löschen', really_del: 'Wirklich löschen?',
       recent: 'Letzte Spiele', no_game_yet: 'Noch kein Spiel beendet.', reset_all: 'Alles zurücksetzen', del_all: 'Statistik aller Spieler und Spielverlauf löschen', del_all_q: 'Sicher? Lässt sich nicht rückgängig machen',
       players_stay: 'Die Spieler selbst bleiben.', save: 'Speichern',
       effects: 'Effekte', fx_nine: 'NEUN-DARTER', fx_perfect: 'Das perfekte Leg', fx_match: 'Spiel für {n}', fx_set: 'Satz für {n}', fx_leg: 'Leg für {n}', fx_bust: 'ÜBERWORFEN',
@@ -143,19 +143,22 @@
       fx_done: 'GESCHAFFT', fx_check: 'GECHECKT', fx_missed: 'VERFEHLT', fx_closed: '{z} zu', fx_lives: 'noch {n} Leben', fx_life1: 'noch 1 Leben',
       elo: 'Wertung', streak: 'Serie', n_days: '{n} Tage', n_day: '1 Tag', best_streak: 'Beste Serie', heatmap: 'Trefferbild', t_fields: 'Felder', t_points: 'Darts', top_fields: 'Häufigste Felder',
       trend: 'Trend (X01-Average, letzte Spiele)', badges: 'Abzeichen', vs: 'Direkter Vergleich', export: 'Statistik exportieren (CSV)', no_data: 'Noch keine Daten – spiel eine Runde.', n_of: '{a} von {b}',
-      ranking_elo: 'Rangliste', wins_losses: '{w} Siege · {l} Niederlagen', gold: 'Gold', silver: 'Silber', bronze: 'Bronze', next_at: 'nächste Stufe bei {n}', points_hint: 'Nur vom Board erkannte Darts haben eine Position.',
+      ranking_elo: 'Rangliste', wins_losses: '{w} {w|Sieg|Siege} · {l} {l|Niederlage|Niederlagen}', gold: 'Gold', silver: 'Silber', bronze: 'Bronze', next_at: 'nächste Stufe bei {n}', points_hint: 'Nur vom Board erkannte Darts haben eine Position.',
       b_n180: '180er', b_ton: '100+-Aufnahmen', b_high_finish: 'High Finish', b_kurzes_leg: 'Kurzes Leg (Darts)', b_average: 'Bester Average', b_siege: 'Siege', b_spiele: 'Spiele', b_darts: 'Geworfene Darts',
       b_serie: 'Tage in Folge', b_nine_marks: 'Neun Marks', b_shanghai: 'Shanghai', b_hole_in_one: 'Hole in One', b_allrounder: 'Allrounder (Spielarten)',
-      d_overview: 'Dartscheibe mit Live-Würfen, optional Ein/Aus und Abkürzungen', d_game: 'Lokale Spiele (X01, Cricket, Training, Party): Lobby, Bull-Off, Spiel, Ergebnis', d_manager: 'Kameras, Steuerung, Systemwerte, Einstellungen', d_players: 'Spieler, Gesamtstatistik, letzte Spiele', d_lights: 'Lichteffekte bei Spielereignissen (180, Überworfen, Checkout …)', tab_board: 'Board', lights_title: 'Lichteffekte', n_rules: '{n} Regeln', no_rules: 'Noch kein Lichteffekt. Wähle ein Ereignis, Lampen und einen Effekt – danach gehen die Lampen zurück, wie sie waren.', new_rule: 'Neuer Lichteffekt', edit_rule: 'Lichteffekt ändern', trigger: 'Ereignis', effect: 'Effekt', color: 'Farbe', brightness: 'Helligkeit', duration: 'Dauer', seconds: '{n} s', lights: 'Lampen', search: 'Suchen …', test: 'Testen', active: 'an', inactive: 'aus', delete: 'Löschen', no_lights: 'Wähle mindestens eine Lampe.', n_lights: '{n} Lampen', e_farbe: 'Farbe', e_blinken: 'Blinken', e_blitz: 'Aufblitzen', e_regenbogen: 'Regenbogen', e_pulsieren: 'Pulsieren', e_lampe: 'Lampen-Effekt', e_preset: 'WLED-Preset', fx_name: 'Effekt der Lampe', preset_name: 'Preset', speed: 'Tempo', intensity: 'Stärke', only_fx: 'Es werden nur Lampen mit eigenen Effekten gezeigt (z. B. WLED, Hue).', only_wled: 'Es werden nur WLED-Lampen gezeigt.', no_wled: 'Noch kein WLED-Gerät. Unter Einstellungen → Geräte & Dienste → WLED hinzufügen, dann erscheint es hier.', no_fx: 'Wähle zuerst eine Lampe.', lights_hint: 'Die Effekte laufen in Home Assistant, auch wenn das Dashboard zu ist. Farblampen zeigen die Farbe, andere leuchten nur auf.', ev_game_started: 'Spiel gestartet', ev_dart: 'Jeder Dart', ev_triple: 'Triple', ev_bull: 'Bull (25)', ev_bullseye: 'Bullseye', ev_visit: 'Jede Aufnahme', ev_ton: '100+', ev_ton_forty: '140+', ev_one_eighty: '180', ev_no_score: 'Kein Treffer', ev_bust: 'Überworfen', ev_three_in_a_bed: 'Three in a bed', ev_checkout: 'Checkout', ev_high_finish: 'High Finish (100+)', ev_nine_darter: 'Neun-Darter', ev_leg_won: 'Leg gewonnen', ev_set_won: 'Satz gewonnen', ev_match_won: 'Spiel gewonnen', ev_nine_marks: 'Neun Marks (Cricket)', ev_shanghai: 'Shanghai', ev_killer: 'Wird Killer', ev_eliminated: 'Spieler raus', ev_halved: 'Halbiert (Halve-It)', ev_hole_in_one: 'Hole in One', ev_tournament_won: 'Turnier gewonnen'
+      d_overview: 'Dartscheibe mit Live-Würfen, optional Ein/Aus und Abkürzungen', d_game: 'Lokale Spiele (X01, Cricket, Training, Party): Lobby, Bull-Off, Spiel, Ergebnis', d_manager: 'Kameras, Steuerung, Systemwerte, Einstellungen', d_players: 'Spieler, Gesamtstatistik, letzte Spiele', d_lights: 'Lichteffekte bei Spielereignissen (180, Überworfen, Checkout …)', tab_board: 'Board', lights_title: 'Lichteffekte', n_rules: '{n} {n|Regel|Regeln}', no_rules: 'Noch kein Lichteffekt. Wähle ein Ereignis, Lampen und einen Effekt – danach gehen die Lampen zurück, wie sie waren.', new_rule: 'Neuer Lichteffekt', edit_rule: 'Lichteffekt ändern', trigger: 'Ereignis', effect: 'Effekt', color: 'Farbe', brightness: 'Helligkeit', duration: 'Dauer', seconds: '{n} s', lights: 'Lampen', search: 'Suchen …', test: 'Testen', active: 'an', inactive: 'aus', delete: 'Löschen', no_lights: 'Wähle mindestens eine Lampe.', n_lights: '{n} {n|Lampe|Lampen}', e_farbe: 'Farbe', e_blinken: 'Blinken', e_blitz: 'Aufblitzen', e_regenbogen: 'Regenbogen', e_pulsieren: 'Pulsieren', e_lampe: 'Lampen-Effekt', e_preset: 'WLED-Preset', fx_name: 'Effekt der Lampe', preset_name: 'Preset', speed: 'Tempo', intensity: 'Stärke', only_fx: 'Es werden nur Lampen mit eigenen Effekten gezeigt (z. B. WLED, Hue).', only_wled: 'Es werden nur WLED-Lampen gezeigt.', no_wled: 'Noch kein WLED-Gerät. Unter Einstellungen → Geräte & Dienste → WLED hinzufügen, dann erscheint es hier.', no_fx: 'Wähle zuerst eine Lampe.', lights_hint: 'Die Effekte laufen in Home Assistant, auch wenn das Dashboard zu ist. Farblampen zeigen die Farbe, andere leuchten nur auf.', ev_game_started: 'Spiel gestartet', ev_dart: 'Jeder Dart', ev_triple: 'Triple', ev_bull: 'Bull (25)', ev_bullseye: 'Bullseye', ev_visit: 'Jede Aufnahme', ev_ton: '100+', ev_ton_forty: '140+', ev_one_eighty: '180', ev_no_score: 'Kein Treffer', ev_bust: 'Überworfen', ev_three_in_a_bed: 'Three in a bed', ev_checkout: 'Checkout', ev_high_finish: 'High Finish (100+)', ev_nine_darter: 'Neun-Darter', ev_leg_won: 'Leg gewonnen', ev_set_won: 'Satz gewonnen', ev_match_won: 'Spiel gewonnen', ev_nine_marks: 'Neun Marks (Cricket)', ev_shanghai: 'Shanghai', ev_killer: 'Wird Killer', ev_eliminated: 'Spieler raus', ev_halved: 'Halbiert (Halve-It)', ev_hole_in_one: 'Hole in One', ev_tournament_won: 'Turnier gewonnen'
     }
   };
   // texts of the further light effects (1.15)
   Object.assign(TEXTE.en, {e_herzschlag: 'Heartbeat', e_stroboskop: 'Strobe', e_ausblenden: 'Fade out', e_wechsel: 'Two colours', e_welle: 'Rainbow wave', e_konfetti: 'Confetti', e_lauflicht: 'Chaser', e_funkeln: 'Sparkle', e_polizei: 'Police', e_feuer: 'Fire', e_gewitter: 'Thunderstorm', color2: 'Second colour', fx_more: 'Several lights: wave, chaser, sparkle and police spread over them.' });
   Object.assign(TEXTE.de, {e_herzschlag: 'Herzschlag', e_stroboskop: 'Stroboskop', e_ausblenden: 'Ausblenden', e_wechsel: 'Zwei Farben', e_welle: 'Regenbogen-Welle', e_konfetti: 'Konfetti', e_lauflicht: 'Lauflicht', e_funkeln: 'Funkeln', e_polizei: 'Polizei', e_feuer: 'Feuer', e_gewitter: 'Gewitter', color2: 'Zweite Farbe', fx_more: 'Mehrere Lampen: Welle, Lauflicht, Funkeln und Polizei verteilen sich auf sie.' });
+  // what happens after a light effect (1.43)
+  Object.assign(TEXTE.en, { after: 'After the effect', a_vorher: 'Back to how it was', a_bleiben: 'Stay as they are', a_aus: 'Switch off', a_preset: 'WLED preset …', after_preset: 'Preset after the effect', after_rest: 'Other lights go back to how they were.', after_short: 'then {x}' });
+  Object.assign(TEXTE.de, { after: 'Nach dem Effekt', a_vorher: 'Zurück wie vorher', a_bleiben: 'So bleiben', a_aus: 'Ausschalten', a_preset: 'WLED-Preset …', after_preset: 'Preset nach dem Effekt', after_rest: 'Andere Lampen gehen zurück, wie sie waren.', after_short: 'danach {x}' });
   // texts of the caller card (1.16)
-  Object.assign(TEXTE.en, { caller_title: 'Caller', d_caller: 'Announces scores, checkouts and walk-on songs on your speakers', caller_off_hint: 'Off', caller_on_hint: 'On', caller_run: 'Caller on', speakers: 'Speakers', voice: 'Voice', no_voice: 'No voice yet. Add one under Settings → Voice assistants (e.g. Piper, Google Translate).', pack: 'Sound pack', only_voice: 'Voice only', n_files: '{n} sounds', pack_hint: 'Own packs: Media → My media → autodarts → caller → new folder, upload sounds named like 180.mp3, 140.mp3, bust.mp3, leg.mp3, match.mp3, game_on.mp3, require.mp3, name_alex.mp3. Missing sounds are spoken, unless "Pack sounds only" is on.', k_nur_pack: 'Pack sounds only', inv_sum: '{a} of {m} sounds there', inv_fehlt: '{n} missing', inv_worte: 'Calls', inv_namen: 'Player names – at leg, set, match, rest and walk-on', inv_zahlen: 'Numbers – score of every visit and rest after require', inv_tip: 'Green = there, red = missing. Upload a missing sound under exactly this name (mp3, wav, ogg, m4a or flac) to Media → My media → autodarts → caller → this pack. "You require 92" is joined from name, require and 92.',
+  Object.assign(TEXTE.en, { caller_title: 'Caller', d_caller: 'Announces scores, checkouts and walk-on songs on your speakers', caller_off_hint: 'Off', caller_on_hint: 'On', caller_run: 'Caller on', speakers: 'Speakers', voice: 'Voice', no_voice: 'No voice yet. Add one under Settings → Voice assistants (e.g. Piper, Google Translate).', pack: 'Sound pack', only_voice: 'Voice only', n_files: '{n} {n|sound|sounds}', pack_hint: 'Own packs: Media → My media → autodarts → caller → new folder, upload sounds named like 180.mp3, 140.mp3, bust.mp3, leg.mp3, match.mp3, game_on.mp3, require.mp3, name_alex.mp3. Missing sounds are spoken, unless "Pack sounds only" is on.', k_nur_pack: 'Pack sounds only', inv_sum: '{a} of {m} sounds there', inv_fehlt: '{n} missing', inv_worte: 'Calls', inv_namen: 'Player names – at leg, set, match, rest and walk-on', inv_zahlen: 'Numbers – score of every visit and rest after require', inv_tip: 'Green = there, red = missing. Upload a missing sound under exactly this name (mp3, wav, ogg, m4a or flac) to Media → My media → autodarts → caller → this pack. "You require 92" is joined from name, require and 92.',
     pw_bust: 'Bust – instead of the score when the visit does not count', pw_game_on: 'At the start of a game, after the walk-on songs', pw_require: '"you require" – after the name, before the rest (170 or less)', pw_leg: 'Leg won – then the name', pw_set: 'Set won – then the name', pw_match: 'Match won – then the name', pw_nine: 'Nine-darter – then the name', pw_tournament: 'Tournament won – after the name', pw_walk: 'Walk-on: before the name and the song', pw_shanghai: 'Shanghai (game Shanghai)', pw_killer: 'A player becomes killer (Killer)', pw_eliminated: 'A player is out (Killer, Elimination)', pw_gotcha: 'Gotcha: another player back to zero', pw_goal: 'Goal (Football)', k_nur_pack_an: 'Only the sounds of the pack play. What it does not have stays silent – no voice in between.', k_nur_pack_aus: 'What the pack does not have is spoken by the voice.', say_what: 'Announce', c_punkte: 'Scores', c_rest: 'You require …', c_ende: 'Game shot', c_besondere: 'Specials (9-darter, Shanghai …)', c_ton_dart: 'Every dart', c_ton_moment: 'Fanfares (180, checkout …)', c_ton_publikum: 'Cheering crowd', c_ton_spannung: 'Suspense (riser, heartbeat)', k_toene: 'Sound effects', c_game_on: 'Game on', c_walkon: 'Walk-on songs', walkons: 'Walk-on songs', walk_secs: 'Play time', no_song: 'none', songs_hint: 'Songs: Media → My media → autodarts → walkon → upload music files. They play at the start of a game, then "Game on".', no_songs: 'No songs yet.', no_players_yet: 'Create players first.', no_speakers: 'Choose at least one speaker.', test_caller: 'Test', saved: 'Saved' });
-  Object.assign(TEXTE.de, { caller_title: 'Ansager', d_caller: 'Sagt Punkte, Checkouts und Einlaufmusik über deine Lautsprecher an', caller_off_hint: 'Aus', caller_on_hint: 'An', caller_run: 'Ansager an', speakers: 'Lautsprecher', voice: 'Stimme', no_voice: 'Noch keine Stimme. Unter Einstellungen → Sprachassistenten eine hinzufügen (z. B. Piper, Google Translate).', pack: 'Sound-Pack', only_voice: 'Nur Stimme', n_files: '{n} Töne', pack_hint: 'Eigene Packs: Medien → Meine Medien → autodarts → caller → neuer Ordner, Töne hochladen mit Namen wie 180.mp3, 140.mp3, bust.mp3, leg.mp3, match.mp3, game_on.mp3, require.mp3, name_alex.mp3. Was fehlt, spricht die Stimme, außer „Nur Töne aus dem Pack“ ist an.', k_nur_pack: 'Nur Töne aus dem Pack', inv_sum: '{a} von {m} Tönen da', inv_fehlt: '{n} fehlen', inv_worte: 'Ansagen', inv_namen: 'Spielernamen – bei Leg, Satz, Spiel, Rest und Einlauf', inv_zahlen: 'Zahlen – Punkte jeder Aufnahme und Restzahl nach require', inv_tip: 'Grün = da, rot = fehlt. Einen fehlenden Ton genau unter diesem Namen (mp3, wav, ogg, m4a oder flac) hochladen: Medien → Meine Medien → autodarts → caller → dieses Pack. „Du brauchst 92“ wird aus Name, require und 92 zusammengesetzt.',
+  Object.assign(TEXTE.de, { caller_title: 'Ansager', d_caller: 'Sagt Punkte, Checkouts und Einlaufmusik über deine Lautsprecher an', caller_off_hint: 'Aus', caller_on_hint: 'An', caller_run: 'Ansager an', speakers: 'Lautsprecher', voice: 'Stimme', no_voice: 'Noch keine Stimme. Unter Einstellungen → Sprachassistenten eine hinzufügen (z. B. Piper, Google Translate).', pack: 'Sound-Pack', only_voice: 'Nur Stimme', n_files: '{n} {n|Ton|Töne}', pack_hint: 'Eigene Packs: Medien → Meine Medien → autodarts → caller → neuer Ordner, Töne hochladen mit Namen wie 180.mp3, 140.mp3, bust.mp3, leg.mp3, match.mp3, game_on.mp3, require.mp3, name_alex.mp3. Was fehlt, spricht die Stimme, außer „Nur Töne aus dem Pack“ ist an.', k_nur_pack: 'Nur Töne aus dem Pack', inv_sum: '{a} von {m} Tönen da', inv_fehlt: '{n} fehlen', inv_worte: 'Ansagen', inv_namen: 'Spielernamen – bei Leg, Satz, Spiel, Rest und Einlauf', inv_zahlen: 'Zahlen – Punkte jeder Aufnahme und Restzahl nach require', inv_tip: 'Grün = da, rot = fehlt. Einen fehlenden Ton genau unter diesem Namen (mp3, wav, ogg, m4a oder flac) hochladen: Medien → Meine Medien → autodarts → caller → dieses Pack. „Du brauchst 92“ wird aus Name, require und 92 zusammengesetzt.',
     pw_bust: 'Überworfen – statt der Punkte, wenn die Aufnahme nicht zählt', pw_game_on: 'Zum Spielbeginn, nach der Einlaufmusik', pw_require: '„du brauchst“ – nach Name, vor der Restzahl (Rest bis 170)', pw_leg: 'Leg gewonnen – danach der Name', pw_set: 'Satz gewonnen – danach der Name', pw_match: 'Spiel gewonnen – danach der Name', pw_nine: 'Neun-Darter – danach der Name', pw_tournament: 'Turniersieg – nach dem Namen', pw_walk: 'Einlauf: vor Name und Einlaufmusik', pw_shanghai: 'Shanghai (Spielart Shanghai)', pw_killer: 'Spieler wird Killer (Killer)', pw_eliminated: 'Spieler ist raus (Killer, Elimination)', pw_gotcha: 'Gotcha: anderer Spieler muss auf null', pw_goal: 'Tor (Fußball)', k_nur_pack_an: 'Es laufen nur die Töne des Packs. Was fehlt, bleibt still – keine Stimme dazwischen.', k_nur_pack_aus: 'Was dem Pack fehlt, spricht die Stimme.', say_what: 'Was ansagen', c_punkte: 'Punkte', c_rest: 'Du brauchst …', c_ende: 'Game shot', c_besondere: 'Besonderes (9-Darter, Shanghai …)', c_ton_dart: 'Jeder Dart', c_ton_moment: 'Fanfaren (180, Checkout …)', c_ton_publikum: 'Jubelndes Publikum', c_ton_spannung: 'Spannung (ansteigender Ton, Herzschlag)', k_toene: 'Toneffekte', c_game_on: 'Game on', c_walkon: 'Einlaufmusik', walkons: 'Einlaufmusik', walk_secs: 'Spieldauer', no_song: 'keine', songs_hint: 'Lieder: Medien → Meine Medien → autodarts → walkon → Musikdateien hochladen. Sie laufen zum Spielbeginn, danach „Game on“.', no_songs: 'Noch keine Lieder.', no_players_yet: 'Lege zuerst Spieler an.', no_speakers: 'Wähle mindestens einen Lautsprecher.', test_caller: 'Testen', saved: 'Gespeichert' });
   // texts of tournaments up to 32 and the league (1.16)
   Object.assign(TEXTE.en, { tour_ko: 'Knockout', tour_liga: 'League', tour_hint: 'Knockout for 3–32 players, byes are drawn automatically. Every match uses the settings below.', liga_hint: 'League for 3–10 players: everyone plays everyone once. Win = 2 points, then leg difference.', of16: '{n} of {m}', t_last32: 'Round of 32', liga: 'League', liga_match: 'Match {n} of {m}', table: 'Table', fixtures: 'Matches', t_pl: 'P', t_w: 'W', t_pts: 'Pts', t_legs: 'Legs' });
@@ -164,14 +167,14 @@
     dko_hint: 'Double KO for 3–16 players: a loss in the winners bracket sends you to the losers bracket, the second loss ends the tournament. In the grand final the losers-bracket winner has to win twice.',
     gr_hint: 'Groups + KO for 6–32 players: 2, 4 or 8 groups, everyone plays everyone in the group. The best two of each group go on to the knockout stage, and players of the same group do not meet in its first round.',
     needs_tour: '{f} needs {a}–{b} players', t_winners: 'Winners bracket', t_losers: 'Losers bracket', t_grand: 'Grand final', t_decider: 'Decider', t_group: 'Group {g}', t_groups: 'Groups', t_ko_stage: 'Knockout stage',
-    teams: 'Teams', n_teams: '{n} teams', team_n: 'Team {n}', teams_odd: 'For teams, add an even number of players.', teams_hint: 'Players 1 + 2, 3 + 4 … form a team and throw in turn. Shuffle for random teams. Team games do not count in personal statistics.',
-    handicap: 'Handicap', handicap_hint: 'Own start value per player: tap − or + next to the name. Weaker players start lower.', bull5050: '50/50 bull', bull5050_hint: 'Outer bull counts 50', round_limit: 'Round limit', rl_short: '{n} rounds' });
+    teams: 'Teams', n_teams: '{n} {n|team|teams}', team_n: 'Team {n}', teams_odd: 'For teams, add an even number of players.', teams_hint: 'Players 1 + 2, 3 + 4 … form a team and throw in turn. Shuffle for random teams. Team games do not count in personal statistics.',
+    handicap: 'Handicap', handicap_hint: 'Own start value per player: tap − or + next to the name. Weaker players start lower.', bull5050: '50/50 bull', bull5050_hint: 'Outer bull counts 50', round_limit: 'Round limit', rl_short: '{n} {n|round|rounds}' });
   Object.assign(TEXTE.de, { tour_mode: 'Turnier', tour_dko: 'Doppel-K.-o.', tour_gr: 'Gruppen + K.-o.', s_tko: 'Wer verliert, ist raus', s_tdko: 'Raus nach zwei Niederlagen', s_tgr: 'Erst Gruppen, dann K.-o.', s_tliga: 'Jeder gegen jeden',
     dko_hint: 'Doppel-K.-o. für 3–16 Spieler: Wer in der Gewinnerrunde verliert, spielt in der Verliererrunde weiter, erst die zweite Niederlage beendet das Turnier. Im großen Finale muss der Sieger der Verliererrunde zweimal gewinnen.',
     gr_hint: 'Gruppen + K.-o. für 6–32 Spieler: 2, 4 oder 8 Gruppen, in der Gruppe spielt jeder gegen jeden. Die besten zwei jeder Gruppe kommen in die K.-o.-Runde, Spieler derselben Gruppe treffen dort nicht gleich aufeinander.',
     needs_tour: '{f} braucht {a}–{b} Spieler', t_winners: 'Gewinnerrunde', t_losers: 'Verliererrunde', t_grand: 'Großes Finale', t_decider: 'Entscheidungsspiel', t_group: 'Gruppe {g}', t_groups: 'Gruppen', t_ko_stage: 'K.-o.-Runde',
-    teams: 'Teams', n_teams: '{n} Teams', team_n: 'Team {n}', teams_odd: 'Für Teams eine gerade Anzahl Spieler hinzufügen.', teams_hint: 'Spieler 1 + 2, 3 + 4 … bilden ein Team und werfen abwechselnd. Mischen ergibt zufällige Teams. Team-Spiele zählen nicht in der persönlichen Statistik.',
-    handicap: 'Handicap', handicap_hint: 'Eigener Startwert je Spieler: − oder + neben dem Namen tippen. Schwächere starten niedriger.', bull5050: '50/50 Bull', bull5050_hint: 'Äußeres Bull zählt 50', round_limit: 'Rundenlimit', rl_short: '{n} Runden' });
+    teams: 'Teams', n_teams: '{n} {n|Team|Teams}', team_n: 'Team {n}', teams_odd: 'Für Teams eine gerade Anzahl Spieler hinzufügen.', teams_hint: 'Spieler 1 + 2, 3 + 4 … bilden ein Team und werfen abwechselnd. Mischen ergibt zufällige Teams. Team-Spiele zählen nicht in der persönlichen Statistik.',
+    handicap: 'Handicap', handicap_hint: 'Eigener Startwert je Spieler: − oder + neben dem Namen tippen. Schwächere starten niedriger.', bull5050: '50/50 Bull', bull5050_hint: 'Äußeres Bull zählt 50', round_limit: 'Rundenlimit', rl_short: '{n} {n|Runde|Runden}' });
   // keypad (1.17)
   // 1.25.0: more games
   Object.assign(TEXTE.en, {
@@ -244,7 +247,7 @@
   Object.assign(TEXTE.de, { caller_run: 'Über Lautsprecher', phone_run: 'Auf diesem Gerät', phone_hint: 'Spielt Ansager und Spieltöne auf diesem Handy oder Tablet, solange eine Spielkarte offen ist. Wie der Lautsprecher-Knopf in der Spielkarte.', d_caller: 'Sagt Punkte, Checkouts und Einlaufmusik über Lautsprecher und Handys an' });
   // caller card step by step (1.21)
   Object.assign(TEXTE.en, { k_try: 'Listen to a sample', k_try_hint: 'Plays "140 · {n}, you require 92" where you switched it on below.', k_no_out: 'Switch on below where you want to hear the caller.',
-    k_s1: '1 · Where do you hear it?', k_s2: '2 · Which voice?', k_s3: '3 · What is announced?', k_s4: 'Walk-on songs', k_pick_sp: 'Choose speakers', k_n_sel: '{n} chosen',
+    k_s1: '1 · Where do you hear it?', k_s2: '2 · Which voice?', k_s3: '3 · What is announced?', k_s4: 'Walk-on songs', k_pick_sp: 'Choose speakers', speaker1: 'speaker', no_lp: 'No speaker found. Speakers show up here as soon as they are set up in Home Assistant.', k_n_sel: '{n} chosen',
     k_live: 'Normal voice', k_live_sub: '{v} · speaks live', k_voice_set: 'Voice for live speech', k_own: 'Upload your own sounds',
     k_done: 'Ready · {n} sounds', k_run: 'Being made … {n} of {m}', k_wait: '{f} of {m} · continues by itself (Google allows 100 a day)', k_part: 'Incomplete · {n} missing', k_ownp: 'Own pack · {n} sounds', k_empty: 'Empty',
     k_new: 'New championship pack', k_new_text: 'Google speaks every score, "you require", game shot and your player names once ({m} sounds) and saves them, so later they play at once, also without internet. Google allows 100 sounds a day: a pack takes up to 2 days. It runs in the background and continues by itself.',
@@ -253,7 +256,7 @@
     k_err: 'Stopped: {e}', k_stopped: 'Stopped. Tap "Make missing sounds" to continue.', k_need_google: 'Championship packs need the voice "Google AI" (Settings → Voice assistants). Without it the normal voice speaks.',
     sp_fenrir: 'excited', sp_algenib: 'gravelly', sp_alnilam: 'firm', sp_orus: 'firm, deep', sp_puck: 'upbeat', sp_charon: 'calm' });
   Object.assign(TEXTE.de, { k_try: 'Probe hören', k_try_hint: 'Spielt „140 · {n}, du brauchst 92“ dort, wo du es unten eingeschaltet hast.', k_no_out: 'Schalte unten ein, wo du den Ansager hören willst.',
-    k_s1: '1 · Wo hörst du den Ansager?', k_s2: '2 · Welche Stimme?', k_s3: '3 · Was wird angesagt?', k_s4: 'Einlaufmusik', k_pick_sp: 'Lautsprecher wählen', k_n_sel: '{n} gewählt',
+    k_s1: '1 · Wo hörst du den Ansager?', k_s2: '2 · Welche Stimme?', k_s3: '3 · Was wird angesagt?', k_s4: 'Einlaufmusik', k_pick_sp: 'Lautsprecher wählen', speaker1: 'Lautsprecher', no_lp: 'Kein Lautsprecher gefunden. Sobald einer in Home Assistant eingerichtet ist, steht er hier.', k_n_sel: '{n} gewählt',
     k_live: 'Normale Stimme', k_live_sub: '{v} · spricht live', k_voice_set: 'Stimme für Live-Sätze', k_own: 'Eigene Töne hochladen',
     k_done: 'Fertig · {n} Töne', k_run: 'Wird erzeugt … {n} von {m}', k_wait: '{f} von {m} · macht von selbst weiter (Google erlaubt 100 am Tag)', k_part: 'Unvollständig · {n} fehlen', k_ownp: 'Eigenes Pack · {n} Töne', k_empty: 'Leer',
     k_new: 'Neues Meisterschafts-Pack', k_new_text: 'Google spricht einmal alle Punkte, „du brauchst“, Game shot und eure Spielernamen ({m} Töne) und speichert sie. Danach kommen die Ansagen sofort, auch ohne Internet. Google erlaubt 100 Töne am Tag, ein Pack dauert also bis zu 2 Tage. Es läuft im Hintergrund und macht von selbst weiter.',
@@ -272,7 +275,7 @@
   Object.assign(TEXTE.de, { t_aim: 'Zielen', aim_best: 'Bester Zielpunkt', aim_avg: 'etwa Ø {n} pro Aufnahme', aim_vs: 'Auf T20 Ø {n} – hier {d} mehr.', aim_t20: 'T20 ist für dich das richtige Ziel.', aim_hint: 'Berechnet aus deinem Average (Ø {a}, Streuung etwa {s} mm). Rot = die meisten Punkte.', aim_no_avg: 'Spiele zuerst ein X01-Spiel.' });
   const sprache = h => { const l = String((h && ((h.locale && h.locale.language) || h.language)) || navigator.language || 'en'); return l.slice(0, 2) === 'de' ? 'de' : 'en'; };
   let SPR = sprache(null);
-  const t = (k, v) => { let s = (TEXTE[SPR] || TEXTE.en)[k]; if (s === undefined) s = TEXTE.en[k] || k; if (v) Object.keys(v).forEach(x => { s = s.split('{' + x + '}').join(v[x]); }); return s; };
+  const t = (k, v) => { let s = (TEXTE[SPR] || TEXTE.en)[k]; if (s === undefined) s = TEXTE.en[k] || k; if (v) { s = s.replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (_, x, eins, viele) => String(v[x]) === '1' ? eins : viele); Object.keys(v).forEach(x => { s = s.split('{' + x + '}').join(v[x]); }); } return s; };
 
   /* ---------- helpers ---------- */
   const BASIS = `
@@ -458,6 +461,11 @@ button:disabled{opacity:.38;cursor:default;transform:none}
     const h = e => { const k = ref.deref(); if (!k) quelle.removeEventListener(typ, h); else fn(k, e); };
     quelle.addEventListener(typ, h);
   };
+  // stops an image or stream. Chromium keeps an image in memory for good (and with it the whole card) when its src is
+  // removed after it left the page, so an image that is no longer on the page gets an empty picture instead
+  const LEERBILD = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  const bildAn = img => { const x = img.getAttribute('src'); return !!x && x !== LEERBILD; };
+  const bildAus = img => { if (!bildAn(img)) return; if (img.isConnected) img.removeAttribute('src'); else img.src = LEERBILD; };
   const boardOnline = h => { const v = zst(h, E(h, 'sensor.connection')); return v !== undefined && v !== 'Offline' && v !== 'unavailable'; };
   const boardUrl = h => {
     const id = E(h, 'sensor.connection'), e = h && h.entities && h.entities[id], d = e && h.devices && h.devices[e.device_id];
@@ -572,6 +580,7 @@ button:disabled{opacity:.38;cursor:default;transform:none}
     '</svg>';
   const B_CSS = `
 .szene{position:relative;overflow:hidden;cursor:pointer;height:180px;border-radius:18px;background:#15181c;--ring:#ffffff;--pcl:#43a047}
+.szene .rand{position:absolute;right:calc(180px * 240 / 170 - 89px);top:0;bottom:0;width:90px;background:linear-gradient(90deg,#15181c,transparent);pointer-events:none}
 .szene svg{position:absolute;right:0;top:0;height:100%;width:auto;aspect-ratio:240/170;display:block}
 .ueber{position:absolute;inset:0 auto 0 0;width:58%;padding:14px 16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65);
  background:linear-gradient(90deg,rgba(9,11,14,.9),rgba(9,11,14,.65) 55%,transparent)}
@@ -624,7 +633,7 @@ button:disabled{opacity:.38;cursor:default;transform:none}
 .k ha-icon{--mdc-icon-size:24px;color:var(--k)}
 .k.haupt{flex-direction:row;gap:10px;font-size:16px;color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--k) 92%,#fff 8%),color-mix(in srgb,var(--k) 70%,#000 30%));box-shadow:0 4px 14px color-mix(in srgb,var(--k) 35%,transparent)}
 .k.haupt ha-icon{color:#fff;--mdc-icon-size:28px}
-@media (max-width:520px){.szene{height:160px}.ueber{width:62%}.zt{font-size:20px}.knoepfe.haupt4{grid-template-columns:1fr 1fr 1fr}.k.haupt{grid-column:1/-1;min-height:56px}}`;
+@media (max-width:520px){.szene{height:160px}.szene .rand{right:calc(160px * 240 / 170 - 89px)}.ueber{width:62%}.zt{font-size:20px}.knoepfe.haupt4{grid-template-columns:1fr 1fr 1fr}.k.haupt{grid-column:1/-1;min-height:56px}}`;
   class AutodartsOverviewCard extends HTMLElement {
     static getStubConfig() { return {}; }
     static getConfigElement() { return document.createElement('autodarts-karten-editor'); }
@@ -652,7 +661,7 @@ button:disabled{opacity:.38;cursor:default;transform:none}
       if (c.game_path) kn.push(k('feld', 'spielen', t('play'), 'mdi:bullseye-arrow', R));
       if (c.manager_path) kn.push(k('feld', 'mgr', c.manager_label || t('manager'), c.manager_icon || 'mdi:camera-iris', 'var(--purple-color,#9c27b0)'));
       if (c.players_path) kn.push(k('feld', 'spieler', t('players'), 'mdi:account-group', B));
-      this._r.innerHTML = '<style>' + BASIS + B_CSS + BRD_CSS + '.szene .bwahl{position:absolute;left:10px;top:10px;z-index:3;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card-background-color,#1c1c1c) 62%,transparent)}</style><ha-card><div class="szene">' + brdHtml() + SZENE +
+      this._r.innerHTML = '<style>' + BASIS + B_CSS + BRD_CSS + '.szene .bwahl{position:absolute;left:10px;top:10px;z-index:3;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:color-mix(in srgb,var(--card-background-color,#1c1c1c) 62%,transparent)}</style><ha-card><div class="szene">' + brdHtml() + SZENE + '<div class="rand"></div>' +
         '<div class="ueber"><div class="zt"><ha-icon></ha-icon><span class="zn"></span></div><div class="art"></div></div></div>' +
         '<div class="live">' + [0, 1, 2].map(i => '<div class="w feld" data-i="' + i + '"><small>' + t('dart') + ' ' + (i + 1) + '</small><b>–</b></div>').join('') +
         '<div class="w feld sum"><small>' + t('visit') + '</small><b>0</b></div></div>' +
@@ -1179,7 +1188,7 @@ ha-card{padding:14px 14px 16px;container-type:inline-size}
 .mbox{width:min(560px,100%);max-height:92vh;overflow:auto;box-sizing:border-box;padding:16px;border-radius:24px;background:var(--card-background-color,#1c1f24);box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .mbox h3{margin:0 0 12px;font-size:17px}
 .mbox input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;color:var(--primary-text-color);background:color-mix(in srgb,var(--primary-text-color) 7%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color) 18%,transparent);outline:none}
-.mknoepfe{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.mknoepfe{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
 .mknoepfe button{border-radius:14px;padding:11px 16px;font-weight:700}
 .mknoepfe .ja{background:var(--primary-color);color:var(--text-primary-color,#fff)}
 .zahlgitter{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
@@ -1509,7 +1518,7 @@ ha-card{padding:14px 14px 16px;container-type:inline-size}
 .sk .sn ha-icon{--mdc-icon-size:16px;color:var(--secondary-text-color)}
 .sk .lg{margin-left:auto;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--primary-text-color) 10%,transparent)}
 .sk .sr{font-size:54px;font-weight:800;line-height:1.05;letter-spacing:-.03em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
-.sk .sa{font-size:12.5px;color:var(--secondary-text-color);line-height:1.4}
+.zs{white-space:nowrap}.sk .sa{font-size:12.5px;color:var(--secondary-text-color);line-height:1.4}
 .sk .sw{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
 .sk .sw span,.weg span{font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--green-color,#43a047) 20%,transparent);color:var(--green-color,#43a047)}
 .mitte{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
@@ -1535,8 +1544,9 @@ ha-card{padding:14px 14px 16px;container-type:inline-size}
 .brett.live svg{position:absolute;inset:0;width:100%;height:100%}
 .brett.grafik{cursor:pointer;position:relative}
 .brett.tippen{cursor:crosshair;position:relative}.brett.tippen svg{width:min(100%,440px);touch-action:manipulation}
-.brett .tipp{position:absolute;left:4px;bottom:4px;display:flex;align-items:center;gap:4px;border-radius:10px;padding:4px 9px;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;border:0;cursor:pointer;z-index:2}
-.brett .tipp ha-icon{--mdc-icon-size:16px}.brett .tipp.an{background:var(--primary-color)}
+.brettw{position:relative;width:min(100%,420px);margin:0 auto}
+.tipp{position:absolute;left:0;bottom:0;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;padding:0;background:color-mix(in srgb,var(--primary-text-color) 9%,transparent);color:var(--primary-text-color);border:0;cursor:pointer;z-index:2}
+.tipp ha-icon{--mdc-icon-size:22px}
 .kseg{display:flex;gap:6px;margin:0 auto 8px;width:100%;max-width:460px}.kseg button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px;border-radius:12px;font:inherit;font-size:13px;font-weight:700;color:inherit;cursor:pointer;min-width:0}
 .kseg button ha-icon{--mdc-icon-size:17px}.kseg button.an,.kp .k.an{background:var(--primary-color);color:#fff;border-color:var(--primary-color)}
 .kp{display:grid;gap:7px;width:100%;max-width:460px;margin:0 auto}.kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.kgrid.k2{grid-template-columns:1fr 1fr}.kgrid.k3{grid-template-columns:repeat(3,1fr)}
@@ -1572,6 +1582,7 @@ ha-card{padding:14px 14px 16px;container-type:inline-size}
 .boz.aktiv{box-shadow:0 0 0 2px var(--red-color,#e53935)}
 .boz b{flex:1}.boz span{color:var(--secondary-text-color)}
 .viele .sk{padding:8px 10px}.viele .sk .sr{font-size:38px;margin:2px 0 0}.viele .sk .sa{font-size:11.5px}
+@container (max-width:480px){.kopf{flex-wrap:wrap;gap:2px 4px}.kopf .ti{display:contents}.kopf .tt{flex:1 0 auto;font-size:20px;font-weight:700;padding-left:4px}.kopf .ts{order:3;flex:0 0 100%;box-sizing:border-box;padding:0 4px;white-space:normal}.kopf .bwahl{order:4}.kopf .kx{margin-left:auto}.kopf .ik{width:40px;height:40px}}
 @container (min-width:700px){.mitte{grid-template-columns:1.4fr 1fr}.sk .sr{font-size:64px}}
 @container (max-width:420px){.sk .sr{font-size:44px}.spieler{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.dz b{font-size:22px}}
 .arten{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -1923,7 +1934,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
     }
     _brettHtml(darts, ziel, x01) {
       const id = this._ansicht(), nr = this._ansichtNr();
-      const tk = '<button class="tipp' + (this._tippAn() ? ' an' : '') + '" data-act="tipp" title="' + t('tap_on') + '"><ha-icon icon="mdi:gesture-tap"></ha-icon>' + t('tap_mode') + '</button>' +
+      const tk = '<button class="tipp" data-act="tipp" title="' + t('tap_mode') + '" aria-label="' + t('tap_mode') + '"><ha-icon icon="mdi:gesture-tap"></ha-icon></button>' +
         (this._tb ? '<span class="tasten">' + esc(this._tb) + '</span>' : '');
       if (this._tippAn()) {
         const m = this._tmod(x01);
@@ -1932,15 +1943,15 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       if (!this._lvSoll()) return '<div class="brett grafik" data-act="ansicht" title="' + t('tap_view') + '">' + brett(darts, ziel) + tk + (id !== 'grafik' ? '<div class="bk"><span>' + (boardOnline(this._h) ? t('cams_off') : t('sc_off')) + ' – ' + t('graphic') + '</span></div>' : '') + '</div>';
       const netz = this._netzAn();
       const pf = (darts || []).map((d, i) => { const [x, y] = dartMM(d, i); return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><circle r="15" fill="' + ['#ff5252', '#40c4ff', '#ffd740'][i] + '"/><text y="6.5">' + (i + 1) + '</text></g>'; }).join('');
-      return '<div class="brett live" data-act="ansicht" title="' + t('tap_view') + '"><div class="lvh"></div>' +
+      return '<div class="brettw"><div class="brett live" data-act="ansicht" title="' + t('tap_view') + '"><div class="lvh"></div>' +
         (netz ? '<svg class="netz" viewBox="-225 -225 450 450"><path d="' + NETZ_MM + '"/></svg>' : '') +
-        '<svg class="pf" viewBox="-225 -225 450 450">' + pf + '</svg>' + tk + '<div class="bk"><span>' + t('cam', { n: nr }) + '</span><button class="' + (netz ? 'an' : '') + '" data-act="netz">' + t('grid') + '</button></div></div>';
+        '<svg class="pf" viewBox="-225 -225 450 450">' + pf + '</svg><div class="bk"><span>' + t('cam', { n: nr }) + '</span><button class="' + (netz ? 'an' : '') + '" data-act="netz">' + t('grid') + '</button></div></div>' + tk + '</div>';
     }
     _lvStrom() {
       const soll = this._sicht && !document.hidden && this.isConnected && this._lvSoll();
       const halter = soll && this._in && this._in.querySelector('.lvh');
       if (!soll || !halter) {
-        if (this._lv) { const img = this._lv.firstChild; if (img.getAttribute('src')) img.removeAttribute('src'); this._lvId = null; }
+        if (this._lv) { bildAus(this._lv.firstChild); this._lvId = null; }
         return;
       }
       if (!this._lv) {
@@ -1950,7 +1961,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       }
       if (this._lv.parentNode !== halter) halter.appendChild(this._lv);
       const id = this._ansicht(), img = this._lv.firstChild;
-      if (this._lvId !== id || !img.getAttribute('src')) {
+      if (this._lvId !== id || !bildAn(img)) {
         const bild = att(this._h, id).entity_picture || '';
         if (bild) { this._lvId = id; img.src = bild.replace('/api/camera_proxy/', '/api/camera_proxy_stream/'); }
       }
@@ -2353,7 +2364,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       const sp = a.spieler || [], am = a.am_zug, e = a.einstellungen || {}, au = a.aufnahme || { darts: [] }, wer = sp[am] || {};
       const tiles = sp.map((p, i) => '<div class="sk feld' + (i === am ? ' aktiv' : '') + '"><div class="sn">' + (p.bot ? '<ha-icon icon="mdi:robot-outline"></ha-icon>' : '') + esc(p.name) +
         '<span class="lg">' + (e.sets ? p.sets + ' S · ' : '') + p.legs + ' L</span></div>' + werferZeile(p) + '<div class="sr">' + p.rest + '</div>' +
-        '<div class="sa">Ø ' + z1(p.avg) + ' · ' + t('n_darts', { n: p.leg_darts }) + (p.letzte != null ? ' · ' + t('last') + ' <b>' + p.letzte + '</b>' : '') + '</div>' +
+        '<div class="sa">Ø ' + z1(p.avg) + ' · ' + t('n_darts', { n: p.leg_darts }) + (p.letzte != null ? ' · <span class="zs">' + t('last') + ' <b>' + p.letzte + '</b></span>' : '') + '</div>' +
         (i !== am && p.weg ? '<div class="sw">' + p.weg.map(f => '<span>' + ft(f) + '</span>').join('') + '</div>' : '') + '</div>').join('');
       let hinw, cls = '';
       if (a.leg_gewinner != null) { hinw = '<ha-icon icon="mdi:check-decagram"></ha-icon>' + t('leg_won', { n: esc(sp[a.leg_gewinner].name) }); cls = ' check'; }
@@ -2362,7 +2373,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       else if (wer.bot || wer.werfer_bot) hinw = '<ha-icon icon="mdi:robot-outline"></ha-icon>' + t('throws_now', { n: esc(wer.werfer || wer.name) });
       else if (!wer.offen && e.einwurf !== 'straight') hinw = t(e.einwurf === 'double' ? 'to_start_d' : 'to_start_m', { n: esc(wer.werfer || wer.name) });
       else hinw = '<ha-icon icon="mdi:target"></ha-icon>' + t('your_turn', { n: esc(wer.werfer || wer.name) });
-      const dz = [0, 1, 2].map(i => { const d = au.darts[i]; return '<button class="dz feld' + (d ? '' : ' leer') + '" data-act="dart" data-i="' + i + '"><b>' + (d ? ft(d.f) : '–') + '</b><small>' + (d ? pkt(d.f) + ' ' + t('pts') : t('dart') + ' ' + (i + 1)) + '</small></button>'; }).join('');
+      const dz = [0, 1, 2].map(i => { const d = au.darts[i]; return '<button class="dz feld' + (d ? '' : ' leer') + '" data-act="dart" data-i="' + i + '"><b>' + (d ? ft(d.f) : '–') + '</b><small>' + (d ? t('pts', { n: pkt(d.f) }) : t('dart') + ' ' + (i + 1)) + '</small></button>'; }).join('');
       const weg = a.weg ? '<div class="weg">' + a.weg.map(f => '<span>' + ft(f) + '</span>').join('') + '</div>' : '';
       let s = '<div class="spieler' + (sp.length > 3 ? ' viele' : '') + '">' + tiles + '</div><div class="mitte"><div class="aufn feld' + cls + '"><div class="hinw">' + hinw + '</div><div class="dartsz">' + dz + '</div>' +
         '<div class="summe"><b>' + au.summe + '</b><span>' + t('rest', { n: wer.rest }) + (a.runden ? ' · ' + this._rundeText(a, wer) : '') + '</span></div>' + weg + this._vorige(a) + '</div>' +
@@ -2441,11 +2452,11 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
           if (art === 'catch40') return (p.zielwert ? t('target_n', { n: p.zielwert }) + ' · ' : '') + t('checks') + ' <b>' + (p.geschafft || 0) + '</b>';
           if (art === 'atc') return t('n_darts', { n: p.leg_darts });
           if (art === 'rtw') return (p.fertig ? t('done_w') : t('target') + ' <b>' + esc(this._zielText(p.ziel)) + '</b>') + ' · ' + t('hits') + ' ' + (p.treffer || 0);
-          if (art === 'gotcha') return t('to_go', { n: p.restwert }) + (p.letzte != null ? ' · ' + t('last') + ' <b>' + p.letzte + '</b>' : '');
+          if (art === 'gotcha') return t('to_go', { n: p.restwert }) + (p.letzte != null ? ' · <span class="zs">' + t('last') + ' <b>' + p.letzte + '</b></span>' : '');
           if (art === 'football') return p.ball ? t('has_ball_s') : t('needs_bull');
-          if (art === 'scram') return '<b>' + t(p.rolle) + '</b>' + (p.letzte != null ? ' · ' + t('last') + ' <b>' + p.letzte + '</b>' : '');
-          if (art === 'jdc') return t('part_of', { n: p.teil || 3 }) + (p.letzte != null ? ' · ' + t('last') + ' <b>' + p.letzte + '</b>' : '');
-          return this._rundeText(a, p) + (p.letzte != null ? ' · ' + t('last') + ' <b>' + p.letzte + '</b>' : '');
+          if (art === 'scram') return '<b>' + t(p.rolle) + '</b>' + (p.letzte != null ? ' · <span class="zs">' + t('last') + ' <b>' + p.letzte + '</b></span>' : '');
+          if (art === 'jdc') return t('part_of', { n: p.teil || 3 }) + (p.letzte != null ? ' · <span class="zs">' + t('last') + ' <b>' + p.letzte + '</b></span>' : '');
+          return this._rundeText(a, p) + (p.letzte != null ? ' · <span class="zs">' + t('last') + ' <b>' + p.letzte + '</b></span>' : '');
         };
         const zielImTile = ['atc', 'nine_lives', 'rtw', 'football', 'scram'].includes(art) || check;
         oben = '<div class="spieler' + (sp.length > 3 ? ' viele' : '') + '">' + sp.map((p, i) => '<div class="sk feld' + (i === am ? ' aktiv' : '') + (p.raus ? ' raus' : '') + '"><div class="sn">' +
@@ -2463,7 +2474,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       else if (art === 'football') hinw = '<ha-icon icon="mdi:soccer"></ha-icon>' + t(wer.ball ? 'has_ball' : 'get_ball', { n: esc(wer.name) });
       else if (art === 'scram') hinw = '<ha-icon icon="' + (wer.rolle === 'stopper' ? 'mdi:lock-outline' : 'mdi:plus-circle-outline') + '"></ha-icon>' + t(wer.rolle === 'stopper' ? 'is_stopper' : 'is_scorer', { n: esc(wer.name) });
       else hinw = '<ha-icon icon="mdi:target"></ha-icon>' + t('your_turn', { n: esc(wer.name) });
-      const dz = [0, 1, 2].map(i => { const d = au.darts[i]; return '<button class="dz feld' + (d ? '' : ' leer') + '" data-act="dart" data-i="' + i + '"><b>' + (d ? ft(d.f) : '–') + '</b><small>' + (d ? pkt(d.f) + ' ' + t('pts') : t('dart') + ' ' + (i + 1)) + '</small></button>'; }).join('');
+      const dz = [0, 1, 2].map(i => { const d = au.darts[i]; return '<button class="dz feld' + (d ? '' : ' leer') + '" data-act="dart" data-i="' + i + '"><b>' + (d ? ft(d.f) : '–') + '</b><small>' + (d ? t('pts', { n: pkt(d.f) }) : t('dart') + ' ' + (i + 1)) + '</small></button>'; }).join('');
       let rechts = this._rundeText(a, wer);
       if (cricket) rechts = t('mpr') + ' ' + z1(wer.avg);
       if (art === 'checkout121' || art === 'checkout') rechts = t('rest', { n: wer.rest }) + ' · ' + t('attempt', { n: Math.min(3, wer.versuch || 1) });
@@ -2737,7 +2748,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
 .kam.live{grid-column:1/-1;aspect-ratio:16/9;order:-1}
 .dyn .kams{grid-template-columns:repeat(2,1fr)}
 @container (max-width:480px){.kam span{font-size:10.5px;left:5px;top:5px;padding:2px 6px}}
-.kam img{width:100%;height:100%;object-fit:cover;display:block}
+.kam img{width:100%;height:100%;object-fit:cover;display:block}.kam img:not([src]){visibility:hidden}
 .kam span{position:absolute;left:8px;top:8px;font-size:12px;font-weight:700;color:#fff;padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.55)}
 .kam i{position:absolute;right:8px;top:8px;font-style:normal;font-size:11px;font-weight:800;color:#fff;padding:3px 7px;border-radius:8px;background:#e53935;display:none}
 .kam.live i{display:block}
@@ -2788,9 +2799,9 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
         const aus = k.querySelector('.aus'), at = on ? t('cams_start') : t('sc_off');
         aus.style.display = zeigen ? 'none' : ''; if (aus.textContent !== at) aus.textContent = at;
         this._netzMalen(k, id, zeigen && bild);
-        if (!zeigen || !bild) { if (img.getAttribute('src')) img.removeAttribute('src'); k.dataset.modus = ''; return; }
+        if (!zeigen || !bild) { bildAus(img); k.dataset.modus = ''; return; }
         if (live) { if (k.dataset.modus !== 'live') { k.dataset.modus = 'live'; img.src = bild.replace('/api/camera_proxy/', '/api/camera_proxy_stream/'); } return; }
-        if (k.dataset.modus === 'live' || sofort === true || !img.getAttribute('src') || (sofort === 'takt' && !k.dataset.laedt)) {
+        if (k.dataset.modus === 'live' || sofort === true || !bildAn(img) || (sofort === 'takt' && !k.dataset.laedt)) {
           k.dataset.modus = 'bild'; k.dataset.laedt = '1';
           const neu = new Image(); neu.onload = neu.onerror = () => { k.dataset.laedt = ''; if (k.dataset.modus === 'bild' && neu.complete && neu.naturalWidth) img.src = neu.src; };
           neu.src = bild + (bild.includes('?') ? '&' : '?') + '_=' + Date.now();
@@ -3059,7 +3070,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
 .lr{display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 12px;margin-bottom:8px}
 .lr .pk{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 0 12px var(--lf,transparent);border:2px solid color-mix(in srgb,var(--primary-text-color) 15%,transparent)}
 .lr .pk.rb{background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red)}
-.lr .tx{flex:1;min-width:0}.lr b{display:block;font-size:14.5px}.lr small{display:block;color:var(--secondary-text-color);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .tx{flex:1;min-width:0}.lr b{display:block;font-size:14.5px}.lr small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:var(--secondary-text-color);font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
 .lr.aus{opacity:.5}
 .lr button{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:transparent;flex:none;--sr-f:var(--red-color,#e53935)}
 .lr button ha-icon{--mdc-icon-size:20px}
@@ -3070,7 +3081,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
 .fz input[type=color]{width:54px;height:40px;padding:0;border:none;border-radius:12px;background:none;cursor:pointer}
 .fz input[type=range]{flex:1;accent-color:var(--primary-color)}
 .fz b{min-width:46px;text-align:right}
-.ll{max-height:220px;overflow:auto;border-radius:14px;padding:4px}
+.ll{max-height:220px;overflow:auto;border-radius:14px;padding:4px}.ll[hidden]{display:none}
 .ll label{display:flex;align-items:center;gap:10px;margin:0;padding:8px;border-radius:10px;font-size:14px;font-weight:500;color:var(--primary-text-color);cursor:pointer}
 .ll label:hover{background:color-mix(in srgb,var(--primary-text-color) 6%,transparent)}
 .ll input{width:18px;height:18px;accent-color:var(--primary-color)}
@@ -3100,6 +3111,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
         const MUSTER = { feuer: '#ff6d00;background:linear-gradient(135deg,#ff1744,#ffab00)', polizei: '#2962ff;background:linear-gradient(90deg,#f00 50%,#0028ff 50%)' };
         const rb = OHNE_FARBE.includes(x.effekt) && !MUSTER[x.effekt], f = MUSTER[x.effekt] || (x.effekt === 'wechsel' ? hex(x.farbe) + ';background:linear-gradient(135deg,' + hex(x.farbe) + ' 50%,' + hex(x.farbe2 || [0, 0, 255]) + ' 50%)' : hex(x.farbe));
         s += '<div class="lr feld' + (x.aktiv ? '' : ' aus') + '"><span class="pk' + (rb ? ' rb' : '') + '" style="' + (rb ? '' : 'background:' + f + ';--lf:' + f) + '"></span><span class="tx"><b>' + esc(t('ev_' + x.ereignis)) + '</b><small><ha-icon icon="' + LICHT_FX[x.effekt] + '" style="--mdc-icon-size:14px"></ha-icon> ' + esc(x.effekt === 'lampe' && x.lampen_effekt ? x.lampen_effekt : x.effekt === 'preset' && x.preset ? x.preset : t('e_' + x.effekt)) + ' · ' + t('seconds', { n: x.dauer }) + ' · ' +
+          (x.danach && x.danach !== 'vorher' ? esc(t('after_short', { x: x.danach === 'preset' ? x.danach_preset : t('a_' + x.danach) })) + ' · ' : '') +
           esc(x.lichter.map(l => this._name(l)).join(', ')) + '</small></span>' +
           '<button data-act="test" data-i="' + i + '" title="' + t('test') + '"><ha-icon icon="mdi:play"></ha-icon></button>' +
           '<button data-act="aktiv" data-i="' + i + '" title="' + (x.aktiv ? t('active') : t('inactive')) + '"><ha-icon icon="' + (x.aktiv ? 'mdi:toggle-switch' : 'mdi:toggle-switch-off-outline') + '"></ha-icon></button>' +
@@ -3128,10 +3140,11 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
         (e.effekt === 'wechsel' ? '<input type="color" data-f="farbe2" title="' + t('color2') + '" value="' + hex(e.farbe2 || [0, 0, 255]) + '">' : '') +
         '<input type="range" min="1" max="100" data-f="helligkeit" value="' + e.helligkeit + '"><b class="hw">' + e.helligkeit + ' %</b></div>') +
         '<label>' + t('duration') + '</label><div class="stepper"><button class="feld" data-act="dauer" data-v="-1">−</button><b>' + t('seconds', { n: e.dauer }) + '</b><button class="feld" data-act="dauer" data-v="1">+</button></div>' +
+        this._danach(e, wled) +
         '<label>' + t('lights') + ' · ' + t('n_lights', { n: e.lichter.length }) + '</label><input type="search" data-f="such" placeholder="' + t('search') + '" value="' + esc(this._such || '') + '">' +
         (e.effekt === 'lampe' || e.effekt === 'preset' ? '<div class="klein">' + t(e.effekt === 'lampe' ? 'only_fx' : 'only_wled') + '</div>' : '') +
         (['welle', 'lauflicht', 'funkeln', 'polizei'].includes(e.effekt) ? '<div class="klein">' + t('fx_more') + '</div>' : '') +
-        '<div class="ll feld" style="margin-top:6px">' + liste.map(id => '<label><input type="checkbox" data-l="' + id + '"' + (e.lichter.includes(id) ? ' checked' : '') + '>' + esc(this._name(id)) + '<small>' + id.slice(6) + '</small></label>').join('') + '</div>' +
+        '<div class="ll feld" style="margin-top:6px"' + (liste.length ? '' : ' hidden') + '>' + liste.map(id => '<label><input type="checkbox" data-l="' + id + '"' + (e.lichter.includes(id) ? ' checked' : '') + '>' + esc(this._name(id)) + '<small>' + id.slice(6) + '</small></label>').join('') + '</div>' +
         (this._edFehler ? '<div class="klein" style="color:var(--red-color,#e53935)">' + t('no_lights') + '</div>' : '') +
         '<div class="mknoepfe">' + (e.i != null ? '<button class="feld" data-act="weg" data-lbl="' + t('delete') + '" style="margin-right:auto;--sr-f:var(--red-color,#e53935)"><span class="lbl">' + t('delete') + '</span></button>' : '') +
         '<button class="feld" data-act="edtest"><ha-icon icon="mdi:play" style="--mdc-icon-size:18px"></ha-icon> ' + t('test') + '</button><button class="feld" data-act="mzu">' + t('cancel') + '</button><button class="ja" data-act="edok">' + t('save') + '</button></div>');
@@ -3142,15 +3155,31 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
         else if (k === 'farbe2') e.farbe2 = rgb(f.value);
         else if (k === 'helligkeit') { e.helligkeit = +f.value; box.querySelector('.hw').textContent = f.value + ' %'; }
         else if (k === 'ereignis') e.ereignis = f.value;
-        else if (k === 'lampen_effekt' || k === 'preset') e[k] = f.value;
+        else if (k === 'lampen_effekt' || k === 'preset' || k === 'danach_preset') e[k] = f.value;
+        else if (k === 'danach') { e.danach = f.value; this._neuZeigen(); }
         else if (k === 'tempo' || k === 'staerke') { e[k] = +f.value; f.nextElementSibling.textContent = Math.round(f.value / 2.55) + ' %'; }
         else if (k === 'such') { this._such = f.value; clearTimeout(this._sw); this._sw = setTimeout(() => { this._editor(); const i = this._r.querySelector('[data-f=such]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); }
       }));
       box.querySelectorAll('[data-l]').forEach(c => c.addEventListener('change', () => {
         const id = c.dataset.l; e.lichter = c.checked ? e.lichter.concat(id) : e.lichter.filter(x => x !== id);
-        if (e.effekt === 'lampe' || e.effekt === 'preset') { const y = this._r.querySelector('.mbox').scrollTop; this._editor(); this._r.querySelector('.mbox').scrollTop = y; return; }
+        if (e.effekt === 'lampe' || e.effekt === 'preset' || wled[id]) { this._neuZeigen(); return; }
         box.querySelector('.ll').previousElementSibling.previousElementSibling.textContent = t('lights') + ' · ' + t('n_lights', { n: e.lichter.length });
       }));
+    }
+    // draw the editor again without jumping to the top
+    _neuZeigen() { const y = this._r.querySelector('.mbox').scrollTop; this._editor(); this._r.querySelector('.mbox').scrollTop = y; }
+    // what happens after the effect; a preset can be chosen when a ticked light is WLED and has presets
+    _danach(e, wled) {
+      const presets = [...new Set(e.lichter.flatMap(id => (wled[id] && wled[id].presets) || []))];
+      const arten = ['vorher', 'bleiben', 'aus'].concat(presets.length ? ['preset'] : []);
+      if (!arten.includes(e.danach)) e.danach = 'vorher';
+      let s = '<label>' + t('after') + '</label><select data-f="danach">' + arten.map(x => '<option value="' + x + '"' + (x === e.danach ? ' selected' : '') + '>' + t('a_' + x) + '</option>').join('') + '</select>';
+      if (e.danach === 'preset') {
+        if (!presets.includes(e.danach_preset)) e.danach_preset = presets[0];
+        s += '<label>' + t('after_preset') + '</label><select data-f="danach_preset">' + presets.map(x => '<option' + (x === e.danach_preset ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>' +
+          (e.lichter.some(id => !wled[id]) ? '<div class="klein">' + t('after_rest') + '</div>' : '');
+      }
+      return s;
     }
     _extra(e, wled, fxl, alle) {
       // choices for the light's own effects and WLED presets, taken from the chosen lights (or all fitting ones)
@@ -3175,7 +3204,8 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       return '';
     }
     _regel(e) {
-      const r = { id: e.id, ereignis: e.ereignis, lichter: e.lichter, effekt: e.effekt, farbe: e.farbe, farbe2: e.farbe2 || [0, 0, 255], helligkeit: e.helligkeit, dauer: e.dauer, aktiv: e.aktiv !== false };
+      const r = { id: e.id, ereignis: e.ereignis, lichter: e.lichter, effekt: e.effekt, farbe: e.farbe, farbe2: e.farbe2 || [0, 0, 255], helligkeit: e.helligkeit, dauer: e.dauer, aktiv: e.aktiv !== false, danach: e.danach || 'vorher' };
+      if (r.danach === 'preset') r.danach_preset = e.danach_preset || '';
       if (e.effekt === 'lampe') Object.assign(r, { lampen_effekt: e.lampen_effekt || '', tempo: e.tempo == null ? null : e.tempo, staerke: e.staerke == null ? null : e.staerke });
       if (e.effekt === 'preset') r.preset = e.preset || '';
       return r;
@@ -3267,10 +3297,10 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       const stimmen = d.stimmen || [], packs = d.packs || {}, songs = d.songs || [];
       const spieler = (att(this._h, E(this._h, 'sensor.players')).spieler || []);
       const aus = !hier && !(boxen && e.lautsprecher.length);
-      this._kopf(t('caller_title'), aus ? t('caller_off_hint') : [hier ? t('phone_run') : '', boxen && e.lautsprecher.length ? e.lautsprecher.length + ' ' + t('speakers') : ''].filter(Boolean).join(' · '));
+      this._kopf(t('caller_title'), aus ? t('caller_off_hint') : [hier ? t('phone_run') : '', boxen && e.lautsprecher.length ? e.lautsprecher.length + ' ' + (e.lautsprecher.length === 1 ? t('speaker1') : t('speakers')) : ''].filter(Boolean).join(' · '));
       // sample on top
       let s = '<button class="start" style="background:linear-gradient(135deg,var(--primary-color),color-mix(in srgb,var(--primary-color) 70%,#000));min-height:52px;font-size:16px;margin:4px 0 0"' + (aus ? ' disabled' : '') + ' data-act="test"><ha-icon icon="mdi:play-circle-outline"></ha-icon>' + t('k_try') + '</button>' +
-        '<div class="klein' + (aus ? ' rot' : '') + '">' + (aus ? t('k_no_out') : t('k_try_hint', { n: esc((spieler[0] || {}).name || 'Alex') })) + '</div>';
+        '<div class="klein">' + (aus ? t('k_no_out') : t('k_try_hint', { n: esc((spieler[0] || {}).name || 'Alex') })) + '</div>';
       // 1 · where
       s += '<div class="schritt">' + t('k_s1') + '</div>';
       s += '<button class="schalter feld' + (hier ? ' an' : '') + '" data-act="hier"><ha-icon icon="' + (hier ? 'mdi:cellphone-sound' : 'mdi:cellphone-off') + '"></ha-icon>' + t('phone_run') + '<small>' + (hier ? t('caller_on_hint') : t('caller_off_hint')) + '</small></button><div class="klein">' + t('phone_hint') + '</div>';
@@ -3280,7 +3310,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
           .sort((a, b) => (e.lautsprecher.includes(b) - e.lautsprecher.includes(a)) || this._name(a).localeCompare(this._name(b)));
         const offen = this._auf.lp != null ? this._auf.lp : !e.lautsprecher.length;
         s += auf('lp', offen, 'mdi:speaker-multiple', t('k_pick_sp'), t('k_n_sel', { n: e.lautsprecher.length }));
-        if (offen) s += '<div class="aufinhalt"><div class="ll feld">' + lp.map(id => '<label><input type="checkbox" data-lp="' + id + '"' + (e.lautsprecher.includes(id) ? ' checked' : '') + '>' + esc(this._name(id)) + '<small>' + id.slice(13) + '</small></label>').join('') + '</div></div>';
+        if (offen) s += '<div class="aufinhalt">' + (lp.length ? '<div class="ll feld">' : '<div class="klein" style="margin-top:0">' + t('no_lp')) + lp.map(id => '<label><input type="checkbox" data-lp="' + id + '"' + (e.lautsprecher.includes(id) ? ' checked' : '') + '>' + esc(this._name(id)) + '<small>' + id.slice(13) + '</small></label>').join('') + '</div></div>';
         if (!e.lautsprecher.length) s += '<div class="klein rot">' + t('no_speakers') + '</div>';
       }
       // 2 · which voice
@@ -3544,13 +3574,13 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
   Object.assign(TEXTE.en, { bl_ready: 'Board ready', bl_takeout: 'Board: remove darts', bl_stuck: 'Board stuck at remove darts?', bl_standby: 'Board in standby – wakes up with the next dart', bl_off: 'Board off – type darts by hand', bl_calib: 'Board calibrating …', bl_start: 'Board starting …', bl_lost: 'Board connection lost', bl_reset: 'Free board', bl_done: 'Board freed' });
   Object.assign(TEXTE.de, { bl_ready: 'Board bereit', bl_takeout: 'Board: Darts ziehen', bl_stuck: 'Board hängt bei Darts ziehen?', bl_standby: 'Board im Standby – wacht beim nächsten Dart auf', bl_off: 'Board aus – Darts von Hand eintippen', bl_calib: 'Board kalibriert …', bl_start: 'Board startet …', bl_lost: 'Board-Verbindung weg', bl_reset: 'Board freigeben', bl_done: 'Board freigegeben' });
   Object.assign(TEXTE.en, { clips_title: 'Highlights', d_clips: 'Short videos of your 180s, high finishes and match darts from the board camera', clips_on: 'Record highlights', clips_on_s: 'At a highlight the last seconds of the board camera are saved as a short video',
-    clips_cam: 'Camera', clips_when: 'When', clips_replay: 'Replay on the TV and the overlay', clips_replay_s: 'Right after the highlight, once', clips_none: 'No clips yet – throw a 180!', clips_off_s: 'off', n_clips: '{n} clips',
+    clips_cam: 'Camera', clips_when: 'When', clips_replay: 'Replay on the TV and the overlay', clips_replay_s: 'Right after the highlight, once', clips_none: 'No clips yet – throw a 180!', clips_off_s: 'off', n_clips: '{n} {n|clip|clips}',
     clips_del: 'Delete', clips_del_q: 'Really delete?', clips_all: 'Delete all clips', clips_all_q: 'Delete all clips – sure?', clips_dl: 'Download', clips_save: 'Save clip', clips_saved: 'Clip is being saved',
     clips_hint: 'Clips are recorded while a game runs and the board detects darts. They are straightened with the calibration and kept in Media → dartnest/clips; the oldest go when there are more than {n}.',
     a_one_eighty: '180', a_high_finish: 'Finish 100+', a_match_won: 'Match dart', a_leg_won: 'Leg won', a_nine_darter: 'Nine-darter', a_ton_forty: '140+', a_checkout: 'Every finish', a_bullseye: 'Bullseye', a_three_in_a_bed: 'Three in a bed', a_manual: 'Saved by hand',
     today: 'today', yesterday: 'yesterday', m_clips_s: '180, high finishes, match darts as video', ov_title: 'Stream overlay (OBS, Streamlabs)', ov_hint: 'In OBS or Streamlabs add a source → Browser, paste the link, size 1920 × 1080. The background is see-through: only the score at the bottom left and the replays show.' });
   Object.assign(TEXTE.de, { clips_title: 'Highlights', d_clips: 'Kurze Videos deiner 180er, hohen Finishes und Matchdarts aus der Board-Kamera', clips_on: 'Highlights aufnehmen', clips_on_s: 'Bei einem Highlight werden die letzten Sekunden der Board-Kamera als kurzes Video gespeichert',
-    clips_cam: 'Kamera', clips_when: 'Wann', clips_replay: 'Wiederholung auf Fernseher und Overlay', clips_replay_s: 'Direkt nach dem Highlight, einmal', clips_none: 'Noch keine Clips – wirf eine 180!', clips_off_s: 'aus', n_clips: '{n} Clips',
+    clips_cam: 'Kamera', clips_when: 'Wann', clips_replay: 'Wiederholung auf Fernseher und Overlay', clips_replay_s: 'Direkt nach dem Highlight, einmal', clips_none: 'Noch keine Clips – wirf eine 180!', clips_off_s: 'aus', n_clips: '{n} {n|Clip|Clips}',
     clips_del: 'Löschen', clips_del_q: 'Wirklich löschen?', clips_all: 'Alle Clips löschen', clips_all_q: 'Alle Clips löschen – sicher?', clips_dl: 'Herunterladen', clips_save: 'Clip speichern', clips_saved: 'Clip wird gespeichert',
     clips_hint: 'Aufgenommen wird während eines Spiels, solange das Board Darts erkennt. Die Clips sind mit der Kalibrierung gerade gerückt und liegen unter Medien → dartnest/clips; über {n} Stück gehen die ältesten.',
     a_one_eighty: '180', a_high_finish: 'Finish ab 100', a_match_won: 'Matchdart', a_leg_won: 'Leg gewonnen', a_nine_darter: '9-Darter', a_ton_forty: 'Ab 140', a_checkout: 'Jedes Finish', a_bullseye: 'Bullseye', a_three_in_a_bed: 'Drei in einem Feld', a_manual: 'Von Hand gespeichert',
@@ -3838,6 +3868,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
 .leiste .name{font-size:20px;font-weight:500;margin:0 12px 0 4px;white-space:nowrap}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;height:100%;align-items:stretch}
 .tabs::-webkit-scrollbar{display:none}
+.tabs.li{--l:28px}.tabs.re{--r:28px}.tabs.li,.tabs.re{-webkit-mask:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--l,0px),#000 calc(100% - var(--r,0px)),transparent)}
 .tabs button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:14px;font-weight:600;opacity:.72;border-bottom:3px solid transparent;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .tabs button.an{opacity:1;border-bottom-color:var(--primary-color);color:var(--primary-color)}
 .tabs ha-icon{--mdc-icon-size:20px}
@@ -3865,15 +3896,30 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
         this._menu = this._r.querySelector('ha-menu-button');
         this._r.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) gehe('/' + this._basis() + '/' + b.dataset.tab); });
         this._r.querySelector('.boards').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b) boardWaehlen(b.dataset.b); });
+        this._r.querySelector('.tabs').addEventListener('scroll', () => this._tabRand(), { passive: true });
+        this._ro = new ResizeObserver(() => this._tabZeigen());
         this._ort = () => this._zeigen();
         this._karten = {};
-        window.addEventListener('dartnest-board', () => this._zeigen());
       }
+      this._ro.observe(this._r.querySelector('.tabs'));
       window.addEventListener('location-changed', this._ort);
       window.addEventListener('popstate', this._ort);
+      window.addEventListener('dartnest-board', this._ort);
       this._zeigen();
     }
-    disconnectedCallback() { window.removeEventListener('location-changed', this._ort); window.removeEventListener('popstate', this._ort); }
+    disconnectedCallback() { this._ro.disconnect(); window.removeEventListener('location-changed', this._ort); window.removeEventListener('popstate', this._ort); window.removeEventListener('dartnest-board', this._ort); }
+    // the chosen tab is always in view; the edge fades where more tabs follow
+    _tabZeigen() {
+      requestAnimationFrame(() => {
+        const el = this._r.querySelector('.tabs'), b = el.querySelector('.an');
+        if (b) el.scrollTo({ left: b.offsetLeft - el.offsetLeft - (el.clientWidth - b.offsetWidth) / 2, behavior: this._tabWar ? 'smooth' : 'auto' });
+        this._tabWar = true; this._tabRand();
+      });
+    }
+    _tabRand() {
+      const el = this._r.querySelector('.tabs');
+      el.classList.toggle('li', el.scrollLeft > 4); el.classList.toggle('re', el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    }
     _basis() { return location.pathname.split('/')[1] || 'autodarts'; }
     _tab() { const t2 = location.pathname.split('/')[2]; return PANEL_TABS.some(x => x[0] === t2) ? t2 : 'board'; }
     _zeigen() {
@@ -3881,7 +3927,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       if (this._menu) { this._menu.hass = this._h; this._menu.narrow = this._narrow; }
       const tab = this._tab(), basis = '/' + this._basis() + '/';
       const tabs = PANEL_TABS.map(([k, , icon, txt]) => '<button data-tab="' + k + '" class="' + (k === tab ? 'an' : '') + '"><ha-icon icon="' + icon + '"></ha-icon><span>' + t(txt) + '</span></button>').join('');
-      if (this._tabsAlt !== tabs) { this._tabsAlt = tabs; this._r.querySelector('.tabs').innerHTML = tabs; }
+      if (this._tabsAlt !== tabs) { this._tabsAlt = tabs; this._r.querySelector('.tabs').innerHTML = tabs; this._tabZeigen(); }
       let k = this._karten[tab];
       if (!k) {
         const def = PANEL_TABS.find(x => x[0] === tab);

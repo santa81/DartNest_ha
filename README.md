@@ -95,7 +95,9 @@ Four formats: **knockout** (3–32), **double KO** with winners and losers brack
 
 <p align="center"><img src="https://raw.githubusercontent.com/Wadim-dev/DartNest_ha/main/docs/images/tv.png" alt="Scoreboard on the TV, rest screen with clock and ranking, TV settings on the phone" width="900"></p>
 
-Open **DartNest → TV**, tick your TV and tap **Show on TV** – the score appears big on **Fire TV or Google TV**, live with every dart. Between games the TV shows the clock, the ranking and the last games. Switch on **Show by itself when a game starts** and you never touch the remote. **Show the dartboard** puts your board next to the score – live from the camera, straightened, with the darts of the visit marked. Any other screen works too: open the link in its browser. **Effects: Full, Light or Off** – Light is smoother on weaker TVs such as Fire TV sticks.
+<p align="center"><img src="https://raw.githubusercontent.com/Wadim-dev/DartNest_ha/main/docs/images/tv-games.png" alt="Killer with lives, Football with the ball, Halve-It with the target and Cricket with marks on the TV" width="900"></p>
+
+Open **DartNest → TV**, tick your TV and tap **Show on TV** – the score appears big on **Fire TV or Google TV**, live with every dart. Every game shows what counts in it: lives in Killer, the target in Halve-It, the ball in Football, marks in Cricket. Between games the TV shows the clock, the ranking and the last games. Switch on **Show by itself when a game starts** and you never touch the remote. **Show the dartboard** puts your board next to the score – live from the camera, straightened, with the darts of the visit marked. Any other screen works too: open the link in its browser. **Effects: Full, Light or Off** – Light is smoother on weaker TVs such as Fire TV sticks.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Wadim-dev/DartNest_ha/main/docs/images/live.gif" alt="Live effects on the TV: on for 180, the board cracks at the 180, and the match win with the board bursting into the winner screen" width="900"></p>
 
@@ -414,15 +416,17 @@ Let your lights celebrate with you – no YAML needed.
 
 1. Open **DartNest → Light effects** in the sidebar (or add the card **DartNest Light effects** to a dashboard).
 2. Tap **New light effect**, choose the event (180, 140+, bust, checkout, leg won, match won, tournament won …), the effect (**colour, blink, flash, pulse, heartbeat, strobe, fade out, two colours, rainbow, rainbow wave, confetti, chaser, sparkle, police, fire, thunderstorm, light effect, WLED preset**), colour, brightness and duration, and tick the lights.
-3. Tap **Test** to see it, then **Save**.
+3. Choose what happens **after the effect**: *Back to how it was* (default), *Stay as they are*, *Switch off* or – for WLED – *WLED preset …* with a preset of your choice.
+4. Tap **Test** to see it, then **Save**.
 
-Effects run in Home Assistant itself, also when no dashboard is open. Afterwards every light goes back to exactly how it was (on/off, brightness, colour). A new effect on the same light takes over smoothly. Colour lights show the colour, other lights just light up. The rules are stored by the integration and can also be set with the action `autodarts.lichteffekte_setzen`.
+Effects run in Home Assistant itself, also when no dashboard is open. Unless you choose otherwise, every light goes back to how it was afterwards (on/off, brightness, colour including the white channel). A new effect on the same light takes over smoothly. Colour lights show the colour, other lights just light up. The rules are stored by the integration and can also be set with the action `autodarts.lichteffekte_setzen`.
 
 #### WLED and lights with their own effects
 
 - **Light effect** uses the effects built into a light – e.g. WLED *Fireworks*, *Chase*, *Twinkle* or the Hue effects. Only lights that have effects are offered, and the list shows the effects of the ticked lights. For WLED, **speed** and **intensity** sliders appear.
 - **WLED preset** plays a preset you saved in WLED (e.g. a "Champion" animation for a match win). Only WLED lights are offered.
-- Add WLED as usual under **Settings → Devices & services → WLED**; the strip shows up in the editor by itself. Afterwards the light, its effect, speed and intensity go back to how they were.
+- Add WLED as usual under **Settings → Devices & services → WLED**; the strip shows up in the editor by itself. 
+- **Afterwards** the preset or playlist that was active before is selected again, with all segments and outputs of the controller (e.g. white PWM lights). If none was active, colour, effect, speed, intensity and palette of everything the effect changed go back one by one. Home Assistant only knows an active preset as long as nothing was changed by hand after selecting it; if you always want to end up in the same look, choose it under *After the effect → WLED preset …*.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Wadim-dev/DartNest_ha/main/docs/images/wled.png" alt="WLED preset" width="700"></p>
 
@@ -582,7 +586,7 @@ While the board is off, connection and status show `Offline`; all other board en
 | `autodarts.wurf_aendern` | Correct, add or delete a dart: `aufnahme` (visit index, empty = current), `dart` (0–2), `feld` (`T20`, `D16`, `25`, `Bull`, `M`; empty deletes). |
 | `autodarts.spieler_anlegen` | Create a player (`name`); returns `{"id": …}`. |
 | `autodarts.spieler_aendern` | Rename (`name`) or delete (`loeschen: true`) a player by `id`. |
-| `autodarts.lichteffekte_setzen` | Set all light effect rules at once (`regeln`: list of `ereignis`, `lichter`, `effekt`, `farbe`, `helligkeit`, `dauer`, `aktiv`). The light effects card does this for you. |
+| `autodarts.lichteffekte_setzen` | Set all light effect rules at once (`regeln`: list of `ereignis`, `lichter`, `effekt`, `farbe`, `helligkeit`, `dauer`, `aktiv`, `danach`: `vorher`, `bleiben`, `aus` or `preset` with `danach_preset`). The light effects card does this for you. |
 | `autodarts.lichteffekt_testen` | Play one light effect (`regel`) once without saving it. |
 | `autodarts.statistik_loeschen` | Delete statistics of one player (`id`) or of all players; `verlauf: true` also clears the game history. |
 

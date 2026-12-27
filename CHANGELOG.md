@@ -3,6 +3,48 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.1
+
+- **Version 1.44.0 together with the smart training.** All changes of 1.43.0 and 1.44.0, with the smart training and its page as before.
+
+**Deutsch**
+
+- **Version 1.44.0 zusammen mit dem Smart-Training.** Alle Änderungen aus 1.43.0 und 1.44.0, das Smart-Training und seine Seite bleiben wie bisher.
+
+## 1.44.0
+
+A complete check of all cards, all games and the TV page.
+
+- **The TV shows what counts in every game.** Lives in Killer and Nine Lives, the target in Halve-It, Shanghai, Golf and the training games, the ball in Football, the points to go in Gotcha, stopper and scorer in Scram, marks and MPR in Cricket. Until now most of these games showed only a number.
+- **Room for many players on the TV.** With five or more players next to the dartboard the names are readable again. The "on a finish" badge no longer covers the legs.
+- **The game card no longer stays in memory.** In Chrome-based browsers and the Android app a game card with a live camera image stayed in memory every time you left the page. The cards are now freed completely.
+- **English stays English.** The mode of a game ("First to 3 legs") was German on the TV, in the last games and in the sensor even when Home Assistant runs in English. Games already saved are shown correctly too.
+- **Tidier on the phone.** The mode of the game is no longer cut off, the button for tapping in darts sits next to the camera image (before it was hidden behind it), the chosen tab always scrolls into view, light effects show their lamps, and all four buttons of the light effect editor are visible.
+- **Small things.** Another game no longer takes over the target or rounds of the game before when it is started by voice or an action. Correct singular and plural, a hint instead of an empty box when no speaker is found, no bright frames around cameras that are off, no hard edge in the board picture on wide screens.
+
+**Deutsch**
+
+Ein kompletter Durchgang durch alle Karten, alle Spielarten und die Fernseher-Seite.
+
+- **Der Fernseher zeigt bei jeder Spielart, worauf es ankommt.** Leben bei Killer und Neun Leben, das Ziel bei Halve-It, Shanghai, Golf und den Trainingsspielen, den Ball beim Fußball, die fehlenden Punkte bei Gotcha, Stopper und Scorer bei Scram, Marks und MPR bei Cricket. Bisher stand bei den meisten dieser Spiele nur eine Zahl da.
+- **Platz für viele Spieler auf dem Fernseher.** Ab fünf Spielern neben der Dartscheibe sind die Namen wieder lesbar. Das Schild „auf Finish“ verdeckt die Legs nicht mehr.
+- **Die Spielkarte bleibt nicht mehr im Speicher.** In Chrome-Browsern und der Android-App blieb eine Spielkarte mit Live-Kamerabild bei jedem Verlassen der Seite im Speicher. Die Karten werden jetzt vollständig freigegeben.
+- **Englisch bleibt Englisch.** Der Spielmodus („Erster bis 3 Legs“) war auf dem Fernseher, in den letzten Spielen und im Sensor auch bei englischem Home Assistant deutsch. Schon gespeicherte Spiele werden ebenfalls richtig gezeigt.
+- **Aufgeräumter am Handy.** Der Spielmodus wird nicht mehr abgeschnitten, der Knopf zum Antippen der Darts sitzt neben dem Kamerabild (vorher war er dahinter verdeckt), der gewählte Reiter rollt immer ins Bild, Lichteffekte zeigen ihre Lampen, und alle vier Knöpfe im Lichteffekt-Editor sind sichtbar.
+- **Kleinigkeiten.** Eine andere Spielart übernimmt nicht mehr Ziel oder Runden vom Spiel davor, wenn sie per Sprache oder Aktion gestartet wird. Richtige Ein- und Mehrzahl, ein Hinweis statt eines leeren Kastens, wenn kein Lautsprecher gefunden wird, keine hellen Rahmen um ausgeschaltete Kameras, keine harte Kante im Board-Bild auf breiten Bildschirmen.
+
+## 1.43.0
+
+- **WLED goes back to the preset from before** ([#46](https://github.com/Wadim-dev/DartNest_ha/issues/46)). After a light effect a WLED strip often stayed white, and other outputs of the same controller (e.g. white PWM lights) did not come back. DartNest now selects the preset or playlist again that was active before. If none was active, everything the effect changed goes back: all segments, colour, effect, speed, intensity and palette.
+- **You choose what happens after the effect.** New field *After the effect* in the light effect editor: back to how it was (default), stay as they are, switch off, or a WLED preset of your choice.
+- **Exact colours.** Lights with a white channel (RGBW, RGBWW) get their exact colour back instead of a converted one. An effect that starts while the lights are still going back no longer takes the effect colour for the normal state.
+
+**Deutsch**
+
+- **WLED kehrt zum vorherigen Preset zurück** ([#46](https://github.com/Wadim-dev/DartNest_ha/issues/46)). Nach einem Lichteffekt blieb ein WLED-Streifen oft weiß, und andere Ausgänge desselben Controllers (z. B. weiße PWM-Lampen) kamen nicht zurück. DartNest wählt jetzt wieder das Preset oder die Playlist, die vorher aktiv war. War keins aktiv, geht alles zurück, was der Effekt geändert hat: alle Segmente, Farbe, Effekt, Tempo, Stärke und Palette.
+- **Du wählst, was nach dem Effekt passiert.** Neues Feld *Nach dem Effekt* im Lichteffekt-Editor: zurück wie vorher (Standard), so bleiben, ausschalten oder ein WLED-Preset deiner Wahl.
+- **Genaue Farben.** Lampen mit Weißkanal (RGBW, RGBWW) bekommen ihre genaue Farbe zurück statt einer umgerechneten. Ein Effekt, der startet, während die Lampen noch zurückgehen, hält nicht mehr die Effektfarbe für den Normalzustand.
+
 ## 1.42.1.2
 
 - **The TV page shows the smart training.** While a smart training runs, the open TV page changes to the big training page with the board and the target by itself, and back when another game starts or the training is cancelled. Before, it only showed the stars, without the target.

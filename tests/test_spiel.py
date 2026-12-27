@@ -50,7 +50,7 @@ async def test_ganzes_spiel(hass: HomeAssistant, geladen) -> None:
     await _dienst(hass, "spiel_starten", spieler=[anna, ben], startwert=101, auswurf="double")
     await hass.async_block_till_done()
     assert hass.states.get(SPIEL).state == "running"
-    assert _attr(hass, "modus") == "101 · Double Out · Erster bis 1 Leg"
+    assert _attr(hass, "modus") == "101 · Double Out · First to 1 leg"
 
     # Anna: three darts from the board, then the darts are pulled
     _board(hass, geladen, [])
@@ -102,7 +102,7 @@ async def test_bull_off(hass: HomeAssistant, geladen) -> None:
     anna, ben = await _spieler(hass, "Anna", "Ben")
     await _dienst(hass, "spiel_starten", spieler=[anna, ben], startwert=301, einwurf="double", legs=3, sets=2, bull_off=True)
     assert hass.states.get(SPIEL).state == "bull_off"
-    assert _attr(hass, "modus") == "301 · Double In · Double Out · Erster bis 2 Sets à 3 Legs"
+    assert _attr(hass, "modus") == "301 · Double In · Double Out · First to 2 sets of 3 legs"
     # both hit the bull: tie, both throw again
     await _dienst(hass, "wurf_aendern", dart=0, feld="50")
     await _dienst(hass, "wurf_aendern", dart=1, feld="D25")

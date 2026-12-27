@@ -36,6 +36,14 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:2.2vh;margin-top
 .gr{flex:1;display:flex;align-items:center;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-height:0}
 .info{display:flex;gap:2vw;font-size:2.3vh;color:var(--sub);white-space:nowrap;overflow:hidden}
 .info b{color:var(--txt);font-weight:700}
+.zus{display:flex;flex-wrap:wrap;gap:.8vh .8vw;margin:0 0 1.4vh;font-size:2.8vh;font-weight:700}
+.zus span{border-radius:1.2vh;padding:.5vh 1vw;background:rgba(255,255,255,.08);white-space:nowrap}.zus b{font-weight:800}
+.p.an .zus .z{background:var(--or);color:#1b0f08}.zus .k{background:var(--rot);color:#fff}
+.zus .hz{font-style:normal;color:#ff5c6c;letter-spacing:.1em}
+.n small i{font-style:normal}
+/* five and more players next to the dartboard: room for the names */
+main.mb .sp.eng .n{font-size:2.8vh}main.mb .sp.eng .n small i{display:none}main.mb .sp.eng .fl{display:none}main.mb .sp.eng .p{padding:1.8vh 1.2vw}
+.sp.eng .zus{font-size:2.2vh;margin-bottom:.8vh}
 .wegp{display:flex;gap:.8vw;margin-top:1.2vh}
 .wegp span,.chip{border-radius:1.2vh;padding:.5vh 1vw;font-weight:700;font-size:2.3vh;background:rgba(255,255,255,.08)}
 .p.an .wegp span{background:var(--or);color:#1b0f08}
@@ -51,6 +59,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:2.2vh;margin-top
 .d.leer{color:rgba(255,255,255,.25)}
 .d.neu{animation:rein .45s cubic-bezier(.2,1.6,.4,1)}
 .summe{font-size:6vh;font-weight:800;min-width:13vh;text-align:right;font-variant-numeric:tabular-nums}
+.summe small{display:block;font-size:1.9vh;font-weight:600;color:var(--sub);line-height:1}
 .hinw{font-size:2.6vh;font-weight:700;color:var(--or)}
 .hinw.bust{color:var(--rot)}.hinw.ok{color:var(--gr)}
 /* rest mode */
@@ -335,7 +344,7 @@ body.sieg .ende .tab{animation-delay:2s}
 /* heartbeat: the glow is one layer that only fades (an animated shadow repainted the card every frame) */
 .p.fin.herz::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 .5vh rgba(255,200,61,.6),inset 0 0 7vh rgba(255,200,61,.5);opacity:.3;animation:herz 1.1s ease-in-out infinite}
 @keyframes herz{0%,40%,100%{opacity:.3}12%{opacity:1}24%{opacity:.55}}
-.fl{position:absolute;right:2vw;top:2.2vh;border-radius:99vh;padding:.5vh 1.2vw;font-size:2.2vh;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--gelb);color:#1d1403;animation:rein .5s cubic-bezier(.2,1.6,.4,1)}
+.fl{position:absolute;right:2vw;top:7.4vh;border-radius:99vh;padding:.5vh 1.2vw;font-size:2.2vh;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--gelb);color:#1d1403;animation:rein .5s cubic-bezier(.2,1.6,.4,1)}
 .fl.match{background:linear-gradient(90deg,#ffd23d,var(--or),var(--rot));color:#fff;box-shadow:0 0 3vh rgba(255,120,40,.6)}
 .vig{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%);opacity:0;transition:opacity 1.2s}
 body.spannung .vig{opacity:1}body.spannung.match .vig{background:radial-gradient(ellipse at center,transparent 50%,rgba(60,8,0,.6) 100%)}
@@ -374,6 +383,10 @@ body.spannung .vig{opacity:1}body.spannung.match .vig{background:radial-gradient
       days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], first_leg: 'First to {n} leg', first_legs: 'First to {n} legs', sets_legs: 'First to {s} sets of {l} legs', lost: 'Connecting …', out: 'out', aims: 'throws at bull …', tour: 'Tournament running', cam: 'Camera {n}', cam_off: 'Camera off', replay: 'Replay', manual: 'Clip', one_eighty: '180', high_finish: 'Finish', match_won: 'Match dart', leg_won: 'Leg', nine_darter: 'Nine-darter', ton_forty: 'Visit', checkout: 'Finish', bullseye: 'Bullseye', three_in_a_bed: 'Three in a bed' }
   };
   let S = T.de;
+  Object.assign(T.de, { target: 'Ziel', any_d: 'jedes Double', any_t: 'jedes Triple', lives: 'Leben', killer_w: 'Killer', checks: 'Checkouts', to_go: 'noch {n}', needs_bull: 'braucht erst Bull', has_ball: 'hat den Ball',
+    part: 'Teil {n} von 3', hits: 'Treffer', marks: 'Marks', goals: 'Tore', strokes: 'Schläge', runs: 'Runs', hole: 'Loch {n} von {m}', inning: 'Inning {n} von {m}', stopper: 'Stopper', scorer: 'Scorer', done: 'fertig' });
+  Object.assign(T.en, { target: 'Target', any_d: 'any double', any_t: 'any treble', lives: 'Lives', killer_w: 'Killer', checks: 'Checkouts', to_go: '{n} to go', needs_bull: 'needs the bull first', has_ball: 'has the ball',
+    part: 'Part {n} of 3', hits: 'hits', marks: 'marks', goals: 'goals', strokes: 'strokes', runs: 'runs', hole: 'Hole {n} of {m}', inning: 'Inning {n} of {m}', stopper: 'Stopper', scorer: 'Scorer', done: 'done' });
   Object.assign(T.de, { on_finish: 'auf Finish', matchdart: 'Matchdart', setdart: 'Satzdart', legdart: 'für das Leg', fire: 'heiß',
     hype180: ['MAXIMUM!', 'EINHUNDERTACHTZIG!', 'PERFEKTE AUFNAHME!'], hype140: ['Ganz stark!', 'Was für eine Aufnahme!', 'Druck aufs Board!'], hype100: ['TON!', 'Stark!', 'Dreistellig!'],
     hf: 'HIGH FINISH', bigfish: 'BIG FISH!' });
@@ -571,6 +584,30 @@ body.spannung .vig{opacity:1}body.spannung.match .vig{background:radial-gradient
     return p.rest != null ? p.rest : '';
   }
 
+  // what counts in this game besides the big number: lives, target, ball, role
+  const CRICKET = ['cricket', 'wild_mouse', 'mickey'];
+  const zielText = z => z === 'D' ? t('any_d') : z === 'T' ? t('any_t') : z === 'DB' ? 'Bullseye' : z === 'B' || z === 'D25' ? 'Bull' : z === 'S25' ? '25 / Bull' : ft(String(z));
+  function zusatz(a, p) {
+    const art = a.art || 'x01', out = [], chip = (x, k) => out.push('<span class="' + (k || '') + '">' + x + '</span>');
+    if (art === 'x01' || CRICKET.includes(art) || a.phase === 'beendet') return '';
+    if (p.raus) return '<div class="zus"><span>' + t('out') + '</span></div>';
+    if (p.fertig) return '<div class="zus"><span class="z">' + t('done') + '</span></div>';
+    if (art === 'killer' || art === 'nine_lives') {
+      chip('<i class="hz">' + '❤'.repeat(Math.max(0, Math.min(9, p.leben || 0))) + '</i>');
+      if (p.killer) chip(t('killer_w'), 'k');
+    } else if (art === 'football') chip(p.ball ? '⚽ ' + t('has_ball') : t('needs_bull'), p.ball ? 'z' : '');
+    else if (art === 'scram') chip(t(p.rolle === 'stopper' ? 'stopper' : 'scorer'), p.rolle === 'stopper' ? '' : 'z');
+    else if (art === 'gotcha') chip(t('to_go', { n: esc(p.restwert) }));
+    else if (art === 'checkout121' || art === 'checkout' || art === 'catch40') {
+      if (p.zielwert) chip(t('target') + ' <b>' + esc(p.zielwert) + '</b>', 'z');
+      chip(t('checks') + ' <b>' + (p.geschafft || 0) + '</b>');
+    } else if (art !== 'atc' && p.ziel) chip(t('target') + ' <b>' + esc(zielText(p.ziel)) + '</b>', 'z');
+    if (art === 'jdc') chip(t('part', { n: p.teil || 3 }));
+    return out.length ? '<div class="zus">' + out.join('') + '</div>' : '';
+  }
+  // the average only where a visit scores points; marks per round in Cricket
+  const schnitt = (a, p) => { const art = a.art || 'x01'; return CRICKET.includes(art) ? 'MPR <b>' + (p.avg || 0) + '</b>' : ['x01', 'highscore', 'gotcha', 'golf', 'baseball'].includes(art) ? t('avg') + ' <b>' + (p.avg || 0) + '</b>' : ''; };
+
   /* ---------- stage: tension, heat, fire, counting scores, confetti ---------- */
   const dartArt = f => !f || f === 'M' || f === 'S0' ? ' mm' : f === 'D25' || f === 'S25' ? ' bb' : f[0] === 'T' ? ' tt' : f[0] === 'D' ? ' dd' : '';
   const hitze = au => { const x = au.summe || 0, z = (au.darts || []).length; return au.bust ? '' : x === 180 && z === 3 ? ' h4' : x >= 140 ? ' h3' : x >= 100 ? ' h2' : x >= 60 ? ' h1' : ''; };
@@ -646,13 +683,13 @@ body.spannung .vig{opacity:1}body.spannung.match .vig{background:radial-gradient
     const sp = a.spieler || [], e = a.einstellungen || {}, am = a.am_zug, [c, r] = spalten(sp.length);
     const groesse = mitBrett() ? (sp.length === 1 ? 26 : sp.length === 2 ? 17 : sp.length <= 4 ? 11 : 7) : sp.length <= 2 ? 30 : sp.length <= 4 ? 19 : 13;
     const zahlen = a.zahlen || [];
-    return '<div class="sp" style="grid-template-columns:repeat(' + c + ',1fr);grid-template-rows:repeat(' + r + ',1fr)">' + sp.map((p, i) =>
+    return '<div class="sp' + (sp.length > 4 ? ' eng' : '') + '" style="grid-template-columns:repeat(' + c + ',1fr);grid-template-rows:repeat(' + r + ',1fr)">' + sp.map((p, i) =>
       '<div class="p' + (i === am && a.gewinner == null ? ' an' : '') + (p.raus ? ' raus' : '') + spannung(a, p, i).k + '" data-i="' + i + '">' + spannung(a, p, i).l +
-      '<div class="n"><span>' + esc(p.name) + feuer(a, i) + '</span><small>' + (e.sets ? t('sets') + ' <b>' + p.sets + '</b> · ' : '') + t('legs') + ' <b>' + p.legs + '</b></small></div>' +
+      '<div class="n"><span>' + esc(p.name) + feuer(a, i) + '</span>' + (e.sets || +e.legs > 1 ? '<small>' + (e.sets ? '<i>' + t('sets') + ' </i><b>' + p.sets + '</b> · ' : '') + '<i>' + t('legs') + ' </i><b>' + p.legs + '</b></small>' : '') + '</div>' +
       (p.werfer ? '<div class="wf">▸ ' + esc(p.werfer) + '</div>' : '') +
       '<div class="gr" style="font-size:' + groesse + 'vh" data-i="' + i + '">' + esc(gross(a, p)) + '</div>' +
       (p.marks && zahlen.length ? '<div class="marks">' + p.marks.map((m, k) => '<span class="m' + Math.min(3, m) + '">' + (zahlen[k] == null ? '?' : zahlen[k] === 25 ? 'B' : zahlen[k]) + '<i>' + ['', '/', '✕', '✓'][Math.min(3, m)] + '</i></span>').join('') + '</div>' : '') +
-      '<div class="info"><span>' + t('avg') + ' <b>' + (p.avg || 0) + '</b></span>' + (p.letzte != null ? '<span>▸ <b>' + esc(p.letzte) + '</b></span>' : '') +
+      zusatz(a, p) + '<div class="info">' + (schnitt(a, p) ? '<span>' + schnitt(a, p) + '</span>' : '') + (p.letzte != null ? '<span>▸ <b>' + esc(p.letzte) + '</b></span>' : '') +
       (sp.length <= 4 ? '<span>' + t('darts') + ' <b>' + (p.leg_darts || 0) + '</b></span>' : '') + '</div>' +
       (p.weg && sp.length <= 4 ? '<div class="wegp">' + p.weg.map(f => '<span>' + ft(f) + '</span>').join('') + '</div>' : '') +
       '</div>').join('') + '</div>';
@@ -666,19 +703,22 @@ body.spannung .vig{opacity:1}body.spannung.match .vig{background:radial-gradient
     else if (au.fertig) hinw = '<span class="hinw">' + t('remove') + '</span>';
     const dz = [0, 1, 2].map(i => '<div class="d' + (au.darts[i] ? dartArt(au.darts[i].f) : ' leer') + (au.darts[i] && i >= altDarts ? ' neu' : '') + '">' + (au.darts[i] ? ft(au.darts[i].f) : '–') + '</div>').join('');
     altDarts = n;
-    const runde = a.runden && wer.runde != null ? t('round', { n: Math.min(a.runden, (wer.runde || 0) + 1), m: a.runden }) : '';
+    const art = a.art || 'x01', cricket = CRICKET.includes(art);
+    const summe = cricket ? (n ? ((a.verlauf || []).slice(-1)[0] || {}).m || 0 : 0) : au.summe || 0;
+    const einheit = cricket ? t('marks') : ({ golf: t('strokes'), baseball: t('runs'), atc: t('hits'), doppel: t('hits'), nine_lives: t('hits'), football: t('goals') })[art] || '';
+    const runde = a.runden && wer.runde != null ? t(art === 'golf' ? 'hole' : art === 'baseball' ? 'inning' : 'round', { n: Math.min(a.runden, (wer.runde || 0) + 1), m: a.runden }) : '';
     // next to the dartboard the bar is narrower: the hint goes under the name
     const unten = mitBrett() && hinw ? hinw : runde ? '<small>' + runde + '</small>' : '';
-    return '<div class="wurf"><div class="wer">' + esc(wer.werfer || wer.name) + ' ' + t('to_throw') + unten + '</div>' + (mitBrett() ? '' : hinw) + dz + '<div class="summe' + hitze(au) + '">' + (au.summe || 0) + '</div></div>';
+    return '<div class="wurf"><div class="wer">' + esc(wer.werfer || wer.name) + ' ' + t('to_throw') + unten + '</div>' + (mitBrett() ? '' : hinw) + dz + '<div class="summe' + hitze(au) + '">' + summe + (einheit ? '<small>' + einheit + '</small>' : '') + '</div></div>';
   }
 
   function ende(a) {
     const sp = a.spieler || [], g = sp[a.gewinner] || {}, x01 = !a.art || a.art === 'x01';
-    const zeilen = sp.map((p, i) => '<tr' + (i === a.gewinner ? ' class="sieger"' : '') + '><td>' + esc(p.name) + '</td><td>' + p.legs + '</td><td>' + (p.avg || 0) + '</td>' +
+    const zeilen = sp.map((p, i) => '<tr' + (i === a.gewinner ? ' class="sieger"' : '') + '><td>' + esc(p.name) + '</td><td>' + p.legs + '</td><td>' + (schnitt(a, p) ? p.avg || 0 : '') + '</td>' +
       (x01 ? '<td>' + (p.hoechste || 0) + '</td><td>' + (p.finish || '–') + '</td>' : '<td>' + esc(gross(a, p)) + '</td>') + '</tr>').join('');
     const tu = a.turnier, champ = tu && tu.sieger;
     return '<div class="ende"><canvas class="strl" width="800" height="800"></canvas><div class="pokal">🏆</div><h1><span>' + Array.from(String(champ || g.name || '')).map((z, i) => z === ' ' ? ' ' : '<b style="--i:' + i + '">' + esc(z) + '</b>').join('') + '</span></h1><div class="grau" style="font-size:3.4vh">' + (champ ? t('champion') : t('wins')) + ' · ' + esc(modusTxt(a)) + '</div>' +
-      '<table class="tab"><tr><th></th><th>' + t('legs') + '</th><th>' + t('avg') + '</th>' + (x01 ? '<th>' + t('highest') + '</th><th>' + t('finish') + '</th>' : '<th></th>') + '</tr>' + zeilen + '</table>' +
+      '<table class="tab"><tr><th></th><th>' + t('legs') + '</th><th>' + (x01 || schnitt(a, g) ? CRICKET.includes(a.art) ? 'MPR' : t('avg') : '') + '</th>' + (x01 ? '<th>' + t('highest') + '</th><th>' + t('finish') + '</th>' : '<th></th>') + '</tr>' + zeilen + '</table>' +
       (tu && tu.naechstes && !champ ? '<div style="font-size:3vh;margin-top:2vh">' + t('next') + ': <b>' + esc(tu.naechstes.a) + '</b> – <b>' + esc(tu.naechstes.b) + '</b></div>' : '') + '</div>';
   }
 

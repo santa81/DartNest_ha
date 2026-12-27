@@ -33,7 +33,7 @@ from . import auswertung
 from .board import Stream
 from .clips import clip_antwort
 from .const import DOMAIN
-from .spiel import Spielleiter
+from .spiel import Spielleiter, modus_in
 
 if TYPE_CHECKING:
     from .coordinator import DartsDaten
@@ -259,7 +259,7 @@ class Fernseher:
             "spiel": sp.spiel_attribute(),
             "rang": rang[:8],
             "verlauf": [
-                {"zeit": v.get("zeit"), "modus": v.get("modus"), "gewinner": v.get("gewinner"),
+                {"zeit": v.get("zeit"), "modus": modus_in(v.get("modus"), self.hass.config.language), "gewinner": v.get("gewinner"),
                  "spieler": [{"name": x.get("name"), "sieger": x.get("sieger"), "legs": x.get("legs")} for x in v.get("spieler") or []]}
                 for v in (sp.daten.get("verlauf") or [])[:5]
             ],
