@@ -128,6 +128,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: DartsEntry) -> bool:
     entry.async_on_unload(spiel.ereignis_hoerer(lichter.ereignis))
     entry.async_on_unload(spiel.ereignis_hoerer(ansager.ereignis))
     entry.async_on_unload(zustand.async_add_listener(spiel.board_aenderung))
+
+    def grundlicht() -> None:
+        lichter.grundlicht(spiel.lichtstand())
+
+    entry.async_on_unload(zustand.async_add_listener(grundlicht))
+    entry.async_on_unload(spiel.hoerer(grundlicht))
     waechter = ZiehWaechter(hass, board, zustand)
     entry.async_on_unload(zustand.async_add_listener(waechter.aenderung))
     entry.async_on_unload(waechter.abbrechen)

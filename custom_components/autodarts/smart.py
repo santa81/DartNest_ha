@@ -40,6 +40,7 @@ EINMESSEN = ("S20", "S19", "S18", "D20", "S17", "B", "S16", "S15", "D16", "T20",
 # Annahme für neue Spieler: Punkte je Dart
 ANNAHME = {"S": 0.35, "E": 0.30, "T": 0.45, "D": 0.30, "B": 0.20}
 ABLAUF = ("schwach", "stark", "doppel", "schwach", "wenig", "bull", "schwach", "stark", "doppel")
+ABWECHSLUNG = 100  # so viele geübte Darts lassen eine Zahl bei der Auswahl doppelt so stark aussehen
 MAX_ABWEICHUNG = 90.0  # mm; weiter weg war es ein Ausrutscher und keine Richtung
 
 
@@ -178,7 +179,8 @@ class Plan:
             return EINMESSEN[nr % len(EINMESSEN)], "einmessen"
         if nr == self.von - 1 and nr >= 3:
             # zum Schluss noch einmal, was in diesem Training am schlechtesten lief
-            offen = [b for b in self.bloecke[:-1] if b["s"] < 3]
+            alle = [b["z"][1:] for b in self.bloecke]
+            offen = [b for b in self.bloecke[:-1] if b["s"] < 3 and alle.count(b["z"][1:]) < 2]
             if offen:
                 return min(offen, key=lambda b: (b["s"], b["p"] / b["soll"]))["z"], "revanche"
         art = ABLAUF[nr % len(ABLAUF)]
@@ -191,7 +193,8 @@ class Plan:
             return max(ziele, key=self._staerke), "stark"
         if art == "wenig":
             return min(ziele, key=self._geuebt), "wenig"
-        return min(ziele, key=self._staerke), "schwach"
+        # viel Geübtes tritt etwas zurück, sonst käme in jedem Training dieselbe Zahl
+        return min(ziele, key=lambda z: self._staerke(z) * (1 + self._geuebt(z) / ABWECHSLUNG)), "schwach"
 
     def _stufe(self, z: str) -> str | None:
         """Was dem Spieler vor dieser Aufgabe zu sagen ist, weil ab jetzt anders gezählt wird."""

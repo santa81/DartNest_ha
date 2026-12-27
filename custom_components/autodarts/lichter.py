@@ -83,6 +83,17 @@ REGEL = vol.Schema({
 })
 
 
+_FARBE = vol.All(vol.ExactSequence([vol.All(vol.Coerce(int), vol.Range(0, 255))] * 3), list)
+# the colour of the lights during a game: one while the board is free, one from the end of a visit until the darts are out
+GRUNDLICHT = vol.Schema({
+    vol.Optional("aktiv", default=False): bool,
+    vol.Optional("lichter", default=list): [_licht],
+    vol.Optional("frei", default=[0, 255, 0]): _FARBE,
+    vol.Optional("ziehen", default=[255, 0, 0]): _FARBE,
+    vol.Optional("helligkeit", default=15): vol.All(vol.Coerce(int), vol.Range(1, 100)),
+})
+
+
 def wled_geraet(hass: HomeAssistant, licht: str) -> str | None:
     """Device id if the light belongs to a WLED device."""
     eintrag = er.async_get(hass).async_get(licht)
@@ -161,6 +172,11 @@ class Lichtshow:
         self._wled_letzte: dict[str, tuple[float, dict[str, State]]] = {}  # just restored: when, state
         self._besitz: dict[str, str] = {}  # light -> run that currently drives it
         self._laeufe: dict[str, asyncio.Task[None]] = {}
+        self.grund: dict[str, Any] = GRUNDLICHT({})
+        self._grund_soll: str | None = None  # "frei", "ziehen" or None (no game)
+        self._grund_vorher: dict[str, State] = {}  # the lights before the game, until they are put back
+        self._grund_wled: dict[str, WledStand] = {}
+        self._grund_aufgabe: asyncio.Task[None] | None = None
 
     async def laden(self) -> None:
         daten = await self._store.async_load() or {}
@@ -170,10 +186,93 @@ class Lichtshow:
                 self.regeln.append(regel_pruefen(r))
             except vol.Invalid as err:
                 _LOGGER.warning("Light rule ignored: %s", err)
+        try:
+            self.grund = GRUNDLICHT(daten.get("grundlicht") or {})
+        except vol.Invalid as err:
+            _LOGGER.warning("Board status light ignored: %s", err)
 
-    async def setzen(self, regeln: Iterable[dict[str, Any]]) -> None:
-        self.regeln = [regel_pruefen(dict(r)) for r in regeln]
-        await self._store.async_save({"regeln": self.regeln})
+    async def setzen(self, regeln: Iterable[dict[str, Any]], grundlicht: dict[str, Any] | None = None) -> None:
+        neu, grund = [regel_pruefen(dict(r)) for r in regeln], None if grundlicht is None else GRUNDLICHT(grundlicht)
+        self.regeln = neu
+        if grund is not None and grund != self.grund:
+            await self._grund_beenden()  # a running game sets the new colours with the next state of the board
+            self.grund = grund
+        await self._store.async_save({"regeln": self.regeln, "grundlicht": self.grund})
+
+    # ---------- colour while playing: board free or pull the darts ----------
+
+    @callback
+    def grundlicht(self, soll: str | None) -> None:
+        """Called with every state of the board and the game; does something only when it changes."""
+        if not self.grund["aktiv"]:
+            soll = None
+        if soll == self._grund_soll:
+            return
+        if soll and not self._grund_soll:
+            self._grund_merken()
+        self._grund_soll = soll
+        self._grund_starten()
+
+    @callback
+    def _grund_starten(self) -> None:
+        if self._grund_vorher and (self._grund_aufgabe is None or self._grund_aufgabe.done()):
+            self._grund_aufgabe = self.hass.async_create_background_task(self._grund_lauf(), "autodarts board light")
+
+    @callback
+    def _grund_merken(self) -> None:
+        """Remember the lights as they are before the game (or before an effect that runs right now)."""
+        for e in self.grund["lichter"]:
+            if e in self._grund_vorher or not (s := self._vorher.get(e) or self.hass.states.get(e)) or s.state not in (STATE_ON, STATE_OFF):
+                continue
+            if g := wled_geraet(self.hass, e):
+                if g not in self._grund_wled:
+                    if w := self._wled.get(g):
+                        self._grund_wled[g] = WledStand(w.teile, dict(w.vorher))
+                    else:
+                        teile = wled_teile(self.hass, e)
+                        self._grund_wled[g] = WledStand(teile, {x: z for liste in teile.values() for x in liste if (z := self.hass.states.get(x))})
+                self._grund_wled[g].beruehrt.add(e)
+                s = self._grund_wled[g].vorher.get(e) or s
+            self._grund_vorher[e] = s
+
+    async def _grund_lauf(self) -> None:
+        while True:
+            soll = self._grund_soll
+            if soll is None:
+                await self._grund_zurueck()
+            else:
+                await self._grund_faerben(soll)
+            if soll == self._grund_soll:
+                return
+
+    async def _grund_faerben(self, soll: str) -> None:
+        for e in list(self._grund_vorher):
+            if e in self._besitz:  # its effect comes here again when it is over
+                continue
+            liste = ((s := self.hass.states.get(e)) and s.attributes.get("effect_list")) or []
+            ruhig = next((x for x in ("Solid", "off", "None") if x in liste), None)
+            try:
+                await self._an([e], tuple(self.grund[soll]), self.grund["helligkeit"], 0.3, {"effect": ruhig} if ruhig else None)
+            except Exception:  # a light that does not answer must not break the game
+                _LOGGER.warning("Could not set the board status light %s", e, exc_info=True)
+
+    async def _grund_zurueck(self) -> None:
+        """No game any more: the lights as they were before it, a WLED device with its preset."""
+        for g in list(self._grund_wled):
+            if g not in self._wled:
+                w = self._grund_wled.pop(g)
+                for e in w.beruehrt:
+                    self._grund_vorher.pop(e, None)
+                await self._wled_zurueck(g, w)
+        geraete = {e for w in self._grund_wled.values() for e in w.beruehrt}
+        for e in [x for x in self._grund_vorher if x not in geraete and x not in self._besitz]:
+            await self._stellen(e, self._grund_vorher.pop(e))
+
+    async def _grund_beenden(self) -> None:
+        self._grund_soll = None
+        if self._grund_aufgabe and not self._grund_aufgabe.done():
+            await asyncio.gather(self._grund_aufgabe, return_exceptions=True)
+        await self._grund_zurueck()
 
     @callback
     def ereignis(self, typ: str, daten: dict[str, Any]) -> None:
@@ -224,6 +323,7 @@ class Lichtshow:
         for task in list(self._laeufe.values()):
             task.cancel()
         await asyncio.gather(*self._laeufe.values(), return_exceptions=True)
+        await self._grund_beenden()
 
     async def _lauf(self, lauf: str, r: dict[str, Any], lichter: list[str], geraete: dict[str, str]) -> None:
         try:
@@ -242,7 +342,15 @@ class Lichtshow:
                 self._wled[g].laeufe.discard(lauf)
                 if not self._wled[g].laeufe:
                     fertig[g] = self._wled.pop(g)
-            await self._danach(r, eigene, geraete, fertig)
+            # lights that show the state of the board do not go back, they get its colour again
+            for e in self._grund_vorher:
+                if e in eigene:
+                    eigene.remove(e)
+                    self._vorher.pop(e, None)
+                for w in fertig.values():
+                    w.beruehrt.discard(e)
+            await self._danach(r, eigene, geraete, {g: w for g, w in fertig.items() if w.beruehrt})
+            self._grund_starten()
 
     async def _danach(self, r: dict[str, Any], eigene: list[str], geraete: dict[str, str], fertig: dict[str, WledStand]) -> None:
         """After the effect: as before, stay, off or a WLED preset."""

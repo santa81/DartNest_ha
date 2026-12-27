@@ -14,6 +14,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 
 from custom_components.autodarts import lichter as lichter_modul
 from custom_components.autodarts.const import DOMAIN
+from tests.test_spiel import _board, _spieler
 
 FARBIG = {"supported_color_modes": ["hs"], "color_mode": "hs", "hs_color": [30.0, 50.0], "brightness": 120}
 WEISS = {"supported_color_modes": ["color_temp"], "color_mode": "color_temp", "color_temp_kelvin": 3000, "brightness": 200}
@@ -428,3 +429,90 @@ async def test_farbe_genau_zurueck(hass: HomeAssistant, geladen, lampen, modus, 
     hass.states.async_set("light.x", "on", {"supported_color_modes": [modus], "color_mode": modus, "brightness": 77, **werte})
     await _spielen(hass, geladen.runtime_data.lichter, lichter=["light.x"], effekt="farbe")
     assert lampen[-1] == ("turn_on", "light.x", {"entity_id": ["light.x"], **soll})
+
+
+GRUND = {"aktiv": True, "lichter": ["light.streifen"], "frei": [0, 255, 0], "ziehen": [200, 0, 0], "helligkeit": 11}
+
+
+async def _brett(hass: HomeAssistant, eintrag, felder: list[str], status: str = "Throw", verbindung: str = "Online") -> None:
+    _board(hass, eintrag, felder)
+    zustand = eintrag.runtime_data.zustand
+    zustand.async_set_updated_data({**zustand.data, "status": status, "verbindung": verbindung})
+    await _ruhe(hass, eintrag.runtime_data.lichter)
+
+
+async def _ruhe(hass: HomeAssistant, show: lichter_modul.Lichtshow) -> None:
+    if show._grund_aufgabe:
+        await show._grund_aufgabe
+    await hass.async_block_till_done()
+
+
+async def test_brettlicht(hass: HomeAssistant, geladen, nachbau, hass_ws_client, hass_storage) -> None:
+    """Green to throw, red from the end of the visit until the darts are out, afterwards the preset from before."""
+    show, alt = geladen.runtime_data.lichter, nachbau.bild()
+    await hass.services.async_call(DOMAIN, "lichteffekte_setzen", {"regeln": [], "grundlicht": GRUND}, blocking=True)
+    await _setzen(hass, [{"ereignis": "one_eighty", "lichter": ["light.streifen"], "dauer": 1}])  # leaves the board light alone
+    assert show.grund == GRUND == hass_storage["autodarts.lichter"]["data"]["grundlicht"]
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "autodarts/lichteffekte"})
+    assert (await ws.receive_json())["result"]["grundlicht"] == GRUND
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "lichteffekte_setzen", {"regeln": [], "grundlicht": {"lichter": ["switch.x"]}}, blocking=True)
+    await _brett(hass, geladen, [])
+    assert nachbau.bild() == alt  # no game, no change
+
+    def farbe() -> tuple[int, ...]:
+        return tuple(nachbau.streifen["farbe"][:3])
+
+    pwm = dict(nachbau.pwm)
+    (anna,) = await _spieler(hass, "Anna")
+    await hass.services.async_call(DOMAIN, "spiel_starten", {"spieler": [anna], "spiel": "x01", "startwert": 501}, blocking=True)
+    await _brett(hass, geladen, [])
+    assert farbe() == (0, 255, 0) and nachbau.streifen["effekt"] == "Solid" and nachbau.pwm == pwm
+    await _brett(hass, geladen, ["S1"])
+    assert farbe() == (0, 255, 0)
+    await _brett(hass, geladen, ["S1"], "Takeout in progress")
+    assert farbe() == (200, 0, 0)
+    await _brett(hass, geladen, [])
+    assert farbe() == (0, 255, 0)
+    with patch.object(lichter_modul.asyncio, "sleep", side_effect=_kurz):
+        await _brett(hass, geladen, ["T20", "T20", "T20"])  # an effect runs over it, then its colour comes back
+        assert show._laeufe
+        await _fertig(hass, show)
+    await _ruhe(hass, show)
+    assert farbe() == (200, 0, 0) and not show._vorher and not show._wled
+    await _brett(hass, geladen, [])
+    n = len(nachbau.folge)
+    await _brett(hass, geladen, [])
+    assert farbe() == (0, 255, 0) and len(nachbau.folge) == n  # sent only when it changes
+    await hass.services.async_call(DOMAIN, "spiel_abbrechen", {}, blocking=True)
+    await _ruhe(hass, show)
+    assert nachbau.bild() == alt and not show._grund_vorher and not show._grund_wled
+
+
+async def test_brettlicht_ende_waehrend_effekt_und_aus(hass: HomeAssistant, geladen, nachbau) -> None:
+    """The game ends while an effect runs: first the effect, then the lights as before the game. Switched off in a game: at once."""
+    show, alt = geladen.runtime_data.lichter, nachbau.bild()
+    await hass.services.async_call(DOMAIN, "lichteffekte_setzen", {"regeln": [], "grundlicht": GRUND}, blocking=True)
+    (anna,) = await _spieler(hass, "Anna")
+    start = {"spieler": [anna], "spiel": "x01", "startwert": 501}
+    await hass.services.async_call(DOMAIN, "spiel_starten", start, blocking=True)
+    await _brett(hass, geladen, [])
+    with patch.object(lichter_modul.asyncio, "sleep", side_effect=_kurz):
+        show.abspielen(lichter_modul.regel_pruefen({"ereignis": "match_won", "lichter": ["light.streifen"], "dauer": 1}))
+        await hass.services.async_call(DOMAIN, "spiel_abbrechen", {}, blocking=True)
+        assert show._laeufe and show._grund_vorher
+        await _fertig(hass, show)
+    await _ruhe(hass, show)
+    assert nachbau.bild() == alt and not show._grund_vorher and not show._vorher
+    await hass.services.async_call(DOMAIN, "spiel_starten", start, blocking=True)
+    await _brett(hass, geladen, [])
+    assert nachbau.bild() != alt
+    await hass.services.async_call(DOMAIN, "lichteffekte_setzen", {"regeln": [], "grundlicht": {**GRUND, "aktiv": False}}, blocking=True)
+    await _ruhe(hass, show)
+    assert nachbau.bild() == alt
+    await hass.services.async_call(DOMAIN, "lichteffekte_setzen", {"regeln": [], "grundlicht": GRUND}, blocking=True)
+    await _brett(hass, geladen, [])
+    assert nachbau.bild() != alt
+    await show.beenden()
+    assert nachbau.bild() == alt

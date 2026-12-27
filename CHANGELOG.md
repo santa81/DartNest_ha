@@ -3,6 +3,18 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.7
+
+- **Correct a dart on the training page.** Click a dart (or *Correct*), then the exact point on the board; while you move, the field is shown large. Missing darts can be added, wrong ones removed, also in the last visits of the other players.
+- **Board light.** DartNest → Light effects → *Board light*: one colour while the board is free, another as soon as the visit is complete or the darts are pulled. Effects run over it, and after the game the lights are as before, a WLED with its preset.
+- **More variety in the smart training.** The same number comes at most twice per training, and numbers practised a lot step back a little.
+
+**Deutsch**
+
+- **Dart auf der Trainingsseite korrigieren.** Klick auf einen Dart (oder *Korrigieren*), dann auf den genauen Punkt der Scheibe; beim Bewegen steht das Feld groß daneben. Fehlende Darts lassen sich ergänzen, falsche entfernen, auch in den letzten Aufnahmen der anderen.
+- **Brettlicht.** DartNest → Lichteffekte → *Brettlicht*: eine Farbe, solange die Scheibe frei ist, eine andere, sobald die Aufnahme fertig ist oder die Darts gezogen werden. Effekte laufen darüber, und nach dem Spiel ist das Licht wieder wie vorher, ein WLED mit seinem Preset.
+- **Mehr Abwechslung im Smart-Training.** Dieselbe Zahl kommt höchstens zweimal pro Training, und viel geübte Zahlen treten etwas zurück.
+
 ## 1.44.0.6
 
 - **New event "Good visit"** for lights and automations: 60 to 99 points in X01, in the smart training three darts that count or two hits on a treble, double or bull. The ready-made light pack has a short green effect for it, the training page a short animation.
