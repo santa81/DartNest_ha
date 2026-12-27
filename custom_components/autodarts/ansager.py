@@ -56,8 +56,8 @@ ENDUNGEN = (".mp3", ".wav", ".ogg", ".m4a", ".flac")
 MEDIA_ANNOUNCE = 1048576  # MediaPlayerEntityFeature.MEDIA_ANNOUNCE
 PAKET = Path(__file__).parent / "stimme" / "english.zip"  # the pack that comes along
 PAKET_NAME = "DartNest English"
-PAKET_STAND = "4"  # count up when the zip has new sounds: they are added, existing files stay
-NAMEN_NEU = 4  # since then the names are spoken the German way: older ones of the pack are replaced
+PAKET_STAND = "5"  # count up when the zip has new sounds: they are added, existing files stay
+NAMEN_NEU = 5  # since then the names are spoken the German way: older ones of the pack are replaced
 MIX = "_mix"  # joined announcements of a pack (cache)
 MIX_MAX = 300
 PAUSE = 6.5  # seconds between two sounds: Google AI allows 10 a minute
@@ -927,11 +927,19 @@ class Ansager:
             k = "smart_rekord" if block["rekord"] else f"smart_{block['s']}"
             teile.append(tx[k])
             keys.append(k)
+        elif self.einst["punkte"] and block.get("bust"):
+            teile.append(tx["bust"])
+            keys.append("bust")
         danach = st.get("danach")
         wer = spieler[danach] if isinstance(danach, int) else {}
         ziel = (wer.get("smart") or {}).get("kommt")
         schnell = (wer.get("smart") or {}).get("kommt_ziele")
-        if self.einst["rest"] and schnell and not wer.get("bot"):
+        checkout = (wer.get("smart") or {}).get("kommt_rest")
+        if self.einst["rest"] and checkout and not wer.get("bot"):
+            name = str(wer.get("name") or "")
+            teile.append(tx["rest"].format(n=name, r=checkout))
+            keys += [_slug(name), "require", str(checkout)]
+        elif self.einst["rest"] and schnell and not wer.get("bot"):
             # a new target with every dart: all three before the visit, there is no time in between
             if ziel:
                 teile.append(tx["smart_schnell"])

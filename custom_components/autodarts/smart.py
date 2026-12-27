@@ -14,6 +14,9 @@ gewechselt, damit sie am Ende des vorigen angekündigt werden kann. Gespeichert 
 
 Schnellrunde: ein bis drei Aufgaben je Training, in denen jeder Dart ein anderes Ziel hat, für alle Spieler dieselben. Jeder
 Treffer zählt einen Punkt. Ihr Ziel heißt "schnell", die neun einzelnen stehen in `ziele`.
+
+Checkout zum Schluss (auf Wunsch): eine zusätzliche Aufgabe mit dem Ziel "aus". Drei Aufnahmen für ein zufälliges
+Finish, Double Out. Sein Bereich richtet sich nach dem Spieler und wandert mit jedem Checkout nach oben, sonst nach unten.
 """
 
 from __future__ import annotations
@@ -46,6 +49,9 @@ ANNAHME = {"S": 0.35, "E": 0.30, "T": 0.45, "D": 0.30, "B": 0.20}
 ABLAUF = ("schwach", "stark", "doppel", "schwach", "wenig", "bull", "schwach", "stark", "doppel")
 ABWECHSLUNG = 100  # so viele geübte Darts lassen eine Zahl bei der Auswahl doppelt so stark aussehen
 SCHNELL = "schnell"
+AUS = "aus"
+AUS_BREITE = 25  # so weit liegen das kleinste und das größte mögliche Finish auseinander
+AUS_GRENZEN = (32, 170)
 MAX_ABWEICHUNG = 90.0  # mm; weiter weg war es ein Ausrutscher und keine Richtung
 
 
@@ -115,6 +121,26 @@ def ist_genau(ring: list[float], vorher: bool) -> bool:
     return darts >= GENAU_DARTS and treffer / darts >= GENAU_AB
 
 
+def checkout_bis(grundlage: dict[str, Any] | None) -> int:
+    """Das höchste Finish, das dieser Spieler zum Schluss bekommt."""
+    b = grundlage or {}
+    zahlen = [w for z, w in (b.get("werte") or {}).items() if z[0] == "S"]
+    quote = (VORWISSEN * ANNAHME["S"] + sum(p for _, p in zahlen)) / (VORWISSEN + sum(d for d, _ in zahlen))
+    bis = max(AUS_GRENZEN[0], 20 + 60 * quote)
+    for _, aufnahmen in b.get("checkouts") or []:
+        # leicht geschafft: ein größerer Schritt
+        bis += (12 if aufnahmen < 3 else 8) if aufnahmen else -5
+        bis = max(AUS_GRENZEN[0], min(bis, AUS_GRENZEN[1]))
+    return round(bis)
+
+
+def checkout_wert(grundlage: dict[str, Any] | None, seed: str) -> int:
+    """Ein zufälliges Finish aus dem Bereich des Spielers. Gleich starke Spieler bekommen dasselbe."""
+    bis = checkout_bis(grundlage)
+    moeglich = [w for w in range(max(2, bis - AUS_BREITE), bis + 1) if x01.weg(w, 3)]
+    return moeglich[int(random.Random(f"{seed}:aus").random() * len(moeglich))]
+
+
 def basis(profil: dict[str, Any]) -> dict[str, Any]:
     """Was das Training über einen Spieler weiß: je Ziel Darts und Punkte (Neues zählt mehr), letzte Quote, Rekord."""
     werte: dict[str, list[float]] = {}
@@ -138,22 +164,25 @@ def basis(profil: dict[str, Any]) -> dict[str, Any]:
                 letzte.setdefault(z, round(pkt / darts, 3))
             rekord[z] = max(rekord.get(z, 0), best)
     return {"werte": {z: [round(d, 2), round(p, 2)] for z, (d, p) in werte.items()}, "letzte": letzte, "rekord": rekord, "anzahl": len(sitzungen),
-            "ringe": {z: [round(d, 4), round(t, 4)] for z, (d, t) in ringe.items()}, "genau": [z for z, g in zuletzt_genau.items() if g]}
+            "ringe": {z: [round(d, 4), round(t, 4)] for z, (d, t) in ringe.items()}, "genau": [z for z, g in zuletzt_genau.items() if g],
+            "checkouts": [s["c"] for s in sitzungen if s.get("c")]}
 
 
 def nachtragen(profil: dict[str, Any], spiel_id: str, smart: dict[str, Any], vorzeichen: int, heute: date) -> None:
     """Ein beendetes Training merken (+1) oder nach Rückgängig wieder vergessen (-1)."""
     liste = [s for s in profil.get("smart") or [] if s["id"] != spiel_id]
     if vorzeichen > 0:
+        c = smart.get("checkout")
         liste.append({"id": spiel_id, "t": heute.isoformat(), "s": smart["summe"], "b": smart["von"],
-                      "z": {z["z"] + "!" * z["genau"]: [z["d"], z["p"], z["best"], z["t"]] for z in smart.get("ziele") or []}})
+                      "z": {z["z"] + "!" * z["genau"]: [z["d"], z["p"], z["best"], z["t"]] for z in smart.get("ziele") or []},
+                      **({"c": [c["wert"], c["a"] if c["ok"] else 0]} if c else {})})
     profil["smart"] = liste[-MAX_SITZUNGEN:]
 
 
 class Plan:
     """Wählt die Aufgaben eines Spielers und zählt mit."""
 
-    def __init__(self, grundlage: dict[str, Any] | None, bloecke: int, schnell: dict[int, list[str]] | None = None) -> None:
+    def __init__(self, grundlage: dict[str, Any] | None, bloecke: int, schnell: dict[int, list[str]] | None = None, checkout: int | None = None) -> None:
         b = grundlage or {}
         self.werte: dict[str, list[float]] = {z: list(w) for z, w in (b.get("werte") or {}).items()}
         self.letzte: dict[str, float] = b.get("letzte") or {}
@@ -164,6 +193,7 @@ class Plan:
         self.vorher: list[str] = b.get("genau") or []
         self.genau = [r for r in RINGE if ist_genau(self.ringe.get(r, [0.0, 0.0]), r in self.vorher)]
         self.von = bloecke
+        self.checkout = checkout  # das Finish der zusätzlichen Aufgabe zum Schluss
         # erst wenn es etwas über den Spieler weiß
         self.schnell = schnell if schnell and not self.neu else {}
         self.bloecke: list[dict[str, Any]] = []
@@ -224,6 +254,8 @@ class Plan:
 
     def _waehlen(self) -> tuple[str, str]:
         nr = len(self.bloecke)
+        if self.checkout and nr == self.von:
+            return AUS, AUS
         if self.neu:
             return EINMESSEN[nr % len(EINMESSEN)], "einmessen"
         if nr in self.schnell:
@@ -260,6 +292,10 @@ class Plan:
 
     def _naechster(self) -> None:
         z, grund = self._waehlen()
+        if z == AUS:
+            self.bloecke.append({"z": AUS, "genau": False, "stufe": None, "grund": AUS, "soll": 1, "drei": 1, "p": 0, "t": 0, "a": 0, "s": None, "rekord": False, "w": [],
+                                 "wert": self.checkout, "rest": self.checkout, "vor": self.checkout, "bust": False, "ok": False})
+            return
         genau = z[0] in self.genau
         soll = max(1, min(math.floor(self.quote(z) * DARTS_JE_BLOCK + 0.25), hoechstens(z, genau)))
         self.bloecke.append({"z": z, "genau": genau, "stufe": self._stufe(z), "grund": grund, "soll": soll, "drei": min(max(soll + 1, math.ceil(soll * 1.4)), hoechstens(z, genau)),
@@ -280,7 +316,29 @@ class Plan:
     def ziel(self) -> str:
         """Worauf der nächste Dart soll."""
         b = self.block
+        if b["z"] == AUS:
+            weg = self.weg(3 - len(b["w"]) % 3)
+            return weg[0] if weg else x01.bot_ziel(b["rest"], 3, True, "straight", "double")
         return str(b["ziele"][min(len(b["w"]), DARTS_JE_BLOCK - 1)] if b["z"] == SCHNELL else b["z"])
+
+    def weg(self, darts: int) -> list[str] | None:
+        """Der Weg zum Checkout mit den Darts, die noch da sind, sonst der mit drei."""
+        rest = self.block["rest"]
+        return x01.weg(rest, darts) or x01.weg(rest, 3) if rest else None
+
+    def checkout_dart(self, feld: str) -> bool:
+        """Ein Dart der Aufgabe "aus". True: Die Aufnahme ist vorbei (geschafft oder überworfen)."""
+        b = self.block
+        if len(b["w"]) == b["a"] * 3:
+            b["vor"], b["bust"] = b["rest"], False
+        pkt, faktor = x01.wert(feld)
+        neu = b["rest"] - pkt
+        b["ok"] = neu == 0 and faktor == 2
+        b["bust"] = neu < 2 and not b["ok"]
+        b["rest"] = b["vor"] if b["bust"] else neu
+        b["w"].append([feld, int(b["ok"])])
+        b["p"] = b["t"] = int(b["ok"])
+        return bool(b["ok"] or b["bust"])
 
     def dart(self, feld: str, wurf: dict[str, Any]) -> int:
         b = self.block
@@ -318,6 +376,8 @@ class Plan:
     def gute_aufnahme(self) -> bool:
         """Alle drei Darts der laufenden Aufnahme zählen, oder zwei treffen Triple, Doppel, Bull oder in der Schnellrunde ihr Ziel."""
         b = self.block
+        if b["z"] == AUS:
+            return False
         darts = [self._zaehlen(b, nr, b["w"][nr][0]) for nr in range(b["a"] * 3, len(b["w"]))]
         return sum(p > 0 for p, _ in darts) == 3 or (b["z"][0] in "TDBs" and sum(t for _, t in darts) >= 2)
 
@@ -326,7 +386,14 @@ class Plan:
         b = self.block
         b["a"] += 1
         # nicht erkannte Darts zählen als daneben; das leere Feld unterscheidet sie von einem "M"
-        b["w"] += [["", 0]] * (b["a"] * 3 - len(b["w"]))
+        # nach einem Checkout oder Bust sind die übrigen nicht geworfen ("-")
+        b["w"] += [["-" if b["z"] == AUS and (b["ok"] or b["bust"]) else "", 0]] * (b["a"] * 3 - len(b["w"]))
+        if b["z"] == AUS:
+            if b["ok"]:
+                b["s"] = 3 if b["a"] < AUFNAHMEN_JE_BLOCK else 2
+            elif b["a"] == AUFNAHMEN_JE_BLOCK:
+                b["s"] = int(x01.ein_dart_finish(b["rest"], "double"))
+            return b if b["s"] is not None else None
         if b["a"] < AUFNAHMEN_JE_BLOCK:
             return None
         b["s"] = 3 if b["p"] >= b["drei"] else 2 if b["p"] >= b["soll"] else 1 if b["p"] >= math.ceil(b["soll"] / 2) else 0
@@ -347,7 +414,7 @@ class Plan:
         """Je Ziel dieses Trainings: Darts, Punkte, Treffer, Quote vom letzten Mal, häufigstes falsches Feld, Doppel und Triple unter den Treffern."""
         aus: dict[str, dict[str, Any]] = {}
         for b in self.bloecke:
-            if b["s"] is None:
+            if b["s"] is None or b["z"] == AUS:
                 continue
             z = aus.setdefault(b["z"], {"z": b["z"], "genau": b["genau"], "d": 0, "p": 0, "t": 0, "best": 0, "rekord": False, "vorher": self.letzte.get(self._schluessel(b["z"])), "oft": None, "ringe": {"D": 0, "T": 0}})
             z["d"] += DARTS_JE_BLOCK

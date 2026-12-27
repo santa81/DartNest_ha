@@ -3,6 +3,16 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.11
+
+- **A checkout at the end of the smart training**, if you want one: a button on the start page of the training switches it on, and it stays as you left it. Everybody gets a random finish that suits them, three visits, double out. Done within two visits it earns three stars, in the third two, and one if only a double is left. The range starts at what the player hits, goes up with every checkout and down with every miss.
+- **No rolled r any more** in the names of the English caller. The old ones are replaced by themselves.
+
+**Deutsch**
+
+- **Ein Checkout zum Schluss des Smart-Trainings**, wenn du willst: Ein Knopf auf der Startseite des Trainings schaltet ihn ein, und er bleibt so, wie du ihn gelassen hast. Jeder bekommt ein zufälliges Finish, das zu ihm passt, drei Aufnahmen, Double Out. In zwei Aufnahmen geschafft gibt es drei Sterne, in der dritten zwei, und einen, wenn nur noch ein Doppel fehlt. Der Bereich beginnt bei dem, was der Spieler trifft, steigt mit jedem Checkout und sinkt mit jedem Fehlversuch.
+- **Kein rollendes R mehr** in den Namen des englischen Ansagers. Die alten werden von selbst ersetzt.
+
 ## 1.44.0.10
 
 - **German names in the English caller.** All names of the pack DartNest English are now spoken the German way, Etienne the French way, by the same voice. The old ones are replaced by themselves; names you recorded or changed yourself stay.

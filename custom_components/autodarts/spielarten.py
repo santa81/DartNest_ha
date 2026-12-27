@@ -737,7 +737,8 @@ class SmartTraining(Art):
     def __init__(self, e: dict[str, Any], n: int, seed: str) -> None:
         super().__init__(e, n, seed)
         self.bloecke = max(2, min(int(e.get("runden") or smart.BLOECKE_STANDARD), 12))
-        self.runden = self.bloecke * smart.AUFNAHMEN_JE_BLOCK
+        self.gesamt = self.bloecke + bool(e.get("abschluss"))
+        self.runden = self.gesamt * smart.AUFNAHMEN_JE_BLOCK
         self.grundlage: list[dict[str, Any] | None] = [None] * n
         self.seed = seed
 
@@ -749,7 +750,7 @@ class SmartTraining(Art):
         # Ältere Trainings haben keine Schnellrunde oder nur eine (True); sie sollen beim erneuten Durchrechnen gleich bleiben
         art = self.e.get("schnell")
         schnell = smart.schnellrunden(self.bloecke, self.seed, art is not True) if art else None
-        self.plan = [smart.Plan(g, self.bloecke, schnell) for g in self.grundlage]
+        self.plan = [smart.Plan(g, self.bloecke, schnell, smart.checkout_wert(g, self.seed) if self.e.get("abschluss") else None) for g in self.grundlage]
         self.gezeigt = [0] * self.n
 
     def ziel(self, p: int) -> str | None:
@@ -761,10 +762,22 @@ class SmartTraining(Art):
         self.gezeigt[p] = len(self.plan[p].bloecke) - 1
 
     def dart(self, p: int, f: str, k: int) -> bool:
-        self.visit_punkte += self.plan[p].dart(f, self.wurf)
+        plan = self.plan[p]
+        if plan.block["z"] == smart.AUS:
+            vorbei = plan.checkout_dart(f)
+            self.visit_punkte = plan.block["vor"] - plan.block["rest"]
+            return vorbei
+        self.visit_punkte += plan.dart(f, self.wurf)
         return False
 
     def visit_ende(self, p: int, felder: list[str]) -> None:
+        letzter = self.plan[p].block
+        if letzter["z"] == smart.AUS:
+            if letzter["ok"]:
+                self.limit[p] = self.runde[p] + 1  # geschafft: keine weitere Aufnahme
+                self.tags.append("check")
+            elif letzter["bust"] and felder:
+                self.tags.append("bust")
         super().visit_ende(p, felder)
         if self.plan[p].gute_aufnahme():
             self.tags.append("gut")
@@ -783,20 +796,29 @@ class SmartTraining(Art):
         plan = self.plan[p]
         # solange die Darts noch stecken, bleibt die Aufgabe stehen, zu der sie gehören
         nr = self.gezeigt[p] if p == self.wer_wirft and not self.noch_darts else len(plan.bloecke) - 1
-        aus: dict[str, Any] = {"block": plan.bloecke[nr], "nr": nr + 1, "von": self.bloecke, "summe": self.score[p],
+        aus: dict[str, Any] = {"block": plan.bloecke[nr], "nr": nr + 1, "von": self.gesamt, "aufgaben": self.bloecke, "summe": self.score[p],
                                "sterne": [b["s"] for b in plan.bloecke if b["s"] is not None], "neu": plan.neu}
         aus["gut"] = p == self.wer_wirft and not self.noch_darts and "gut" in self.tags
         # bleibt sichtbar, wenn die nächste Aufgabe schon dran ist
         vorige = [b for b in plan.bloecke if b["s"] is not None]
-        aus["zuletzt"] = {k: vorige[-1][k] for k in ("z", "p", "t", "w")} if vorige else None
+        aus["zuletzt"] = {k: vorige[-1].get(k) for k in ("z", "p", "t", "w", "wert", "ok")} if vorige else None
         # für die Ansage: das Ziel, das als Nächstes neu dran ist
         aus["kommt"] = plan.block["z"] if not self.fertig[p] and not plan.block["a"] else None
         # in der Schnellrunde vor jeder Aufnahme die drei nächsten Ziele
         aus["kommt_ziele"] = plan.block["ziele"][plan.block["a"] * 3:][:3] if not self.fertig[p] and plan.block["z"] == smart.SCHNELL else None
         aus["kommt_stufe"] = bool(aus["kommt"] and (plan.block["stufe"] or "zurueck")[:6] != "zuruec")
+        weg = None
+        if plan.block["z"] == smart.AUS:
+            b = plan.block
+            if not self.fertig[p]:
+                # vor jeder Aufnahme: was noch zu checken ist
+                aus["kommt_rest"] = b["rest"]
+                aus["weg"] = weg = plan.weg(self.darts_frei(p) or 3)
+            else:
+                aus["checkout"] = {k: b[k] for k in ("wert", "ok", "a", "s", "rest")}
         if self.fertig[p]:
             aus |= {"ziele": plan.ziele(), "richtung": plan.richtung(), "tipp": plan.tipp(), "naechstes": plan.naechstes_mal()}
-        return {"smart": aus}
+        return {"smart": aus, "weg": weg}
 
     def bot_ziel(self, p: int, uebrig: int) -> str:
         z = self.ziel(p) or "S20"
