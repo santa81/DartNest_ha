@@ -12,16 +12,16 @@ from .coordinator import DartsEntry
 from .spiel import Spielleiter
 
 # Address and host details identify the home network; the TV key opens the TV page.
-VERDECKT = {"hostname", "ip", "macAddress", "mac", "token", "url"}
+VERDECKT = {"apiKey", "boardId", "tlsCert", "tlsKey", "hostname", "ip", "macAddress", "mac", "token", "url"}
 
 
 def _training(spiel: Spielleiter) -> dict[str, Any]:
-    """The smart trainings, to tune the difficulty: numbers only, players without their names."""
+    """The smart trainings, to tune the difficulty: numbers only, with the names of the players."""
     d = spiel.daten
     ids = [s["id"] for s in d["spieler"]]
     profile = [d.get("profil", {}).get(i, {}) for i in ids]
     return {
-        "players": [{"player": n + 1, "trainings": [{k: x for k, x in s.items() if k != "id"} for s in p.get("smart") or []]}
+        "players": [{"player": n + 1, "name": d["spieler"][n]["name"], "trainings": [{k: x for k, x in s.items() if k != "id"} for s in p.get("smart") or []]}
                     for n, p in enumerate(profile) if p.get("smart")],
         # the throws of the running or last training, visit by visit
         "last_visits": [[w.get("f") for w in a["d"]] for a in (spiel.spiel or {}).get("aufnahmen", [])]
@@ -51,6 +51,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: DartsEn
                 "running": bool(spiel and spiel.spiel),
             },
             "smart_training": _training(spiel) if spiel else {},
+            "board_log": list(d.zustand.protokoll.eintraege),
         },
         VERDECKT,
     )

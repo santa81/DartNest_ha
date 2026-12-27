@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from typing import Any, Literal
 
 import aiohttp
@@ -72,6 +73,7 @@ class AutodartsBoard:
         self.url = f"http://{host}:{port}"
         self._session = session
         self._timeout = request_timeout
+        self.on_command: Callable[[str, str | None], None] | None = None  # path and error of every command, for a log
 
     # -- low level -----------------------------------------------------------------
 
@@ -88,6 +90,17 @@ class AutodartsBoard:
 
     async def command(self, path: str, data: dict[str, Any] | None = None, method: str = "POST") -> None:
         """Send a command. Board Manager 2.x expects PUT for some POST endpoints."""
+        fehler: str | None = None
+        try:
+            await self._command(path, data, method)
+        except AutodartsError as err:
+            fehler = type(err).__name__
+            raise
+        finally:
+            if self.on_command:
+                self.on_command(path, fehler)
+
+    async def _command(self, path: str, data: dict[str, Any] | None, method: str) -> None:
         try:
             async with asyncio.timeout(self._timeout):
                 async with self._session.request(method, self._api(path), json=data) as response:
