@@ -3,6 +3,18 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.12
+
+- **More different numbers in the smart training.** The numbers 1 to 14 now have their turn as a task in every training, the least practised first. Numbers from your last training usually sit out once, and only a long training still ends with a revenge.
+- **Free the board on the training page.** If the board hangs at "remove darts", one button resets it, and restarts the detection if that is not enough. It turns red when the board has been waiting for more than ten seconds.
+- **Icons instead of text** on the buttons for the camera and the numbers.
+
+**Deutsch**
+
+- **Mehr verschiedene Zahlen im Smart-Training.** Auch die 1 bis 14 kommen jetzt in jedem Training als Aufgabe dran, die am seltensten geübte zuerst. Zahlen aus deinem letzten Training setzen meist einmal aus, und nur ein langes Training endet noch mit einer Revanche.
+- **Board auf der Trainingsseite freigeben.** Hängt das Board bei „Darts ziehen“, setzt ein Knopf es zurück und startet die Erkennung neu, falls das nicht reicht. Wartet das Board länger als zehn Sekunden, wird er rot.
+- **Symbole statt Text** auf den Knöpfen für Kamera und Zahlen.
+
 ## 1.44.0.11
 
 - **A checkout at the end of the smart training**, if you want one: a button on the start page of the training switches it on, and it stays as you left it. Everybody gets a random finish that suits them, three visits, double out. Done within two visits it earns three stars, in the third two, and one if only a double is left. The range starts at what the player hits, goes up with every checkout and down with every miss.

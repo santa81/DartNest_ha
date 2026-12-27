@@ -6,12 +6,14 @@ from datetime import date
 import json
 import random
 
+from aiohttp import ClientError
 from homeassistant.core import HomeAssistant
 import pytest
 
 from custom_components.autodarts import smart, spielarten, x01
 from custom_components.autodarts.diagnostics import async_get_config_entry_diagnostics
 
+from .conftest import BASIS, board_mock
 from .test_fernseher import _token, mit_http  # noqa: F401
 from .test_spiel import SPIEL, _attr, _board, _dienst, _spieler
 
@@ -266,7 +268,45 @@ async def test_ansage_und_diagnose(hass: HomeAssistant, geladen) -> None:
     assert len(daten["last_visits"]) == 12 and "Anna" not in str(daten)
 
 
-async def test_seite(hass: HomeAssistant, mit_http, hass_client_no_auth) -> None:  # noqa: F811
+async def _freigeben_pruefen(aktion, spiel, aioclient_mock) -> None:
+    """The button resets the board; only if it still waits for the darts the detection starts anew."""
+    def befehle() -> list[str]:
+        return [str(u).rsplit("/", 1)[1] for m, u, *_ in aioclient_mock.mock_calls if m == "POST"]
+
+    for status, erwartet in (("throw", ["reset"]), ("takeout", ["reset", "stop", "start"])):
+        aioclient_mock.clear_requests()
+        board_mock(aioclient_mock, {"status": status, "running": True, "throws": []})
+        assert await aktion(aktion="freigeben") == (200, {"ok": True})
+        assert befehle() == erwartet
+    aioclient_mock.clear_requests()
+    aioclient_mock.post(f"{BASIS}/api/reset", exc=ClientError())
+    assert await aktion(aktion="freigeben") == (400, {"fehler": "board_offline"})
+    board_mock(aioclient_mock)
+
+
+def test_andere_zahlen() -> None:
+    """Every training has numbers from 1 to 14, repeats little, and an old one stays as it was."""
+    profil: dict = {}
+    vorher: set[str] = set()
+    gesehen: set[str] = set()
+    for runde in range(12):
+        s = _spiel([json.loads(json.dumps(smart.basis(profil)))], 6)
+        s["einstellungen"] |= {"schnell": "mehrere", "andere": True}
+        s["id"] = f"g{runde}"
+        m = _durchspielen(s, lambda p, z, runde=runde: _treffer(z) if random.Random(f"{runde}{z}").random() < 0.4 else "M")["spieler"][0]["smart"]
+        zahlen = {z["z"][1:] for z in m["ziele"] if z["z"][0] in ("S", "E", "T")}
+        if runde:
+            niedrig = {z for z in zahlen if int(z) < 15}
+            assert niedrig and not zahlen & vorher
+            assert len([z for z in m["ziele"] if z["z"] != "schnell"]) == 4  # nothing twice
+            gesehen |= niedrig
+        vorher = zahlen
+        smart.nachtragen(profil, f"g{runde}", m, 1, HEUTE)
+    assert len(gesehen) >= 10
+    assert all(int(b["z"][1:]) >= 15 for b in smart.Plan(smart.basis(profil), 6).bloecke if b["z"][0] == "S")
+
+
+async def test_seite(hass: HomeAssistant, mit_http, hass_client_no_auth, aioclient_mock) -> None:  # noqa: F811
     client = await hass_client_no_auth()
     url = f"/autodarts/tv/{_token(hass)}/training"
     for falsch in ("", "/live"):
@@ -310,6 +350,7 @@ async def test_seite(hass: HomeAssistant, mit_http, hass_client_no_auth) -> None
     for unsinn in ({"aufnahme": True, "dart": 0, "x": 0, "y": 0}, {"aufnahme": 0, "dart": 3, "x": 0, "y": 0}, {"aufnahme": -1, "dart": 0, "feld": "M"}, {"aufnahme": 99, "dart": 0, "feld": "M"},
                    {"aufnahme": 0, "dart": 0, "x": 9, "y": 0}, {"aufnahme": 0, "dart": 0, "x": "0", "y": 0}, {"aufnahme": 0, "dart": 0, "feld": "T20"}, {}):
         assert (await aktion(aktion="wurf", **unsinn))[0] == 400
+    await _freigeben_pruefen(aktion, spiel, aioclient_mock)
     assert (await aktion(aktion="weiter"))[0] == 200
     assert (await aktion(aktion="zurueck"))[0] == 200
     assert (await aktion(aktion="ende"))[0] == 200

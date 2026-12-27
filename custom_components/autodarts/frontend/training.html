@@ -34,7 +34,9 @@ button:disabled{opacity:.4;cursor:default}
 .kam .pf circle,.kam .pf .t circle{fill:none;stroke:#fff;stroke-width:3}.kam .pf .t circle{stroke:var(--gut)}
 .kam .pf g.wahl circle{stroke:var(--ziel)}
 .kam .pf text{fill:#fff;paint-order:stroke;stroke:#000;stroke-width:4px;transform:translate(17px,-15px)}
-.ecke{position:absolute;left:0;font-size:calc(var(--u)*2);padding:calc(var(--u)*.8) calc(var(--u)*1.4)}
+.ecke{position:absolute;left:0;display:flex;align-items:center;gap:calc(var(--u)*.6);font-size:calc(var(--u)*2.4);line-height:1;padding:calc(var(--u)*.9)}
+.ecke svg{height:calc(var(--u)*3.4);width:auto;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ecke svg text{fill:currentColor;stroke:none;font-size:10.5px;font-weight:800;text-anchor:middle}
 .ecke[hidden]{display:none}
 #sicht{top:0}#ring{bottom:0}
 #brett svg{width:100%;height:100%;display:block;overflow:visible}
@@ -116,6 +118,7 @@ button:disabled{opacity:.4;cursor:default}
 .sp .r .s0{background:#5a6275}.sp .r .s1{background:#a8692d}.sp .r .s2{background:var(--stern)}.sp .r .s3{background:var(--gut)}
 .sp .zu{font-size:calc(var(--u)*2.3);color:var(--grau);margin-top:calc(var(--u)*.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kn{display:flex;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*2.2)}
+.kn .haengt{background:var(--rot);border-color:var(--rot);color:#fff}
 .kn .ab{margin-left:auto;color:var(--grau)}
 .warn{color:var(--rot);font-weight:650;font-size:calc(var(--u)*2.6)}
 
@@ -168,7 +171,7 @@ input::placeholder{color:var(--grau)}
     de: { titel: 'Smart-Training', wer: 'Wer trainiert?', lang: 'Wie lange?', kurz: 'Kurz', normal: 'Normal', viel: 'Lang', bloecke: '{n} Aufgaben', los: 'Training starten', neu: 'Neuer Spieler', dazu: 'Hinzufügen',
       erstes: 'erstes Mal: Einmessen', trainings: '{n} Trainings', training1: '1 Training', laeuft: 'Gerade läuft „{m}“. Beim Start wird es beendet.', nr: 'Aufgabe {n} von {m} · Aufnahme {a} von 3',
       ganz: 'Triff die {n}', ganz2: 'Single, Doppel oder Triple zählt', e: 'Single {n}', e2: 'Nur das Single zählt, Doppel und Triple nicht', t: 'Triple {n}', t2: 'Triple 3 Punkte, sonst die {n} 1 Punkt', d: 'Doppel {n}', d2: 'Doppel 3 Punkte, sonst die {n} 1 Punkt', b: 'Bull', b2: 'Bullseye 3 Punkte, die 25 2 Punkte',
-      einmessen: 'Einmessen', schwach: 'Daran arbeiten wir', stark: 'Das kannst du', doppel: 'Zum Ausmachen', bull: 'Mitte halten', wenig: 'Selten geübt', schnell: 'Schnellrunde', schnell2: 'Nach jedem Dart ein neues Ziel, jeder Treffer zählt 1', schnell3: 'Jeder Dart ein neues Ziel', co: 'Checkout zum Schluss', co_kn: 'Checkout', co_mit: 'Mit Checkout', co_mit2: 'zufälliger Wert, passend zu dir', co_h3: 'Zum Schluss?', co_regel: 'Drei Aufnahmen, der letzte Dart muss ein Doppel treffen', co_sterne: '3 Sterne in zwei Aufnahmen, 2 in der dritten. 1 Stern, wenn am Ende nur noch ein Doppel fehlt', co_weg: 'Dein Weg: {w}', co_rest: 'Rest {r} von {w}', co_ok: 'Ausgemacht!', co_bust: 'Überworfen!', co_wieder: 'Es geht wieder mit {r} weiter.', co_name: 'Checkout {w}', co_in: 'geschafft in {a} Aufnahmen', co_in1: 'geschafft in einer Aufnahme', co_nein: 'nicht geschafft, Rest {r}', co_zul: 'Checkout {w}: {e}', co_ja: 'geschafft', co_no: 'nicht geschafft', revanche: 'Revanche',
+      einmessen: 'Einmessen', schwach: 'Daran arbeiten wir', stark: 'Das kannst du', doppel: 'Zum Ausmachen', bull: 'Mitte halten', wenig: 'Selten geübt', andere: 'Mal was anderes', frei: 'Board freigeben', frei_h: 'Board hängt? Freigeben', frei_s: 'Board starten', board_offline: 'Das Board antwortet nicht.', schnell: 'Schnellrunde', schnell2: 'Nach jedem Dart ein neues Ziel, jeder Treffer zählt 1', schnell3: 'Jeder Dart ein neues Ziel', co: 'Checkout zum Schluss', co_kn: 'Checkout', co_mit: 'Mit Checkout', co_mit2: 'zufälliger Wert, passend zu dir', co_h3: 'Zum Schluss?', co_regel: 'Drei Aufnahmen, der letzte Dart muss ein Doppel treffen', co_sterne: '3 Sterne in zwei Aufnahmen, 2 in der dritten. 1 Stern, wenn am Ende nur noch ein Doppel fehlt', co_weg: 'Dein Weg: {w}', co_rest: 'Rest {r} von {w}', co_ok: 'Ausgemacht!', co_bust: 'Überworfen!', co_wieder: 'Es geht wieder mit {r} weiter.', co_name: 'Checkout {w}', co_in: 'geschafft in {a} Aufnahmen', co_in1: 'geschafft in einer Aufnahme', co_nein: 'nicht geschafft, Rest {r}', co_zul: 'Checkout {w}: {e}', co_ja: 'geschafft', co_no: 'nicht geschafft', revanche: 'Revanche',
       treffer: '{p} von {s} Treffern', punkte: '{p} von {s} Punkten', treffer_ok: '{p} Treffer · Ziel {s} erreicht', punkte_ok: '{p} Punkte · Ziel {s} erreicht', soll_treffer: 'Dein Ziel: {s} Treffer mit 9 Darts · 3 Sterne ab {d}', soll_punkte: 'Dein Ziel: {s} Punkte mit 9 Darts · 3 Sterne ab {d}', ziehen: 'Darts ziehen', s0: 'Abhaken, weiter!', s1: 'Fast!', s2: 'Geschafft!', s3: 'Überragend!', rekord: 'Neuer Rekord auf {z}',
       zurueck: 'Zurück', weiter: 'Weiter', abbruch: 'Abbrechen', sicher: 'Wirklich? Nichts wird gespeichert', aus: 'Das Board ist nicht erreichbar.', steht: 'Die Erkennung am Board ist gestoppt.', weg: 'Verbindung zu Home Assistant unterbrochen …',
       gewinnt: '{n} gewinnt!', ende1: 'Training geschafft!', trf: '{t} von {d} Treffer', pkt: ', {p} Punkte', vor: 'letztes Mal {q} %', davon: 'davon {x}', T: '{n}× Triple', D: '{n}× Doppel', zul: 'Zuletzt {z}: {t} von {d} · {q} %', fehlt: 'nicht erkannt',
@@ -179,7 +182,7 @@ input::placeholder{color:var(--grau)}
     en: { titel: 'Smart training', wer: 'Who is training?', lang: 'How long?', kurz: 'Short', normal: 'Normal', viel: 'Long', bloecke: '{n} tasks', los: 'Start training', neu: 'New player', dazu: 'Add',
       erstes: 'first time: calibration', trainings: '{n} trainings', training1: '1 training', laeuft: '“{m}” is running. Starting ends it.', nr: 'Task {n} of {m} · visit {a} of 3',
       ganz: 'Hit the {n}', ganz2: 'Single, double or treble counts', e: 'Single {n}', e2: 'Only the single counts, no double or treble', t: 'Treble {n}', t2: 'Treble 3 points, any other {n} 1 point', d: 'Double {n}', d2: 'Double 3 points, any other {n} 1 point', b: 'Bull', b2: 'Bullseye 3 points, the 25 2 points',
-      einmessen: 'Calibration', schwach: 'We work on this', stark: 'You can do this', doppel: 'For finishing', bull: 'Hold the centre', wenig: 'Rarely practised', schnell: 'Quick round', schnell2: 'A new target after every dart, every hit scores 1', schnell3: 'Every dart a new target', co: 'Checkout at the end', co_kn: 'Checkout', co_mit: 'With a checkout', co_mit2: 'random value that suits you', co_h3: 'At the end?', co_regel: 'Three visits, the last dart has to hit a double', co_sterne: '3 stars within two visits, 2 in the third. 1 star if only a double is left', co_weg: 'Your way: {w}', co_rest: '{r} left of {w}', co_ok: 'Checked out!', co_bust: 'Bust!', co_wieder: 'You go on with {r}.', co_name: 'Checkout {w}', co_in: 'done in {a} visits', co_in1: 'done in one visit', co_nein: 'not done, {r} left', co_zul: 'Checkout {w}: {e}', co_ja: 'done', co_no: 'not done', revanche: 'Revenge',
+      einmessen: 'Calibration', schwach: 'We work on this', stark: 'You can do this', doppel: 'For finishing', bull: 'Hold the centre', wenig: 'Rarely practised', andere: 'Something different', frei: 'Free the board', frei_h: 'Board stuck? Free it', frei_s: 'Start the board', board_offline: 'The board does not answer.', schnell: 'Quick round', schnell2: 'A new target after every dart, every hit scores 1', schnell3: 'Every dart a new target', co: 'Checkout at the end', co_kn: 'Checkout', co_mit: 'With a checkout', co_mit2: 'random value that suits you', co_h3: 'At the end?', co_regel: 'Three visits, the last dart has to hit a double', co_sterne: '3 stars within two visits, 2 in the third. 1 star if only a double is left', co_weg: 'Your way: {w}', co_rest: '{r} left of {w}', co_ok: 'Checked out!', co_bust: 'Bust!', co_wieder: 'You go on with {r}.', co_name: 'Checkout {w}', co_in: 'done in {a} visits', co_in1: 'done in one visit', co_nein: 'not done, {r} left', co_zul: 'Checkout {w}: {e}', co_ja: 'done', co_no: 'not done', revanche: 'Revenge',
       treffer: '{p} of {s} hits', punkte: '{p} of {s} points', treffer_ok: '{p} hits · goal {s} reached', punkte_ok: '{p} points · goal {s} reached', soll_treffer: 'Your goal: {s} hits with 9 darts · 3 stars from {d}', soll_punkte: 'Your goal: {s} points with 9 darts · 3 stars from {d}', ziehen: 'Pull the darts', s0: 'Shake it off!', s1: 'So close!', s2: 'Done!', s3: 'Outstanding!', rekord: 'New record on {z}',
       zurueck: 'Undo', weiter: 'Next', abbruch: 'Cancel', sicher: 'Sure? Nothing is saved', aus: 'The board can’t be reached.', steht: 'The detection of the board is stopped.', weg: 'Connection to Home Assistant lost …',
       gewinnt: '{n} wins!', ende1: 'Training done!', trf: '{t} of {d} hits', pkt: ', {p} points', vor: 'last time {q} %', davon: 'of these {x}', T: '{n}× treble', D: '{n}× double', zul: 'Last {z}: {t} of {d} · {q} %', fehlt: 'not detected',
@@ -285,6 +288,8 @@ input::placeholder{color:var(--grau)}
   const merken = (k, v) => { try { if (v === undefined) return localStorage.getItem('dartnest-' + k); localStorage.setItem('dartnest-' + k, v); } catch (e) { /* not kept */ } return null; };
   let sicht = merken('sicht') || '0', ring = merken('ring') || 'auto', kam = null, formAlt = '', eigene = null, stimmen = 0, kamWecker = 0;
   const bildEl = $('lv').querySelector('img');
+  const KAMERA = '<svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>', SCHEIBE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1"/></svg>', KRANZ = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><text x="12" y="15.3">20</text>';
+  const ecke = (id, text, bild) => { const k = $(id); if (k.title === text) return; k.title = text; k.setAttribute('aria-label', text); k.innerHTML = bild; };
   function kamera() {
     const alle = (D && D.kameras) || {}, da = Object.keys(alle).filter(n => entzerrung(alle[n])), nr = da.includes(sicht) ? sicht : null;
     if (nr !== kam) {
@@ -292,7 +297,8 @@ input::placeholder{color:var(--grau)}
       if (nr) bildEl.src = BASE + '/kamera/' + nr + '?t=' + Date.now(); else bildEl.removeAttribute('src');
     }
     $('lv').hidden = !nr; $('sicht').hidden = !da.length; $('ring').hidden = !nr;
-    $('sicht').textContent = nr ? t('sicht', { n: nr }) : t('sicht0'); $('ring').textContent = t('ring_' + ring);
+    ecke('sicht', nr ? t('sicht', { n: nr }) : t('sicht0'), nr ? KAMERA + '<span>' + nr + '</span>' : SCHEIBE);
+    ecke('ring', t('ring_' + ring), KRANZ + (ring === 'aus' ? '<path d="M3 21 21 3"/>' : '') + '</svg>' + (ring === 'auto' ? '<span>A</span>' : ''));
     $('brett').classList.toggle('kam', !!nr);
     // until the image has been checked the numbers are shown: drawn twice is better than none
     $('brett').classList.toggle('zahlen', !!nr && (ring === 'an' || ring === 'auto' && eigene !== true));
@@ -341,6 +347,15 @@ input::placeholder{color:var(--grau)}
     const n = ['0', ...Object.keys(D.kameras || {}).filter(k => entzerrung(D.kameras[k]))]; sicht = n[(n.indexOf(kam || '0') + 1) % n.length]; merken('sicht', sicht); kamera();
   });
   $('ring').addEventListener('click', () => { ring = { auto: 'an', an: 'aus', aus: 'auto' }[ring] || 'auto'; merken('ring', ring); kamera(); });
+
+  // the board waits for the darts to be pulled; after some seconds it probably hangs
+  let zieht = 0, ziehWecker = 0;
+  function freigeben() {
+    const b = D.board || {}; if (!b.online) return '';
+    if (!b.ziehen) { zieht = 0; clearTimeout(ziehWecker); } else if (!zieht) { zieht = Date.now(); ziehWecker = setTimeout(() => zeichnen(), 10100); }
+    const lang = !b.laeuft || zieht && Date.now() - zieht > 10000;
+    return '<button id="frei" data-a="freigeben"' + (lang ? ' class="haengt"' : '') + '>' + t(!b.laeuft ? 'frei_s' : lang ? 'frei_h' : 'frei') + '</button>';
+  }
 
   /* ---------- the three screens ---------- */
   function start() {
@@ -400,8 +415,8 @@ input::placeholder{color:var(--grau)}
       (sr ? schnelldarts(b, aufn, fertig, korZiel) : '<div class="darts">' + [0, 1, 2].map(k => '<section class="' + (k === Math.min(3, aufn) - 1 ? 'an' : '') + '">' + [0, 1, 2].map(i => [b.w[k * 3 + i], korZiel(k, i)]).map(([d, o]) => !d || d[0] === '-' ? '<div></div>' : !d[0] ? '<button class="grau" title="' + t('fehlt') + '" data-kor="' + o + '">?</button>' :
         '<button data-kor="' + o + '" title="' + t('kor') + '" class="' + (co ? d[1] ? 't' : '' : ['', b.genau ? '' : 'h', 't'][wie(z, d[0])]) + '">' + esc(feld(d[0])) + (ein === 'treffer' ? '' : '<small>+' + d[1] + '</small>') + '</button>').join('') + '</section>').join('') + '</div>') +
       '<div class="spieler' + eng(sp) + '">' + sp.map((p, i) => '<div class="sp' + (i === a.am_zug ? ' an' : '') + '"><div class="n"><span>' + esc(p.name) + '</span><span class="st">' + p.smart.summe + ' ★</span></div><div class="r">' +
-        Array.from({ length: p.smart.von }, (_, k) => '<i class="' + (k < p.smart.sterne.length ? 's' + p.smart.sterne[k] : '') + '"></i>').join('') + '</div>' + (p.smart.zuletzt ? '<div class="zu">' + (p.smart.zuletzt.z === AUS ? t('co_zul', { w: p.smart.zuletzt.wert, e: t(p.smart.zuletzt.ok ? 'co_ja' : 'co_no') }) : t('zul', { z: p.smart.zuletzt.z[0] === 'E' ? name(p.smart.zuletzt.z) : kurz(p.smart.zuletzt.z), t: p.smart.zuletzt.t, d: p.smart.zuletzt.w.length, q: proz(p.smart.zuletzt.t, p.smart.zuletzt.w.length) })) + '</div>' : '') + '</div>').join('') + '</div>' + warnung() +
-      '<div class="kn"><button id="zurueck" data-a="zurueck">' + t('zurueck') + '</button><button id="weiter" data-a="weiter">' + t('weiter') + '</button>' + ((D.aufnahmen || []).length ? '<button id="kor" data-a="kor">' + t('kor_kn') + '</button>' : '') + '<button class="ab" id="ende" data-a="ende">' + t(sicher ? 'sicher' : 'abbruch') + '</button></div>');
+        Array.from({ length: p.smart.von }, (_, k) => '<i class="' + (k < p.smart.sterne.length ? 's' + p.smart.sterne[k] : '') + '"></i>').join('') + '</div>' + (p.smart.zuletzt ? '<div class="zu">' + (p.smart.zuletzt.z === AUS ? t('co_zul', { w: p.smart.zuletzt.wert, e: t(p.smart.zuletzt.ok ? 'co_ja' : 'co_no') }) : t('zul', { z: p.smart.zuletzt.z[0] === 'E' ? name(p.smart.zuletzt.z) : kurz(p.smart.zuletzt.z), t: p.smart.zuletzt.t, d: p.smart.zuletzt.w.length, q: proz(p.smart.zuletzt.t, p.smart.zuletzt.w.length) })) + '</div>' : '') + '</div>').join('') + '</div>' + (meldung ? '<p class="warn">' + t(meldung) + '</p>' : '') + warnung() +
+      '<div class="kn"><button id="zurueck" data-a="zurueck">' + t('zurueck') + '</button><button id="weiter" data-a="weiter">' + t('weiter') + '</button>' + ((D.aufnahmen || []).length ? '<button id="kor" data-a="kor">' + t('kor_kn') + '</button>' : '') + freigeben() + '<button class="ab" id="ende" data-a="ende">' + t(sicher ? 'sicher' : 'abbruch') + '</button></div>');
   }
 
   /* ---------- correcting: choose a dart, then the point on the board ---------- */

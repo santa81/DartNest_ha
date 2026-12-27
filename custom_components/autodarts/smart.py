@@ -47,6 +47,10 @@ EINMESSEN = ("S20", "S19", "S18", "D20", "S17", "B", "S16", "S15", "D16", "T20",
 # Annahme für neue Spieler: Punkte je Dart
 ANNAHME = {"S": 0.35, "E": 0.30, "T": 0.45, "D": 0.30, "B": 0.20}
 ABLAUF = ("schwach", "stark", "doppel", "schwach", "wenig", "bull", "schwach", "stark", "doppel")
+# mit `andere`: mehr verschiedene Zahlen, auch 1 bis 14, und die Revanche nur im langen Training
+ABLAUF_BUNT = ("schwach", "andere", "doppel", "stark", "andere", "bull", "schwach", "andere", "doppel")
+ANDERE = tuple(range(1, 15))
+REVANCHE_AB = 8  # Aufgaben
 ABWECHSLUNG = 100  # so viele geübte Darts lassen eine Zahl bei der Auswahl doppelt so stark aussehen
 SCHNELL = "schnell"
 AUS = "aus"
@@ -163,7 +167,8 @@ def basis(profil: dict[str, Any]) -> dict[str, Any]:
             if darts:
                 letzte.setdefault(z, round(pkt / darts, 3))
             rekord[z] = max(rekord.get(z, 0), best)
-    return {"werte": {z: [round(d, 2), round(p, 2)] for z, (d, p) in werte.items()}, "letzte": letzte, "rekord": rekord, "anzahl": len(sitzungen),
+    return {"zuletzt": [z.rstrip("!") for z in sitzungen[-1]["z"]] if sitzungen else [],
+            "werte": {z: [round(d, 2), round(p, 2)] for z, (d, p) in werte.items()}, "letzte": letzte, "rekord": rekord, "anzahl": len(sitzungen),
             "ringe": {z: [round(d, 4), round(t, 4)] for z, (d, t) in ringe.items()}, "genau": [z for z, g in zuletzt_genau.items() if g],
             "checkouts": [s["c"] for s in sitzungen if s.get("c")]}
 
@@ -182,7 +187,8 @@ def nachtragen(profil: dict[str, Any], spiel_id: str, smart: dict[str, Any], vor
 class Plan:
     """Wählt die Aufgaben eines Spielers und zählt mit."""
 
-    def __init__(self, grundlage: dict[str, Any] | None, bloecke: int, schnell: dict[int, list[str]] | None = None, checkout: int | None = None) -> None:
+    def __init__(self, grundlage: dict[str, Any] | None, bloecke: int, schnell: dict[int, list[str]] | None = None, checkout: int | None = None,
+                 andere: list[int] | None = None) -> None:
         b = grundlage or {}
         self.werte: dict[str, list[float]] = {z: list(w) for z, w in (b.get("werte") or {}).items()}
         self.letzte: dict[str, float] = b.get("letzte") or {}
@@ -193,6 +199,8 @@ class Plan:
         self.vorher: list[str] = b.get("genau") or []
         self.genau = [r for r in RINGE if ist_genau(self.ringe.get(r, [0.0, 0.0]), r in self.vorher)]
         self.von = bloecke
+        self.andere = andere  # die Zahlen 1 bis 14 in der Reihenfolge, in der gleich selten geübte drankommen; None: Training von früher
+        self.zuletzt = {z[1:] for z in b.get("zuletzt") or [] if z[0] in "SET" and z != SCHNELL} if andere else set()
         self.checkout = checkout  # das Finish der zusätzlichen Aufgabe zum Schluss
         # erst wenn es etwas über den Spieler weiß
         self.schnell = schnell if schnell and not self.neu else {}
@@ -246,11 +254,16 @@ class Plan:
         return [stufe(self.werte, n) for n in ZAHLEN]
 
     def _frei(self, ziele: list[str]) -> list[str]:
-        """Ohne die letzten beiden Aufgaben und ohne alles, was schon zweimal dran war."""
+        """Ohne die letzten beiden Aufgaben und ohne alles, was schon zweimal dran war; mit `andere` möglichst ganz ohne Wiederholung."""
         letzte = {b["z"][1:] or "B" for b in [b for b in self.bloecke if b["z"] != SCHNELL][-2:]}
         alle = [b["z"] for b in self.bloecke]
         frei = [z for z in ziele if (z[1:] or "B") not in letzte and alle.count(z) < 2]
-        return frei or ziele
+        if self.andere:
+            geuebt = {b["z"][1:] or "B" for b in self.bloecke}
+            frei = [z for z in ziele if (z[1:] or "B") not in geuebt] or frei
+        frei = frei or ziele
+        # was im letzten Training dran war, setzt möglichst einmal aus
+        return [z for z in frei if z[1:] not in self.zuletzt] or frei
 
     def _waehlen(self) -> tuple[str, str]:
         nr = len(self.bloecke)
@@ -260,13 +273,17 @@ class Plan:
             return EINMESSEN[nr % len(EINMESSEN)], "einmessen"
         if nr in self.schnell:
             return SCHNELL, SCHNELL
-        if nr == self.von - 1 and nr >= 3:
+        if nr == self.von - 1 and nr >= (REVANCHE_AB if self.andere else 3):
             # zum Schluss noch einmal, was in diesem Training am schlechtesten lief
             alle = [b["z"][1:] for b in self.bloecke]
             offen = [b for b in self.bloecke[:-1] if b["z"] != SCHNELL and b["s"] < 3 and alle.count(b["z"][1:]) < 2]
             if offen:
                 return min(offen, key=lambda b: (b["s"], b["p"] / b["soll"]))["z"], "revanche"
-        art = ABLAUF[(nr - sum(x < nr for x in self.schnell)) % len(ABLAUF)]
+        ablauf = ABLAUF_BUNT if self.andere else ABLAUF
+        art = ablauf[(nr - sum(x < nr for x in self.schnell)) % len(ablauf)]
+        if art == "andere":
+            # immer die ganze Zahl; min nimmt bei gleich selten geübten die erste
+            return min(self._frei([f"S{n}" for n in self.andere or ANDERE]), key=self._geuebt), "andere"
         if art == "bull":
             return "B", "bull"
         if art == "doppel":

@@ -59,6 +59,9 @@
     "no_player": {
       "message": "Choose at least one player."
     },
+    "board_offline": {
+      "message": "The board does not answer."
+    },
     "no_game": {
       "message": "There is no running game."
     },
