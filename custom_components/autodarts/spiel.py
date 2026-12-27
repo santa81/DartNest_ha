@@ -669,6 +669,7 @@ class Spielleiter:
         if e["spiel"] == "smart":
             einst["legs"] = 1
             einst["schnell"] = "mehrere"
+            einst["andere"] = True
             for s in spieler:
                 if s.get("id"):
                     s["smart"] = smart.basis(self.daten.get("profil", {}).get(s["id"], {}))
@@ -712,6 +713,26 @@ class Spielleiter:
             await self.board.start()
         except AutodartsError as err:
             _LOGGER.debug("Board-Start: %s", err)
+
+    async def board_freigeben(self) -> None:
+        """Free a board that hangs (mostly at "remove darts"): reset it, and restart the detection if that is not enough."""
+        if not self.zustand.online:
+            raise _fehler("board_offline")
+        self.zustand.manuell_gestoppt = False
+        try:
+            if not (self.zustand.data or {}).get("laeuft"):
+                await self.board.start()
+            else:
+                await self.board.reset()
+                await _pause(0.5)
+                if str((await self.board.state()).get("status") or "").lower().startswith("takeout"):
+                    await self.board.stop()
+                    await _pause(0.5)
+                    await self.board.start()
+        except AutodartsError as err:
+            _LOGGER.debug("Board freigeben: %s", err)
+            raise _fehler("board_offline") from err
+        await self.zustand.async_request_refresh()
 
     async def _board_leeren(self) -> None:
         """Darts auf dem Board vergessen (Reset) und den neuen Stand sofort übernehmen."""

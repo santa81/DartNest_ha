@@ -750,7 +750,8 @@ class SmartTraining(Art):
         # Ältere Trainings haben keine Schnellrunde oder nur eine (True); sie sollen beim erneuten Durchrechnen gleich bleiben
         art = self.e.get("schnell")
         schnell = smart.schnellrunden(self.bloecke, self.seed, art is not True) if art else None
-        self.plan = [smart.Plan(g, self.bloecke, schnell, smart.checkout_wert(g, self.seed) if self.e.get("abschluss") else None) for g in self.grundlage]
+        andere = random.Random(f"{self.seed}:andere").sample(smart.ANDERE, len(smart.ANDERE)) if self.e.get("andere") else None
+        self.plan = [smart.Plan(g, self.bloecke, schnell, smart.checkout_wert(g, self.seed) if self.e.get("abschluss") else None, andere) for g in self.grundlage]
         self.gezeigt = [0] * self.n
 
     def ziel(self, p: int) -> str | None:

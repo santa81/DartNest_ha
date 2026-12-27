@@ -290,7 +290,8 @@ class Fernseher:
             "aufnahmen": [{"i": z["i"], "s": z["s"], "d": z["d"]} for z in ((sp.stand or {}).get("verlauf") or [])[-12:]],
             "auswahl": [x for x in (sp.daten.get("letzte") or {}).get("spieler") or [] if any(s["id"] == x for s in spieler)],
             "abschluss": bool((sp.daten.get("letzte") or {}).get("abschluss")),
-            "board": {"online": bool(zustand and zustand.online), "laeuft": bool(d.get("laeuft"))},
+            "board": {"online": bool(zustand and zustand.online), "laeuft": bool(d.get("laeuft")),
+                      "ziehen": str(d.get("status") or "").lower().startswith("takeout")},
             "kameras": self.training_kameras(),
             "sprache": self.hass.config.language,
             "version": self.hass.data.get(TV_VERSION),
@@ -327,14 +328,14 @@ class Fernseher:
             await sp.starten(spieler, {"spiel": "smart", "runden": _ganzzahl(d.get("bloecke")), "bull_off": False, "abschluss": d.get("abschluss") is True})
         elif was == "spieler":
             await sp.spieler_anlegen(str(d.get("name") or ""))
-        elif was in ("weiter", "zurueck", "ende", "wurf"):
+        elif was in ("weiter", "zurueck", "ende", "wurf", "freigeben"):
             # an old page must not touch another game that was started meanwhile
             if not sp.spiel or sp.spiel["einstellungen"].get("spiel") != "smart":
                 raise _fehler("no_game")
             if was == "wurf":
                 await self._wurf(d)
                 return
-            await {"weiter": sp.weiter, "zurueck": sp.rueckgaengig, "ende": sp.abbrechen}[was]()
+            await {"weiter": sp.weiter, "zurueck": sp.rueckgaengig, "ende": sp.abbrechen, "freigeben": sp.board_freigeben}[was]()
         else:
             raise _fehler("no_game")
 
