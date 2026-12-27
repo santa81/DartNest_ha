@@ -754,10 +754,10 @@ async def test_paket_im_hintergrund(hass: HomeAssistant, geladen, caplog) -> Non
     assert "could not be unpacked" in caplog.text
 
 
-def _smart(s=None, rekord=False, kommt=None, stufe=False, danach=1, bot=False) -> dict:
+def _smart(s=None, rekord=False, kommt=None, stufe=False, danach=1, bot=False, ziele=None) -> dict:
     return {"art": "smart", "am_zug": 0, "danach": danach, "gewinner": None, "spieler": [
         {"name": "Etienne", "smart": {"block": {"s": s, "rekord": rekord}, "kommt": None}},
-        {"name": "Linus", "bot": bot, "smart": {"block": {"s": None, "rekord": False}, "kommt": kommt, "kommt_stufe": stufe}}]}
+        {"name": "Linus", "bot": bot, "smart": {"block": {"s": None, "rekord": False}, "kommt": kommt, "kommt_stufe": stufe, "kommt_ziele": ziele}}]}
 
 
 @pytest.mark.parametrize(("stand", "text", "keys"), [
@@ -768,6 +768,11 @@ def _smart(s=None, rekord=False, kommt=None, stufe=False, danach=1, bot=False) -
     (_smart(kommt="E18"), "Linus, Single 18", ["name_linus", "smart_single", "18"]),
     (_smart(kommt="D16"), "Linus, Double 16", ["name_linus", "smart_double", "16"]),
     (_smart(kommt="B"), "Linus, Bullseye!", ["name_linus", "smart_bull"]),
+    # quick round: all three targets before every visit
+    (_smart(1, kommt="schnell", ziele=["S20", "S7", "D16"]), "So close! Quick round! Linus: 20, 7, Double 16",
+     ["smart_1", "smart_schnell", "name_linus", "20", "7", "smart_double", "16"]),
+    (_smart(ziele=["S3", "S18", "B"]), "Linus: 3, 18, Bullseye", ["name_linus", "3", "18", "smart_bull"]),
+    (_smart(ziele=["S3", "S18", "B"], bot=True), None, None),
     (_smart(1, kommt="B", bot=True), "So close!", ["smart_1"]),
     (_smart(1, danach=None), "So close!", ["smart_1"]),
 ])

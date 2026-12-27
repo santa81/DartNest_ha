@@ -739,18 +739,21 @@ class SmartTraining(Art):
         self.bloecke = max(2, min(int(e.get("runden") or smart.BLOECKE_STANDARD), 12))
         self.runden = self.bloecke * smart.AUFNAHMEN_JE_BLOCK
         self.grundlage: list[dict[str, Any] | None] = [None] * n
+        self.seed = seed
 
     def vorbereiten(self, spieler: list[dict[str, Any]]) -> None:
         self.grundlage = [s.get("smart") for s in spieler]
 
     def leg_start(self) -> None:
         super().leg_start()
-        self.plan = [smart.Plan(g, self.bloecke) for g in self.grundlage]
+        # Trainings von vor der Schnellrunde haben sie nicht; sie sollen beim erneuten Durchrechnen gleich bleiben
+        schnell = smart.schnellziele(self.seed) if self.e.get("schnell") else None
+        self.plan = [smart.Plan(g, self.bloecke, schnell) for g in self.grundlage]
         self.gezeigt = [0] * self.n
 
     def ziel(self, p: int) -> str | None:
         # für Karten und Fernseher: nur das Single ist dort die ganze Zahl
-        return None if self.fertig[p] else str(self.plan[p].block["z"]).replace("E", "S")
+        return None if self.fertig[p] else self.plan[p].ziel().replace("E", "S")
 
     def visit_start(self, p: int) -> None:
         super().visit_start(p)
@@ -787,6 +790,8 @@ class SmartTraining(Art):
         aus["zuletzt"] = {k: vorige[-1][k] for k in ("z", "p", "t", "w")} if vorige else None
         # für die Ansage: das Ziel, das als Nächstes neu dran ist
         aus["kommt"] = plan.block["z"] if not self.fertig[p] and not plan.block["a"] else None
+        # in der Schnellrunde vor jeder Aufnahme die drei nächsten Ziele
+        aus["kommt_ziele"] = plan.block["ziele"][plan.block["a"] * 3:][:3] if not self.fertig[p] and plan.block["z"] == smart.SCHNELL else None
         aus["kommt_stufe"] = bool(aus["kommt"] and (plan.block["stufe"] or "zurueck")[:6] != "zuruec")
         if self.fertig[p]:
             aus |= {"ziele": plan.ziele(), "richtung": plan.richtung(), "tipp": plan.tipp(), "naechstes": plan.naechstes_mal()}

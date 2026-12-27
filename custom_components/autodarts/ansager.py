@@ -56,7 +56,7 @@ ENDUNGEN = (".mp3", ".wav", ".ogg", ".m4a", ".flac")
 MEDIA_ANNOUNCE = 1048576  # MediaPlayerEntityFeature.MEDIA_ANNOUNCE
 PAKET = Path(__file__).parent / "stimme" / "english.zip"  # the pack that comes along
 PAKET_NAME = "DartNest English"
-PAKET_STAND = "1"  # count up when the zip has new sounds: they are added, existing files stay
+PAKET_STAND = "2"  # count up when the zip has new sounds: they are added, existing files stay
 MIX = "_mix"  # joined announcements of a pack (cache)
 MIX_MAX = 300
 PAUSE = 6.5  # seconds between two sounds: Google AI allows 10 a minute
@@ -182,7 +182,7 @@ TEXTE = {
         "p_match": "Game shot, and the match!", "p_nine": "A nine-darter!", "p_tournament": "wins the tournament!",
         "p_walk": "Ladies and gentlemen!",
         "smart_0": "Shake it off!", "smart_1": "So close!", "smart_2": "Well done!", "smart_3": "Outstanding!",
-        "smart_rekord": "New personal best!", "smart_stufe": "Next level!",
+        "smart_rekord": "New personal best!", "smart_stufe": "Next level!", "smart_schnell": "Quick round!",
         "smart_single": "Single", "smart_double": "Double", "smart_treble": "Treble", "smart_bull": "Bullseye!",
     },
     "de": {
@@ -196,7 +196,7 @@ TEXTE = {
         "p_match": "Game shot! Und das Spiel!", "p_nine": "Ein Neun-Darter!", "p_tournament": "gewinnt das Turnier!",
         "p_walk": "Meine Damen und Herren!",
         "smart_0": "Abhaken, weiter!", "smart_1": "Fast!", "smart_2": "Geschafft!", "smart_3": "Überragend!",
-        "smart_rekord": "Neuer Rekord!", "smart_stufe": "Neue Stufe!",
+        "smart_rekord": "Neuer Rekord!", "smart_stufe": "Neue Stufe!", "smart_schnell": "Schnellrunde!",
         "smart_single": "Single", "smart_double": "Doppel", "smart_treble": "Triple", "smart_bull": "Bull!",
     },
 }
@@ -918,7 +918,17 @@ class Ansager:
         danach = st.get("danach")
         wer = spieler[danach] if isinstance(danach, int) else {}
         ziel = (wer.get("smart") or {}).get("kommt")
-        if self.einst["rest"] and ziel and not wer.get("bot"):
+        schnell = (wer.get("smart") or {}).get("kommt_ziele")
+        if self.einst["rest"] and schnell and not wer.get("bot"):
+            # a new target with every dart: all three before the visit, there is no time in between
+            if ziel:
+                teile.append(tx["smart_schnell"])
+                keys.append("smart_schnell")
+            name = str(wer.get("name") or "")
+            ringe = [({"D": "smart_double", "B": "smart_bull"}.get(z[0], ""), z[1:]) for z in schnell]
+            teile.append(f"{name}: " + ", ".join(" ".join(x for x in (tx[r].rstrip("!") if r else "", z) if x) for r, z in ringe))
+            keys += [_slug(name)] + [x for paar in ringe for x in paar if x]
+        elif self.einst["rest"] and ziel and not wer.get("bot"):
             name = str(wer.get("name") or "")
             if wer["smart"].get("kommt_stufe"):
                 teile.append(tx["smart_stufe"])
