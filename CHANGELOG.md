@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.10
+
+- **German names in the English caller.** All names of the pack DartNest English are now spoken the German way, Etienne the French way, by the same voice. The old ones are replaced by themselves; names you recorded or changed yourself stay.
+
+**Deutsch**
+
+- **Deutsche Namen im englischen Ansager.** Alle Namen im Paket DartNest English werden jetzt deutsch ausgesprochen, Etienne französisch, mit derselben Stimme. Die alten werden von selbst ersetzt; Namen, die du selbst aufgenommen oder geändert hast, bleiben.
+
 ## 1.44.0.9
 
 - **Your own board, live, in the smart training.** The button at the top left of the board switches from the drawn board to one of the board cameras. The image is straightened, the target glows on it and the real darts stay visible, also when a dart is corrected. If the board has no numbers of its own, for example because they are on the surround, DartNest notices and draws them around it; the button at the bottom left switches them on or off by hand. The page remembers both. The cameras can be seen only while a smart training runs and the board detects.
