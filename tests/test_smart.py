@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 import pytest
 
 from custom_components.autodarts import smart, spielarten, x01
+from custom_components.autodarts.diagnostics import async_get_config_entry_diagnostics
 
 from .test_fernseher import _token, mit_http  # noqa: F401
 from .test_spiel import SPIEL, _attr, _board, _dienst, _spieler
@@ -40,12 +41,13 @@ def _durchspielen(spiel: dict, wurf) -> dict:
 
 
 def _treffer(ziel: str) -> str:
-    return "D25" if ziel == "B" else ziel
+    return "D25" if ziel == "B" else ziel.replace("E", "S")
 
 
 @pytest.mark.parametrize(("ziel", "feld", "erwartet"), [
     ("S20", "S20", (1, True)), ("S20", "T20", (1, True)), ("S20", "D20", (1, True)), ("S20", "S5", (0, False)), ("S20", "M", (0, False)),
     ("T20", "T20", (3, True)), ("T20", "S20", (1, False)), ("D16", "D16", (3, True)), ("D16", "S16", (1, False)), ("D16", "D8", (0, False)),
+    ("E20", "S20", (1, True)), ("E20", "T20", (0, False)), ("E20", "D20", (0, False)), ("E20", "S1", (0, False)),
     ("B", "D25", (3, True)), ("B", "S25", (2, True)), ("B", "S20", (0, False)), ("S2", "S20", (0, False)),
 ])
 def test_punkte(ziel: str, feld: str, erwartet: tuple) -> None:
@@ -66,7 +68,9 @@ def test_schwache_zahlen_kommen_dran_und_triple_erst_wenn_sicher() -> None:
         "S20": [27, 20, 8], "S19": [27, 3, 2], "S18": [27, 9, 4], "S17": [27, 10, 4], "S16": [27, 10, 4], "S15": [27, 10, 4]}}]}
     plan = smart.Plan(smart.basis(profil), 6)
     assert (plan.block["z"], plan.block["grund"]) == ("S19", "schwach")
-    assert "T20" in plan.zahlen() and "S19" in plan.zahlen() and "S20" not in plan.zahlen()
+    assert plan.zahlen()[:2] == ["E20", "S19"]  # a safe number: its single alone comes next, then the treble
+    profil["smart"][0]["z"]["E20"] = [27, 20, 8]
+    assert smart.Plan(smart.basis(profil), 6).zahlen()[0] == "T20"
 
 
 @pytest.mark.parametrize("seed", range(6))
@@ -75,7 +79,7 @@ def test_zwei_ungleiche_spieler_bleiben_fair(seed: int) -> None:
     zufall, koennen, profile, sterne = random.Random(seed), [0.2, 0.7], [{}, {}], [0, 0]
     for runde in range(10):
         spiel = _spiel([smart.basis(p) for p in profile], 6)
-        stand = _durchspielen(spiel, lambda p, z: _treffer(z) if zufall.random() < koennen[p] * (1 if z[0] == "S" else 0.4) else "M")
+        stand = _durchspielen(spiel, lambda p, z: _treffer(z) if zufall.random() < koennen[p] * (1 if z[0] in "SE" else 0.4) else "M")
         for p, prof in enumerate(profile):
             m = stand["spieler"][p]["smart"]
             assert len(m["sterne"]) == 6 and all(b["d"] % 9 == 0 for b in m["ziele"])
@@ -159,9 +163,9 @@ def test_jede_neue_stufe_wird_vorher_angesagt(seed: int) -> None:
         plan = smart.Plan(grund, 6)
         wechsel = {"genau" + r for r in plan.genau if r not in plan.vorher} | {"zurueck" + r for r in plan.vorher if r not in plan.genau}
         assert wechsel == {a for a in angesagt if a[:5] in ("genau", "zurue")}
-        assert {a for a in angesagt if a[0] == "T"} <= set(plan.zahlen())
+        assert {a for a in angesagt if a[0] in "TE"} <= set(plan.zahlen())
         spiel = _spiel([grund], 6)
-        stand = _durchspielen(spiel, lambda p, z, q=q: _treffer(z) if zufall.random() < (0.8 if z[0] == "S" else q) else f"S{z[1:]}" if z[0] in "TD" else "M")
+        stand = _durchspielen(spiel, lambda p, z, q=q: _treffer(z) if zufall.random() < (0.8 if z[0] in "SE" else q) else f"S{z[1:]}" if z[0] in "TD" else "M")
         m = stand["spieler"][0]["smart"]
         art = spielarten.SmartTraining(spiel["einstellungen"], 1, "abc")
         art.vorbereiten(spiel["spieler"])
@@ -218,6 +222,48 @@ async def test_spiel_mit_board(hass: HomeAssistant, geladen) -> None:
     assert len(profil[anna]["smart"]) == len(profil[ben]["smart"]) == 1
     await _dienst(hass, "rueckgaengig")
     assert not profil[anna]["smart"] and hass.states.get(SPIEL).state == "running"
+
+
+async def test_sieger_ist_nicht_der_letzte_werfer(hass: HomeAssistant, geladen) -> None:
+    """The first player wins although the second one throws last: the events (caller, lights) name the winner."""
+    anna, ben = await _spieler(hass, "Anna", "Ben")
+    gehoert: list = []
+    geladen.runtime_data.spiel.ereignis_hoerer(lambda typ, d: gehoert.append((typ, d)))
+    await _dienst(hass, "spiel_starten", spieler=[anna, ben], spiel="smart", runden=2)
+    for i in range(12):
+        ziel = _attr(hass, "spieler")[i % 2]["smart"]["block"]["z"]
+        for k in range(3):
+            await _dienst(hass, "wurf_aendern", dart=k, feld=_treffer(ziel) if i % 2 == 0 else "M")
+        if hass.states.get(SPIEL).state == "finished":
+            break
+        await _dienst(hass, "weiter")
+    assert hass.states.get(SPIEL).state == "finished" and _attr(hass, "gewinner") == 0
+    assert [d["player"] for t, d in gehoert if t == "match_won"] == ["Anna"]
+
+
+async def test_ansage_und_diagnose(hass: HomeAssistant, geladen) -> None:
+    """The caller names the next target of the player who throws next; the diagnostics have the trainings without names."""
+    anna, ben = await _spieler(hass, "Anna", "Ben")
+    a = geladen.runtime_data.ansager
+    spiel = geladen.runtime_data.spiel
+    await _dienst(hass, "spiel_starten", spieler=[anna, ben], spiel="smart", runden=2)
+    assert a._smart_ansage(spiel.stand, a._t(), beginn=True)[2] == ["name_anna", "20"]
+    texte = []
+    for i in range(12):
+        ziel = _attr(hass, "spieler")[i % 2]["smart"]["block"]["z"]
+        for k in range(3):
+            await _dienst(hass, "wurf_aendern", dart=k, feld=_treffer(ziel))
+        texte.append(a.ansage([("visit", {"player": "x", "score": 60})]))
+        if hass.states.get(SPIEL).state == "finished":
+            break
+        await _dienst(hass, "weiter")
+    assert texte[0][2] == ["name_ben", "20"]  # Ben's first task
+    assert texte[1] is texte[2] is None and texte[3] is None
+    assert texte[4][2][0].startswith("smart_") and len(texte[4][2]) == 1  # Ben is still busy with his task
+    assert texte[5][2][1] == "name_anna" and texte[-1][2][0].startswith("smart_")
+    daten = (await async_get_config_entry_diagnostics(hass, geladen))["smart_training"]
+    assert [p["player"] for p in daten["players"]] == [1, 2] and daten["players"][0]["trainings"][0]["b"] == 2
+    assert len(daten["last_visits"]) == 12 and "Anna" not in str(daten)
 
 
 async def test_seite(hass: HomeAssistant, mit_http, hass_client_no_auth) -> None:  # noqa: F811
