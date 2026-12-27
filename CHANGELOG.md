@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.6
+
+- **New event "Good visit"** for lights and automations: 60 to 99 points in X01, in the smart training three darts that count or two hits on a treble, double or bull. The ready-made light pack has a short green effect for it, the training page a short animation.
+
+**Deutsch**
+
+- **Neues Ereignis „Gute Aufnahme“** für Lichter und Automationen: 60 bis 99 Punkte bei X01, im Smart-Training drei Darts, die zählen, oder zwei Treffer auf Triple, Doppel oder Bull. Das fertige Lichtpaket hat dafür einen kurzen grünen Effekt, die Trainingsseite eine kurze Animation.
+
 ## 1.44.0.5
 
 - **Ready-made light pack.** DartNest → Light effects → *Ready-made light pack*: tick the lights, choose the brightness, and the effects for 100+, 140+, 180, bust, leg, set, match and tournament won are there. WLED lights use their own effects. Events that have an effect already stay as they are.

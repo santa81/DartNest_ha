@@ -304,3 +304,39 @@ async def test_seite(hass: HomeAssistant, mit_http, hass_client_no_auth) -> None
     # no plain forms from other sites, no nonsense
     assert (await client.post(url + "/aktion", data={"aktion": "ende"})).status == 415
     assert (await client.post(url + "/aktion", data="[]", headers={"Content-Type": "application/json"})).status == 400
+
+
+@pytest.mark.parametrize(("ziel", "genau", "darts", "gut"), [
+    ("S20", False, ["S20", "T20", "S20"], True), ("S20", False, ["S20", "T20", "S1"], False), ("E20", False, ["S20", "T20", "S20"], False),
+    ("T20", False, ["T20", "S5", "T20"], True), ("T20", False, ["S20", "S20", "S20"], True), ("T20", False, ["T20", "S20", "S5"], False),
+    ("T20", True, ["S20", "S20", "S20"], False), ("D16", True, ["D16", "D16"], True), ("B", False, ["S25", "S25", "M"], True), ("S20", False, [], False),
+])
+def test_gute_aufnahme(ziel: str, genau: bool, darts: list, gut: bool) -> None:
+    plan = smart.Plan(smart.basis({}), 6)
+    plan.block.update(z=ziel, genau=genau)
+    for feld in darts:
+        plan.dart(feld, {})
+    assert plan.gute_aufnahme() is gut
+
+
+async def test_gute_aufnahme_meldet_sich(hass: HomeAssistant, geladen) -> None:
+    (anna,) = await _spieler(hass, "Anna")
+    typen: list[str] = []
+    geladen.runtime_data.spiel.ereignis_hoerer(lambda typ, daten: typen.append(typ))
+    await _dienst(hass, "spiel_starten", spieler=[anna], spiel="smart")
+    zahl = smart.EINMESSEN[0][1:]
+    _board(hass, geladen, [])
+    _board(hass, geladen, [f"S{zahl}"] * 3)
+    assert typen.count("good_visit") == 1
+    assert geladen.runtime_data.spiel.stand["spieler"][0]["smart"]["gut"]
+    _board(hass, geladen, [])
+    assert not geladen.runtime_data.spiel.stand["spieler"][0]["smart"]["gut"]
+    _board(hass, geladen, [f"S{zahl}", "M", "M"])
+    assert typen.count("good_visit") == 1
+    _board(hass, geladen, [])
+    await _dienst(hass, "spiel_abbrechen")
+    typen.clear()
+    await _dienst(hass, "spiel_starten", spieler=[anna], startwert=301)
+    _board(hass, geladen, [])
+    _board(hass, geladen, ["S20", "S20", "S20"])
+    assert "good_visit" in typen and "ton" not in typen

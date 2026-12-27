@@ -243,6 +243,12 @@ class Plan:
             self.dx.append(dx)
             self.dy.append(dy)
 
+    def gute_aufnahme(self) -> bool:
+        """Alle drei Darts der laufenden Aufnahme zählen, oder zwei treffen Triple, Doppel oder Bull."""
+        b = self.block
+        darts = [punkte(b["z"], feld, b["genau"]) for feld, _ in b["w"][b["a"] * 3:]]
+        return sum(p > 0 for p, _ in darts) == 3 or (b["z"][0] in "TDB" and sum(t for _, t in darts) >= 2)
+
     def aufnahme_ende(self, weiter: bool) -> dict[str, Any] | None:
         """Eine Aufnahme ist vorbei. Gibt den Block zurück, wenn er damit fertig ist."""
         b = self.block
