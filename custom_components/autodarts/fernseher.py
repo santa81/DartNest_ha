@@ -285,11 +285,25 @@ class Fernseher:
             "spiel": sp.spiel_attribute(),
             "ids": [s.get("id") for s in (sp.spiel or {}).get("spieler") or []],
             "spieler": spieler,
+            # the last visits, to correct a dart: number of the visit, player, darts
+            "aufnahmen": [{"i": z["i"], "s": z["s"], "d": z["d"]} for z in ((sp.stand or {}).get("verlauf") or [])[-12:]],
             "auswahl": [x for x in (sp.daten.get("letzte") or {}).get("spieler") or [] if any(s["id"] == x for s in spieler)],
             "board": {"online": bool(zustand and zustand.online), "laeuft": bool(d.get("laeuft"))},
             "sprache": self.hass.config.language,
             "version": self.hass.data.get(TV_VERSION),
         }
+
+    async def _wurf(self, d: dict[str, Any]) -> None:
+        """Correct one dart: the point on the board, "M" for a miss or "" to remove it."""
+        aufnahme, dart, x, y, feld = d.get("aufnahme"), d.get("dart"), d.get("x"), d.get("y"), d.get("feld")
+        if type(aufnahme) is not int or aufnahme < 0 or type(dart) is not int or not 0 <= dart <= 2:
+            raise _fehler("unknown_visit")
+        if _kommazahl(x) and _kommazahl(y):
+            await self.spiel.wurf_aendern(aufnahme, dart, "", (float(x), float(y)))  # type: ignore[arg-type]
+        elif feld in ("M", ""):
+            await self.spiel.wurf_aendern(aufnahme, dart, feld)
+        else:
+            raise _fehler("unknown_field", field=str(feld)[:10])
 
     async def training_aktion(self, d: dict[str, Any]) -> None:
         """A button of the training page."""
@@ -301,13 +315,20 @@ class Fernseher:
             await sp.starten(spieler, {"spiel": "smart", "runden": _ganzzahl(d.get("bloecke")), "bull_off": False})
         elif was == "spieler":
             await sp.spieler_anlegen(str(d.get("name") or ""))
-        elif was in ("weiter", "zurueck", "ende"):
+        elif was in ("weiter", "zurueck", "ende", "wurf"):
             # an old page must not touch another game that was started meanwhile
             if not sp.spiel or sp.spiel["einstellungen"].get("spiel") != "smart":
                 raise _fehler("no_game")
+            if was == "wurf":
+                await self._wurf(d)
+                return
             await {"weiter": sp.weiter, "zurueck": sp.rueckgaengig, "ende": sp.abbrechen}[was]()
         else:
             raise _fehler("no_game")
+
+
+def _kommazahl(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and abs(v) <= 1.5
 
 
 def _ganzzahl(v: Any) -> int:

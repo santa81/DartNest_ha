@@ -294,6 +294,22 @@ async def test_seite(hass: HomeAssistant, mit_http, hass_client_no_auth) -> None
         assert (await aktion(**unsinn))[0] == 400
     assert await aktion(aktion="start", spieler=ids, bloecke=4) == (200, {"ok": True})
     assert _attr(hass, "art") == "smart" and _attr(hass, "spieler")[1]["smart"]["von"] == 4
+    # correct a dart: the exact point decides about the field, a missing dart is added, a wrong one removed
+    _board(hass, mit_http, [])
+    _board(hass, mit_http, ["S5", "S1"])
+    spiel = mit_http.runtime_data.spiel
+    assert await aktion(aktion="wurf", aufnahme=0, dart=0, x=0.0, y=0.6) == (200, {"ok": True})
+    assert spiel.spiel["aufnahmen"][0]["d"][0] == {"f": "T20", "q": "hand", "x": 0.0, "y": 0.6}
+    assert (await aktion(aktion="wurf", aufnahme=0, dart=2, x=0.99, y=0))[0] == 200
+    assert (await aktion(aktion="wurf", aufnahme=0, dart=1, feld="M"))[0] == 200
+    r = await client.get(url + "/live")
+    d = json.loads((await r.content.readuntil(b"\n\n")).decode()[6:])
+    r.close()
+    assert d["aufnahmen"] == [{"i": 0, "s": 0, "d": ["T20", "M", "D6"]}]
+    assert (await aktion(aktion="wurf", aufnahme=0, dart=2, feld=""))[0] == 200
+    for unsinn in ({"aufnahme": True, "dart": 0, "x": 0, "y": 0}, {"aufnahme": 0, "dart": 3, "x": 0, "y": 0}, {"aufnahme": -1, "dart": 0, "feld": "M"}, {"aufnahme": 99, "dart": 0, "feld": "M"},
+                   {"aufnahme": 0, "dart": 0, "x": 9, "y": 0}, {"aufnahme": 0, "dart": 0, "x": "0", "y": 0}, {"aufnahme": 0, "dart": 0, "feld": "T20"}, {}):
+        assert (await aktion(aktion="wurf", **unsinn))[0] == 400
     assert (await aktion(aktion="weiter"))[0] == 200
     assert (await aktion(aktion="zurueck"))[0] == 200
     assert (await aktion(aktion="ende"))[0] == 200

@@ -878,7 +878,20 @@ class Spielleiter:
             if k == st["gewinner"]:
                 ges["siege"] = max(0, ges.get("siege", 0) - 1)
 
-    async def wurf_aendern(self, aufnahme: int | None, dart: int, feld: str) -> None:
+    def lichtstand(self) -> str | None:
+        """For the lights: "frei" = throw, "ziehen" = the visit is over or it is the bot's turn, None = no game."""
+        sp = self.spiel
+        if not sp or sp["phase"] not in ("laeuft", "bulloff"):
+            return None
+        d = self.zustand.data or {}
+        fertig = bool(self.stand and (self.stand["aufnahme"]["fertig"] or self.stand["leg_gewinner"] is not None))
+        zieht = str(d.get("status") or "").lower().startswith("takeout") or len(d.get("wuerfe") or []) >= 3
+        return "ziehen" if fertig or zieht or self._ist_bot_dran() else "frei"
+
+    async def wurf_aendern(self, aufnahme: int | None, dart: int, feld: str, ort: tuple[float, float] | None = None) -> None:
+        """`ort`: where the dart really is (1 = outer edge of the double ring); the field follows from it."""
+        if ort:
+            feld = x01.feld_an(ort[0] * x01.R_D2, ort[1] * x01.R_D2)
         sp = self.spiel
         if not sp or sp["phase"] not in ("laeuft", "bulloff"):
             raise _fehler("no_game")
@@ -901,13 +914,14 @@ class Spielleiter:
             if aufnahme >= len(sp["aufnahmen"]):
                 raise _fehler("unknown_visit")
             aufn = sp["aufnahmen"][aufnahme]
+        neu = {"f": feld, "q": "hand"} | ({"x": _rund(ort[0]), "y": _rund(ort[1])} if ort else {})
         if not feld:
             if dart < len(aufn["d"]):
                 aufn["d"].pop(dart)
         elif dart < len(aufn["d"]):
-            aufn["d"][dart] = {"f": feld, "q": "hand"}
+            aufn["d"][dart] = neu
         elif len(aufn["d"]) < 3:
-            aufn["d"].append({"f": feld, "q": "hand"})
+            aufn["d"].append(neu)
         self._neu_rechnen()
 
     async def aufnahme_eintragen(self, name: str | None, punkte: int) -> None:

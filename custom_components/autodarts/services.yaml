@@ -376,6 +376,12 @@ lichteffekte_setzen:
       example: '[{"ereignis": "one_eighty", "lichter": ["light.flur"], "effekt": "regenbogen", "dauer": 5}]'
       selector:
         object:
+    grundlicht:
+      name: Brettlicht
+      description: Farbe während des Spiels – frei (werfen) und ziehen (Darts ziehen). Ohne Angabe bleibt es, wie es ist.
+      example: '{"aktiv": true, "lichter": ["light.wand"], "frei": [0, 255, 0], "ziehen": [255, 0, 0], "helligkeit": 15}'
+      selector:
+        object:
 lichteffekt_testen:
   name: Lichteffekt testen
   description: Einen Lichteffekt sofort einmal abspielen, ohne ihn zu speichern.

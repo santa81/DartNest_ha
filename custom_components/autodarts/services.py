@@ -18,7 +18,7 @@ from .clips import ANLAESSE, KAMERAS as CLIP_KAMERAS
 from .const import DOMAIN, EREIGNISSE
 from .coordinator import DartsEntry, board_name, ist_haupt
 from .fernseher import ANSICHTEN, EFFEKTE as TV_EFFEKTE
-from .lichter import EFFEKTE, REGEL, wled_uebersicht
+from .lichter import EFFEKTE, GRUNDLICHT, REGEL, wled_uebersicht
 from .spiel import EINSTELLUNGEN, Spielleiter
 from .spielarten import GRUPPEN
 
@@ -61,7 +61,7 @@ DIENSTE = {
         vol.Optional("name"): cv.string,
         vol.Optional("loeschen", default=False): cv.boolean,
     }),
-    "lichteffekte_setzen": vol.Schema({vol.Required("regeln"): [dict]}),
+    "lichteffekte_setzen": vol.Schema({vol.Required("regeln"): [dict], vol.Optional("grundlicht"): dict}),
     "strom_setzen": vol.Schema({
         vol.Optional("schalter", default=""): vol.Any("", cv.entity_id),
         vol.Optional("leistung", default=""): vol.Any("", cv.entity_id),
@@ -162,7 +162,7 @@ async def _lichter(hass: HomeAssistant, name: str, d: dict[str, Any]) -> None:
     show = _eintrag(hass, d.get("board")).runtime_data.lichter
     try:
         if name == "lichteffekte_setzen":
-            await show.setzen(d["regeln"])
+            await show.setzen(d["regeln"], d.get("grundlicht"))
         else:
             show.abspielen(REGEL(d["regel"]))
     except vol.Invalid as err:
@@ -184,7 +184,8 @@ def ws_lichteffekte(hass: HomeAssistant, connection: ActiveConnection, msg: dict
     """Rules of the light effects for the lights card."""
     eintrag = _ws_eintrag(hass, msg)
     regeln = eintrag.runtime_data.lichter.regeln if eintrag else []
-    connection.send_result(msg["id"], {"regeln": regeln, "ereignisse": EREIGNISSE, "effekte": EFFEKTE, "wled": wled_uebersicht(hass)})
+    grund = eintrag.runtime_data.lichter.grund if eintrag else GRUNDLICHT({})
+    connection.send_result(msg["id"], {"regeln": regeln, "grundlicht": grund, "ereignisse": EREIGNISSE, "effekte": EFFEKTE, "wled": wled_uebersicht(hass)})
 
 
 @websocket_command({vol.Required("type"): "autodarts/ansager", BOARD: str})
