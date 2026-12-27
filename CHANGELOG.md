@@ -3,6 +3,16 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.2
+
+- **Smart training: hit rate and every dart to check.** The page shows the hit rate in percent, during a task and in the result. All nine darts of a task stay visible, one group per visit; for trebles, doubles and the bull each dart shows its points, and for trebles and doubles there are two rates: the whole number and the ring. A dart the board did not see is a "?" and counts as a miss. The last task of each player stays on their card after the darts are pulled.
+- **Single, double or treble?** A whole number still counts with all of them, and the result now says how many of the hits were trebles or doubles.
+
+**Deutsch**
+
+- **Smart-Training: Trefferquote und jeder Dart zum Nachzählen.** Die Seite zeigt die Trefferquote in Prozent, während der Aufgabe und in der Auswertung. Alle neun Darts einer Aufgabe bleiben sichtbar, je Aufnahme eine Gruppe; bei Triple, Doppel und Bull stehen die Punkte an jedem Dart, und bei Triple und Doppel gibt es zwei Quoten: ganze Zahl und Ring. Ein Dart, den das Board nicht gesehen hat, ist ein „?“ und zählt als daneben. Die letzte Aufgabe jedes Spielers bleibt auf seiner Karte stehen, auch wenn die Darts gezogen sind.
+- **Single, Doppel oder Triple?** Bei einer ganzen Zahl zählt weiter alles, und die Auswertung sagt jetzt, wie viele der Treffer Triple oder Doppel waren.
+
 ## 1.44.0.1
 
 - **Version 1.44.0 together with the smart training.** All changes of 1.43.0 and 1.44.0, with the smart training and its page as before.

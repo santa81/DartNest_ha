@@ -149,7 +149,7 @@ class Plan:
         z, grund = self._waehlen()
         soll = max(1 if z == "B" else 2, min(round(self.quote(z) * DARTS_JE_BLOCK + 0.25), hoechstens(z)))
         self.bloecke.append({"z": z, "grund": grund, "soll": soll, "drei": min(max(soll + 1, math.ceil(soll * 1.5)), hoechstens(z)),
-                             "p": 0, "t": 0, "a": 0, "s": None, "rekord": False})
+                             "p": 0, "t": 0, "a": 0, "s": None, "rekord": False, "w": []})
 
     # ---------- Würfe ----------
 
@@ -158,6 +158,7 @@ class Plan:
         pkt, getroffen = punkte(b["z"], feld)
         b["p"] += pkt
         b["t"] += getroffen
+        b["w"].append([feld, pkt])
         if not pkt and feld != "M":
             nachbarn = self.falsch.setdefault(b["z"], {})
             nachbarn[feld[1:]] = nachbarn.get(feld[1:], 0) + 1
@@ -186,6 +187,8 @@ class Plan:
         """Eine Aufnahme ist vorbei. Gibt den Block zurück, wenn er damit fertig ist."""
         b = self.block
         b["a"] += 1
+        # nicht erkannte Darts zählen als daneben; das leere Feld unterscheidet sie von einem "M"
+        b["w"] += [["", 0]] * (b["a"] * 3 - len(b["w"]))
         if b["a"] < AUFNAHMEN_JE_BLOCK:
             return None
         b["s"] = 3 if b["p"] >= b["drei"] else 2 if b["p"] >= b["soll"] else 1 if b["p"] >= math.ceil(b["soll"] / 2) else 0
@@ -202,16 +205,19 @@ class Plan:
     # ---------- Auswertung ----------
 
     def ziele(self) -> list[dict[str, Any]]:
-        """Je Ziel dieses Trainings: Darts, Punkte, Treffer, Quote vom letzten Mal, häufigstes falsches Feld."""
+        """Je Ziel dieses Trainings: Darts, Punkte, Treffer, Quote vom letzten Mal, häufigstes falsches Feld, Doppel und Triple unter den Treffern."""
         aus: dict[str, dict[str, Any]] = {}
         for b in self.bloecke:
             if b["s"] is None:
                 continue
-            z = aus.setdefault(b["z"], {"z": b["z"], "d": 0, "p": 0, "t": 0, "best": 0, "rekord": False, "vorher": self.letzte.get(b["z"]), "oft": None})
+            z = aus.setdefault(b["z"], {"z": b["z"], "d": 0, "p": 0, "t": 0, "best": 0, "rekord": False, "vorher": self.letzte.get(b["z"]), "oft": None, "ringe": {"D": 0, "T": 0}})
             z["d"] += DARTS_JE_BLOCK
             z["p"] += b["p"]
             z["t"] += b["t"]
             z["best"] = max(z["best"], b["p"])
+            for feld, pkt in b["w"]:
+                if pkt and feld[0] in z["ringe"]:
+                    z["ringe"][feld[0]] += 1
             z["rekord"] = z["rekord"] or b["rekord"]
         for z in aus.values():
             falsch = self.falsch.get(z["z"]) or {}

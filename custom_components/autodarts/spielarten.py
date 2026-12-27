@@ -778,6 +778,9 @@ class SmartTraining(Art):
         nr = self.gezeigt[p] if p == self.wer_wirft and not self.noch_darts else len(plan.bloecke) - 1
         aus: dict[str, Any] = {"block": plan.bloecke[nr], "nr": nr + 1, "von": self.bloecke, "summe": self.score[p],
                                "sterne": [b["s"] for b in plan.bloecke if b["s"] is not None], "neu": plan.neu}
+        # bleibt sichtbar, wenn die nächste Aufgabe schon dran ist
+        vorige = [b for b in plan.bloecke if b["s"] is not None]
+        aus["zuletzt"] = {k: vorige[-1][k] for k in ("z", "p", "t", "w")} if vorige else None
         if self.fertig[p]:
             aus |= {"ziele": plan.ziele(), "richtung": plan.richtung(), "tipp": plan.tipp()}
         return {"smart": aus}

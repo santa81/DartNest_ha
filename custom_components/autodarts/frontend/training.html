@@ -56,8 +56,14 @@ button:disabled{opacity:.4;cursor:default}
 .balken i{position:absolute;inset:0 auto 0 0;border-radius:9em;background:var(--txt);transition:width .4s}
 .balken.voll i{background:var(--gut)}
 .balken u{position:absolute;top:calc(var(--u)*-.7);bottom:calc(var(--u)*-.7);width:calc(var(--u)*.5);background:var(--gut)}
-.darts{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.4)}
-.darts div{height:calc(var(--u)*10);border-radius:calc(var(--u)*1.6);background:var(--karte);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5.4);font-weight:800}
+.fort .zahl{display:flex;justify-content:space-between;align-items:baseline;gap:1em}.fort .zahl b{font-size:calc(var(--u)*6);line-height:1;white-space:nowrap}.fort .zahl .zwei{font-size:calc(var(--u)*4.2)}
+/* all darts of the task, one group per visit, the current one is larger */
+.darts{display:flex;gap:calc(var(--u)*1.8)}
+.darts section{flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.5);align-items:end}
+.darts section.an{flex-grow:1.7;gap:calc(var(--u)*.8)}
+.darts div{height:calc(var(--u)*7.4);border-radius:calc(var(--u)*1);background:var(--karte);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--u)*2.7);line-height:1.1;font-weight:800}
+.darts .an div{height:calc(var(--u)*10);font-size:calc(var(--u)*4.4);border-radius:calc(var(--u)*1.4)}
+.darts small{font-size:.62em;font-weight:650;opacity:.8}
 .darts .t{background:var(--gut);color:#06210f}.darts .h{box-shadow:inset 0 0 0 calc(var(--u)*.4) var(--gut)}
 .spieler{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(var(--u)*1.4);margin-top:calc(var(--u)*2)}
 .sp{background:var(--karte);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.4) calc(var(--u)*2);min-width:0;border:calc(var(--u)*.4) solid transparent}
@@ -68,6 +74,7 @@ button:disabled{opacity:.4;cursor:default}
 .sp .r{display:flex;gap:calc(var(--u)*.6);margin-top:calc(var(--u)*1)}
 .sp .r i{flex:1;height:calc(var(--u)*1.2);border-radius:9em;background:#2a3040}
 .sp .r .s0{background:#5a6275}.sp .r .s1{background:#a8692d}.sp .r .s2{background:var(--stern)}.sp .r .s3{background:var(--gut)}
+.sp .zu{font-size:calc(var(--u)*2.3);color:var(--grau);margin-top:calc(var(--u)*.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kn{display:flex;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*2.2)}
 .kn .ab{margin-left:auto;color:var(--grau)}
 .warn{color:var(--rot);font-weight:650;font-size:calc(var(--u)*2.6)}
@@ -96,6 +103,7 @@ input::placeholder{color:var(--grau)}
 .sa table{width:100%;border-collapse:collapse;margin:calc(var(--u)*1.4) 0}
 .sa td{padding:calc(var(--u)*.9) calc(var(--u)*1) calc(var(--u)*.9) 0;border-top:1px solid var(--linie);font-size:calc(var(--u)*2.6);vertical-align:baseline}
 .sa td:first-child{font-weight:800;font-size:calc(var(--u)*3.2);white-space:nowrap}
+.sa .q{font-weight:800;font-size:calc(var(--u)*3.2);white-space:nowrap}
 .sa .auf{color:var(--gut);font-weight:700}.sa .rk{color:var(--stern);font-weight:700}
 .sa p{font-size:calc(var(--u)*2.7);line-height:1.35;margin-top:calc(var(--u)*1)}
 .sa p b{font-weight:750}
@@ -123,7 +131,7 @@ input::placeholder{color:var(--grau)}
       einmessen: 'Einmessen', schwach: 'Daran arbeiten wir', stark: 'Das kannst du', doppel: 'Zum Ausmachen', bull: 'Mitte halten', wenig: 'Selten geübt', revanche: 'Revanche',
       treffer: '{p} Treffer · Ziel {s}', punkte: '{p} Punkte · Ziel {s}', ziehen: 'Darts ziehen', s0: 'Abhaken, weiter!', s1: 'Fast!', s2: 'Geschafft!', s3: 'Überragend!', rekord: 'Neuer Rekord auf {z}',
       zurueck: 'Zurück', weiter: 'Weiter', abbruch: 'Abbrechen', sicher: 'Wirklich? Nichts wird gespeichert', aus: 'Das Board ist nicht erreichbar.', steht: 'Die Erkennung am Board ist gestoppt.', weg: 'Verbindung zu Home Assistant unterbrochen …',
-      gewinnt: '{n} gewinnt!', ende1: 'Training geschafft!', trf: '{t} von {d} Treffer', pkt: ', {p} Punkte', besser: 'besser als letztes Mal', schlechter: 'letztes Mal lief es besser', gleich: 'wie letztes Mal', rk: 'Rekord', oft: '{n}× in der {f}', oftb: '{n}× am Bull',
+      gewinnt: '{n} gewinnt!', ende1: 'Training geschafft!', trf: '{t} von {d} Treffer', pkt: ', {p} Punkte', vor: 'letztes Mal {q} %', davon: 'davon {x}', T: '{n}× Triple', D: '{n}× Doppel', zul: 'Zuletzt {z}: {t} von {d} · {q} %', fehlt: 'nicht erkannt', besser: 'besser als letztes Mal', schlechter: 'letztes Mal lief es besser', gleich: 'wie letztes Mal', rk: 'Rekord', oft: '{n}× in der {f}', oftb: '{n}× am Bull',
       rechts: '{n} mm zu weit rechts', links: '{n} mm zu weit links', hoch: '{n} mm zu hoch', tief: '{n} mm zu tief', und: ' und ', richtung: 'Deine Darts landen im Schnitt <b>{r}</b>.', tipp: 'Als Nächstes lohnt sich: <b>{z}</b>.', erste: 'Dein Stand ist jetzt gespeichert. Ab dem nächsten Mal suche ich die Aufgaben für dich aus.',
       nochmal: 'Noch ein Training', auswahl: 'Zur Auswahl', name_exists: 'Diesen Namen gibt es schon.', name_missing: 'Bitte einen Namen eingeben.', fehler: 'Das hat nicht geklappt.', bot: 'Bot' },
     en: { titel: 'Smart training', wer: 'Who is training?', lang: 'How long?', kurz: 'Short', normal: 'Normal', viel: 'Long', bloecke: '{n} tasks', los: 'Start training', neu: 'New player', dazu: 'Add',
@@ -132,7 +140,7 @@ input::placeholder{color:var(--grau)}
       einmessen: 'Calibration', schwach: 'We work on this', stark: 'You can do this', doppel: 'For finishing', bull: 'Hold the centre', wenig: 'Rarely practised', revanche: 'Revenge',
       treffer: '{p} hits · goal {s}', punkte: '{p} points · goal {s}', ziehen: 'Pull the darts', s0: 'Shake it off!', s1: 'So close!', s2: 'Done!', s3: 'Outstanding!', rekord: 'New record on {z}',
       zurueck: 'Undo', weiter: 'Next', abbruch: 'Cancel', sicher: 'Sure? Nothing is saved', aus: 'The board can’t be reached.', steht: 'The detection of the board is stopped.', weg: 'Connection to Home Assistant lost …',
-      gewinnt: '{n} wins!', ende1: 'Training done!', trf: '{t} of {d} hits', pkt: ', {p} points', besser: 'better than last time', schlechter: 'last time went better', gleich: 'same as last time', rk: 'Record', oft: '{n}× in the {f}', oftb: '{n}× at the bull',
+      gewinnt: '{n} wins!', ende1: 'Training done!', trf: '{t} of {d} hits', pkt: ', {p} points', vor: 'last time {q} %', davon: 'of these {x}', T: '{n}× treble', D: '{n}× double', zul: 'Last {z}: {t} of {d} · {q} %', fehlt: 'not detected', besser: 'better than last time', schlechter: 'last time went better', gleich: 'same as last time', rk: 'Record', oft: '{n}× in the {f}', oftb: '{n}× at the bull',
       rechts: '{n} mm too far right', links: '{n} mm too far left', hoch: '{n} mm too high', tief: '{n} mm too low', und: ' and ', richtung: 'On average your darts land <b>{r}</b>.', tipp: 'Worth working on next: <b>{z}</b>.', erste: 'Your level is saved now. From next time on I pick the tasks for you.',
       nochmal: 'Train again', auswahl: 'Back to selection', name_exists: 'This name exists already.', name_missing: 'Please enter a name.', fehler: 'That did not work.', bot: 'Bot' }
   };
@@ -171,6 +179,11 @@ input::placeholder{color:var(--grau)}
   const kurz = z => z === 'B' ? 'Bull' : z[0] === 'S' ? z.slice(1) : z;
   const name = z => z === 'B' ? t('b') : z[0] === 'S' ? z.slice(1) : t(z[0].toLowerCase(), { n: z.slice(1) });
   const sterne = n => '<span class="st" role="img" aria-label="' + n + '/3">' + '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i></span>';
+
+  const proz = (n, d) => d ? Math.round(n / d * 100) : 0;
+
+  // of a treble or double both rates: the whole number and the ring itself
+  const quote = (z, b) => !b.w.length ? '' : (z[0] === 'T' || z[0] === 'D' ? '<b class="zwei"><span>' + z.slice(1) + ':</span> ' + proz(b.w.filter(d => d[1]).length, b.w.length) + ' % <span>' + z + ':</span> ' : '<b>') + proz(b.t, b.w.length) + ' %</b>';
 
   const eng = sp => sp.length > 2 ? ' eng' : '';  // more than two: less per player
 
@@ -216,10 +229,11 @@ input::placeholder{color:var(--grau)}
       ? '<div class="erg">' + sterne(b.s) + '<h2>' + t('s' + b.s) + '</h2><p>' + (b.rekord ? t('rekord', { z: name(z) }) : t(ein, { p: b.p, s: b.soll })) + '</p><p class="grau">' + t('ziehen') + '</p></div>'
       : '<div class="ziel' + (kurz(z).length > 2 ? ' lang' : '') + '"><b>' + esc(kurz(z)) + '</b><p>' + t(art, v) + '</p><p>' + (fertig ? t('ziehen') : t(art + '2', v)) + '</p></div>';
     seite('<div class="kopf"><div class="wer">' + esc(w.name) + '</div><div class="nr">' + t(b.grund) + '</div></div><div class="nr">' + t('nr', { n: m.nr, m: m.von, a: Math.min(3, aufn) }) + '</div>' + mitte +
-      '<div class="fort"><div class="zahl">' + t(ein, { p: b.p, s: b.soll }).replace(/^(\d+)(.*)$/, '$1<span>$2</span>') + '</div><div class="balken' + (b.p >= b.soll ? ' voll' : '') + '"><i style="width:' + Math.min(100, b.p / max * 100) + '%"></i><u style="left:' + b.soll / max * 100 + '%"></u></div></div>' +
-      '<div class="darts">' + [0, 1, 2].map(i => darts[i] ? '<div class="' + ['', 'h', 't'][wie(z, darts[i].f)] + '">' + esc(feld(darts[i].f)) + '</div>' : '<div></div>').join('') + '</div>' +
+      '<div class="fort"><div class="zahl">' + t(ein, { p: b.p, s: b.soll }).replace(/^(\d+)(.*)$/, '<span style="color:inherit">$1<span>$2</span></span>') + quote(z, b) + '</div><div class="balken' + (b.p >= b.soll ? ' voll' : '') + '"><i style="width:' + Math.min(100, b.p / max * 100) + '%"></i><u style="left:' + b.soll / max * 100 + '%"></u></div></div>' +
+      '<div class="darts">' + [0, 1, 2].map(k => '<section class="' + (k === Math.min(3, aufn) - 1 ? 'an' : '') + '">' + [0, 1, 2].map(i => b.w[k * 3 + i]).map(d => !d ? '<div></div>' : !d[0] ? '<div class="grau" title="' + t('fehlt') + '">?</div>' :
+        '<div class="' + ['', 'h', 't'][wie(z, d[0])] + '">' + esc(feld(d[0])) + (z[0] === 'S' ? '' : '<small>+' + d[1] + '</small>') + '</div>').join('') + '</section>').join('') + '</div>' +
       '<div class="spieler' + eng(sp) + '">' + sp.map((p, i) => '<div class="sp' + (i === a.am_zug ? ' an' : '') + '"><div class="n"><span>' + esc(p.name) + '</span><span class="st">' + p.smart.summe + ' ★</span></div><div class="r">' +
-        Array.from({ length: p.smart.von }, (_, k) => '<i class="' + (k < p.smart.sterne.length ? 's' + p.smart.sterne[k] : '') + '"></i>').join('') + '</div></div>').join('') + '</div>' + warnung() +
+        Array.from({ length: p.smart.von }, (_, k) => '<i class="' + (k < p.smart.sterne.length ? 's' + p.smart.sterne[k] : '') + '"></i>').join('') + '</div>' + (p.smart.zuletzt ? '<div class="zu">' + t('zul', { z: kurz(p.smart.zuletzt.z), t: p.smart.zuletzt.t, d: p.smart.zuletzt.w.length, q: proz(p.smart.zuletzt.t, p.smart.zuletzt.w.length) }) + '</div>' : '') + '</div>').join('') + '</div>' + warnung() +
       '<div class="kn"><button id="zurueck" data-a="zurueck">' + t('zurueck') + '</button><button id="weiter" data-a="weiter">' + t('weiter') + '</button><button class="ab" id="ende" data-a="ende">' + t(sicher ? 'sicher' : 'abbruch') + '</button></div>');
   }
 
@@ -230,11 +244,14 @@ input::placeholder{color:var(--grau)}
     return teile.length ? '<p>' + S.richtung.replace('{r}', teile.join(S.und)) + '</p>' : '';
   }
   function zeile(z) {
-    const s = z.z[0] === 'S', q = z.p / z.d, zusatz = [];
-    if (z.rekord) zusatz.push('<span class="rk">' + t('rk') + '</span>');
-    if (z.vorher != null) { const u = q - z.vorher; if (u > .03 || !z.rekord) zusatz.push(u > .03 ? '<span class="auf">▲ ' + t('besser') + '</span>' : '<span class="grau">' + t(u < -.03 ? 'schlechter' : 'gleich') + '</span>'); }
-    if (z.oft) zusatz.push('<span class="grau">' + (z.oft[0] === '25' ? t('oftb', { n: z.oft[1] }) : t('oft', { n: z.oft[1], f: z.oft[0] })) + '</span>');
-    return '<tr><td>' + esc(kurz(z.z)) + '</td><td>' + t('trf', { t: z.t, d: z.d }) + (s ? '' : t('pkt', { p: z.p })) + '</td><td>' + zusatz.join('<br>') + '</td></tr>';
+    const s = z.z[0] === 'S', u = z.vorher == null ? null : z.p / z.d - z.vorher, oben = [], unten = [];
+    if (z.rekord) oben.push('<span class="rk">' + t('rk') + '</span>');
+    if (u != null && s) oben.push('<span class="' + (u > .03 ? 'auf">▲ ' : 'grau">') + t('vor', { q: Math.round(z.vorher * 100) }) + '</span>');
+    else if (u != null && (u > .03 || !z.rekord)) oben.push(u > .03 ? '<span class="auf">▲ ' + t('besser') + '</span>' : '<span class="grau">' + t(u < -.03 ? 'schlechter' : 'gleich') + '</span>');
+    const ringe = s ? ['T', 'D'].filter(r => z.ringe[r]).map(r => t(r, { n: z.ringe[r] })) : [];
+    if (ringe.length) unten.push(t('davon', { x: ringe.join(', ') }));
+    if (z.oft) unten.push(z.oft[0] === '25' ? t('oftb', { n: z.oft[1] }) : t('oft', { n: z.oft[1], f: z.oft[0] }));
+    return '<tr><td>' + esc(kurz(z.z)) + '</td><td class="q">' + proz(z.t, z.d) + ' %</td><td>' + t('trf', { t: z.t, d: z.d }) + (s ? '' : t('pkt', { p: z.p })) + '</td><td>' + oben.join(' · ') + (oben.length && unten.length ? '<br>' : '') + '<span class="grau">' + unten.join(' · ') + '</span></td></tr>';
   }
   function ende() {
     const a = D.spiel, sp = a.spieler || [];

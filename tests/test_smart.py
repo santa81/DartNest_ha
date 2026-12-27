@@ -109,6 +109,43 @@ def test_richtung(ziel: str) -> None:
     assert plan.richtung() == [0, 0] and not plan.dx
 
 
+def test_jeder_dart_ist_nachzaehlbar() -> None:
+    """Hits and points of a task are always those of its listed darts, also with corrected, missing and removed darts."""
+    zufall = random.Random(3)
+    felder = ["S20", "T20", "D20", "S19", "T19", "S18", "D20", "D16", "S25", "D25", "S5", "M"]
+    spiel = _spiel([smart.basis({}), smart.basis({})], 6)
+    for _ in range(36):
+        p = spielarten.auswerten(spiel)["am_zug"]
+        spiel["aufnahmen"].append({"p": p, "d": [{"f": zufall.choice(felder), "q": "hand"} for _ in range(zufall.choice([0, 2, 3, 3, 3]))], "zu": True})
+        if zufall.random() < 0.3 and spiel["aufnahmen"][-1]["d"]:
+            spiel["aufnahmen"][-1]["d"][0]["f"] = zufall.choice(felder)
+    art = spielarten.SmartTraining(spiel["einstellungen"], 2, "abc")
+    art.vorbereiten(spiel["spieler"])
+    art.leg_start()
+    for i, aufn in enumerate(spiel["aufnahmen"]):
+        art.visit_start(i % 2)
+        for k, d in enumerate(aufn["d"]):
+            art.wurf = d
+            art.dart(i % 2, d["f"], k)
+        art.visit_ende(i % 2, [d["f"] for d in aufn["d"]])
+    for p in range(2):
+        geworfen = [([d["f"] for d in a["d"]] + ["", "", ""])[:3] for a in spiel["aufnahmen"][p::2]]
+        for nr, b in enumerate(art.plan[p].bloecke):
+            erwartet = [f for a in geworfen[nr * 3:nr * 3 + 3] for f in a]
+            assert [f for f, _ in b["w"]] == erwartet
+            assert b["t"] == sum(smart.punkte(b["z"], f)[1] for f in erwartet) and b["p"] == sum(pkt for _, pkt in b["w"])
+
+
+def test_letzte_aufgabe_bleibt_sichtbar() -> None:
+    """The third visit is closed after two darts: the next task is up, the finished one can still be read."""
+    spiel = _spiel([smart.basis({})])
+    for darts in (["S20", "T20", "S5"], ["M", "S20", "S1"], ["S20", "D20"]):
+        spiel["aufnahmen"].append({"p": 0, "d": [{"f": f, "q": "hand"} for f in darts], "zu": True})
+    m = spielarten.auswerten(spiel)["spieler"][0]["smart"]
+    assert m["block"]["z"] == "S19" and not m["block"]["w"]
+    assert (m["zuletzt"]["z"], m["zuletzt"]["t"], len(m["zuletzt"]["w"]), m["zuletzt"]["w"][-1]) == ("S20", 5, 9, ["", 0])
+
+
 async def test_spiel_mit_board(hass: HomeAssistant, geladen) -> None:
     anna, ben = await _spieler(hass, "Anna", "Ben")
     await _dienst(hass, "spiel_starten", spieler=[anna, ben], spiel="smart", runden=4)
