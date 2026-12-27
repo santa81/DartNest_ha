@@ -35,6 +35,8 @@ button:disabled{opacity:.4;cursor:default}
 .pf g.neu circle{animation:rein .35s ease-out}
 @keyframes rein{from{r:34px;opacity:.2}}
 
+#feier{position:fixed;z-index:5;border-radius:50%;pointer-events:none}
+
 /* playing */
 .kopf{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*2)}
 .wer{font-size:calc(var(--u)*6);font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -131,23 +133,23 @@ input::placeholder{color:var(--grau)}
   const T = {
     de: { titel: 'Smart-Training', wer: 'Wer trainiert?', lang: 'Wie lange?', kurz: 'Kurz', normal: 'Normal', viel: 'Lang', bloecke: '{n} Aufgaben', los: 'Training starten', neu: 'Neuer Spieler', dazu: 'Hinzufügen',
       erstes: 'erstes Mal: Einmessen', trainings: '{n} Trainings', training1: '1 Training', laeuft: 'Gerade läuft „{m}“. Beim Start wird es beendet.', nr: 'Aufgabe {n} von {m} · Aufnahme {a} von 3',
-      ganz: 'Triff die {n}', ganz2: 'Single, Doppel oder Triple zählt', t: 'Triple {n}', t2: 'Triple 3 Punkte, sonst die {n} 1 Punkt', d: 'Doppel {n}', d2: 'Doppel 3 Punkte, sonst die {n} 1 Punkt', b: 'Bull', b2: 'Bullseye 3 Punkte, die 25 2 Punkte',
+      ganz: 'Triff die {n}', ganz2: 'Single, Doppel oder Triple zählt', e: 'Single {n}', e2: 'Nur das Single zählt, Doppel und Triple nicht', t: 'Triple {n}', t2: 'Triple 3 Punkte, sonst die {n} 1 Punkt', d: 'Doppel {n}', d2: 'Doppel 3 Punkte, sonst die {n} 1 Punkt', b: 'Bull', b2: 'Bullseye 3 Punkte, die 25 2 Punkte',
       einmessen: 'Einmessen', schwach: 'Daran arbeiten wir', stark: 'Das kannst du', doppel: 'Zum Ausmachen', bull: 'Mitte halten', wenig: 'Selten geübt', revanche: 'Revanche',
       treffer: '{p} von {s} Treffern', punkte: '{p} von {s} Punkten', treffer_ok: '{p} Treffer · Ziel {s} erreicht', punkte_ok: '{p} Punkte · Ziel {s} erreicht', soll_treffer: 'Dein Ziel: {s} Treffer mit 9 Darts · 3 Sterne ab {d}', soll_punkte: 'Dein Ziel: {s} Punkte mit 9 Darts · 3 Sterne ab {d}', ziehen: 'Darts ziehen', s0: 'Abhaken, weiter!', s1: 'Fast!', s2: 'Geschafft!', s3: 'Überragend!', rekord: 'Neuer Rekord auf {z}',
       zurueck: 'Zurück', weiter: 'Weiter', abbruch: 'Abbrechen', sicher: 'Wirklich? Nichts wird gespeichert', aus: 'Das Board ist nicht erreichbar.', steht: 'Die Erkennung am Board ist gestoppt.', weg: 'Verbindung zu Home Assistant unterbrochen …',
       gewinnt: '{n} gewinnt!', ende1: 'Training geschafft!', trf: '{t} von {d} Treffer', pkt: ', {p} Punkte', vor: 'letztes Mal {q} %', davon: 'davon {x}', T: '{n}× Triple', D: '{n}× Doppel', zul: 'Zuletzt {z}: {t} von {d} · {q} %', fehlt: 'nicht erkannt',
-      genau: 'Nur {r} zählt', rT: 'das Triple', rD: 'das Doppel', stufe: 'Neue Stufe!', st_triple: 'Die {n} sitzt. Ab jetzt zielst du auf ihr Triple.', st_genauT: 'Ab jetzt zählen bei Triples nur noch echte Triple-Treffer.', st_genauD: 'Ab jetzt zählen bei Doppeln nur noch echte Doppel-Treffer.', st_zurueckT: 'Bei Triples zählt die restliche Zahl wieder 1 Punkt.', st_zurueckD: 'Bei Doppeln zählt die restliche Zahl wieder 1 Punkt.',
+      genau: 'Nur {r} zählt', rT: 'das Triple', rD: 'das Doppel', stufe: 'Neue Stufe!', st_einzel: 'Die {n} triffst du sicher. Ab jetzt zählt bei ihr nur noch das Single.', f_sieg: 'gewinnt das Training!', f_rekord: 'Neuer Rekord!', st_triple: 'Die {n} sitzt. Ab jetzt zielst du auf ihr Triple.', st_genauT: 'Ab jetzt zählen bei Triples nur noch echte Triple-Treffer.', st_genauD: 'Ab jetzt zählen bei Doppeln nur noch echte Doppel-Treffer.', st_zurueckT: 'Bei Triples zählt die restliche Zahl wieder 1 Punkt.', st_zurueckD: 'Bei Doppeln zählt die restliche Zahl wieder 1 Punkt.',
       wieder: 'Zurück zum Üben', nm: 'Ab dem nächsten Training:', nm_T: 'Neu dabei: {z}.', nm_genauT: 'Bei Triples zählen nur noch echte Triple-Treffer.', nm_genauD: 'Bei Doppeln zählen nur noch echte Doppel-Treffer.', nm_zurueckT: 'Bei Triples zählt die restliche Zahl wieder 1 Punkt.', nm_zurueckD: 'Bei Doppeln zählt die restliche Zahl wieder 1 Punkt.', besser: 'besser als letztes Mal', schlechter: 'letztes Mal lief es besser', gleich: 'wie letztes Mal', rk: 'Rekord', oft: '{n}× in der {f}', oftb: '{n}× am Bull',
       rechts: '{n} mm zu weit rechts', links: '{n} mm zu weit links', hoch: '{n} mm zu hoch', tief: '{n} mm zu tief', und: ' und ', richtung: 'Deine Darts landen im Schnitt <b>{r}</b>.', tipp: 'Als Nächstes lohnt sich: <b>{z}</b>.', erste: 'Dein Stand ist jetzt gespeichert. Ab dem nächsten Mal suche ich die Aufgaben für dich aus.',
       nochmal: 'Noch ein Training', auswahl: 'Zur Auswahl', name_exists: 'Diesen Namen gibt es schon.', name_missing: 'Bitte einen Namen eingeben.', fehler: 'Das hat nicht geklappt.', bot: 'Bot' },
     en: { titel: 'Smart training', wer: 'Who is training?', lang: 'How long?', kurz: 'Short', normal: 'Normal', viel: 'Long', bloecke: '{n} tasks', los: 'Start training', neu: 'New player', dazu: 'Add',
       erstes: 'first time: calibration', trainings: '{n} trainings', training1: '1 training', laeuft: '“{m}” is running. Starting ends it.', nr: 'Task {n} of {m} · visit {a} of 3',
-      ganz: 'Hit the {n}', ganz2: 'Single, double or treble counts', t: 'Treble {n}', t2: 'Treble 3 points, any other {n} 1 point', d: 'Double {n}', d2: 'Double 3 points, any other {n} 1 point', b: 'Bull', b2: 'Bullseye 3 points, the 25 2 points',
+      ganz: 'Hit the {n}', ganz2: 'Single, double or treble counts', e: 'Single {n}', e2: 'Only the single counts, no double or treble', t: 'Treble {n}', t2: 'Treble 3 points, any other {n} 1 point', d: 'Double {n}', d2: 'Double 3 points, any other {n} 1 point', b: 'Bull', b2: 'Bullseye 3 points, the 25 2 points',
       einmessen: 'Calibration', schwach: 'We work on this', stark: 'You can do this', doppel: 'For finishing', bull: 'Hold the centre', wenig: 'Rarely practised', revanche: 'Revenge',
       treffer: '{p} of {s} hits', punkte: '{p} of {s} points', treffer_ok: '{p} hits · goal {s} reached', punkte_ok: '{p} points · goal {s} reached', soll_treffer: 'Your goal: {s} hits with 9 darts · 3 stars from {d}', soll_punkte: 'Your goal: {s} points with 9 darts · 3 stars from {d}', ziehen: 'Pull the darts', s0: 'Shake it off!', s1: 'So close!', s2: 'Done!', s3: 'Outstanding!', rekord: 'New record on {z}',
       zurueck: 'Undo', weiter: 'Next', abbruch: 'Cancel', sicher: 'Sure? Nothing is saved', aus: 'The board can’t be reached.', steht: 'The detection of the board is stopped.', weg: 'Connection to Home Assistant lost …',
       gewinnt: '{n} wins!', ende1: 'Training done!', trf: '{t} of {d} hits', pkt: ', {p} points', vor: 'last time {q} %', davon: 'of these {x}', T: '{n}× treble', D: '{n}× double', zul: 'Last {z}: {t} of {d} · {q} %', fehlt: 'not detected',
-      genau: 'Only {r} counts', rT: 'the treble', rD: 'the double', stufe: 'New level!', st_triple: 'You have the {n}. From now on you aim at its treble.', st_genauT: 'From now on only real treble hits count on trebles.', st_genauD: 'From now on only real double hits count on doubles.', st_zurueckT: 'On trebles the rest of the number scores 1 point again.', st_zurueckD: 'On doubles the rest of the number scores 1 point again.',
+      genau: 'Only {r} counts', rT: 'the treble', rD: 'the double', stufe: 'New level!', st_einzel: 'You hit the {n} reliably. From now on only its single counts.', f_sieg: 'wins the training!', f_rekord: 'New record!', st_triple: 'You have the {n}. From now on you aim at its treble.', st_genauT: 'From now on only real treble hits count on trebles.', st_genauD: 'From now on only real double hits count on doubles.', st_zurueckT: 'On trebles the rest of the number scores 1 point again.', st_zurueckD: 'On doubles the rest of the number scores 1 point again.',
       wieder: 'Back to practice', nm: 'From the next training on:', nm_T: 'New: {z}.', nm_genauT: 'Only real treble hits count on trebles.', nm_genauD: 'Only real double hits count on doubles.', nm_zurueckT: 'On trebles the rest of the number scores 1 point again.', nm_zurueckD: 'On doubles the rest of the number scores 1 point again.', besser: 'better than last time', schlechter: 'last time went better', gleich: 'same as last time', rk: 'Record', oft: '{n}× in the {f}', oftb: '{n}× at the bull',
       rechts: '{n} mm too far right', links: '{n} mm too far left', hoch: '{n} mm too high', tief: '{n} mm too low', und: ' and ', richtung: 'On average your darts land <b>{r}</b>.', tipp: 'Worth working on next: <b>{z}</b>.', erste: 'Your level is saved now. From next time on I pick the tasks for you.',
       nochmal: 'Train again', auswahl: 'Back to selection', name_exists: 'This name exists already.', name_missing: 'Please enter a name.', fehler: 'That did not work.', bot: 'Bot' }
@@ -164,7 +166,7 @@ input::placeholder{color:var(--grau)}
   function scheibe(ziel, genau) {
     const zahl = ziel === 'B' ? 25 : ziel ? +ziel.slice(1) : 0, ring = ziel ? ziel[0] : '';
     // the target glows; of a treble or double the rest of its number stays half lit, as it scores too
-    const kl = (n, r) => 'f' + (n !== zahl ? '' : ring === 'S' || ring === 'B' || ring === r ? ' an' : genau ? '' : ' halb');
+    const kl = (n, r) => 'f' + (n !== zahl ? '' : ring === 'S' || ring === 'B' || ring === r || ring === 'E' && r === 'S' ? ' an' : genau || ring === 'E' ? '' : ' halb');
     const sek = (n, r, r1, r2, i, f) => { const w1 = i * 18 - 9, w2 = w1 + 18, [a, b] = PM(r2, w1), [c, d] = PM(r2, w2), [e, g] = PM(r1, w2), [h, j] = PM(r1, w1);
       return '<path class="' + kl(n, r) + '" fill="' + f + '" d="M' + f1(a) + ' ' + f1(b) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + f1(c) + ' ' + f1(d) + 'L' + f1(e) + ' ' + f1(g) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + f1(h) + ' ' + f1(j) + 'Z"/>'; };
     let s = '<circle r="224" fill="#12141a"/>';
@@ -182,9 +184,9 @@ input::placeholder{color:var(--grau)}
     return PM(x[0] === 'T' ? 103 : x[0] === 'D' ? 166 : 135, ORDER.indexOf(+x.slice(1)) * 18 + [-4, 3, 0][i]);
   }
   // as smart.punkte: 2 = the target, 1 = scores, 0 = nothing
-  const wie = (z, f) => !f || f === 'M' ? 0 : z === 'B' ? (f.slice(1) === '25' ? 2 : 0) : f.slice(1) !== z.slice(1) ? 0 : z[0] === 'S' || f[0] === z[0] ? 2 : 1;
+  const wie = (z, f) => !f || f === 'M' ? 0 : z === 'B' ? (f.slice(1) === '25' ? 2 : 0) : f.slice(1) !== z.slice(1) ? 0 : z[0] === 'S' || f[0] === (z[0] === 'E' ? 'S' : z[0]) ? 2 : z[0] === 'E' ? 0 : 1;
   const feld = f => f === 'D25' ? 'Bull' : f === 'S25' ? '25' : f === 'M' ? '–' : f[0] === 'S' ? f.slice(1) : f;
-  const kurz = z => z === 'B' ? 'Bull' : z[0] === 'S' ? z.slice(1) : z;
+  const kurz = z => z === 'B' ? 'Bull' : z[0] === 'S' || z[0] === 'E' ? z.slice(1) : z;
   const name = z => z === 'B' ? t('b') : z[0] === 'S' ? z.slice(1) : t(z[0].toLowerCase(), { n: z.slice(1) });
   const sterne = n => '<span class="st" role="img" aria-label="' + n + '/3">' + '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i></span>';
 
@@ -231,7 +233,7 @@ input::placeholder{color:var(--grau)}
   function spielen() {
     const a = D.spiel, sp = a.spieler || [], w = sp[a.am_zug] || {}, m = w.smart, b = m.block, au = a.aufnahme || {}, darts = au.darts || [], z = b.z, fertig = !!au.fertig;
     brett(z, darts, fertig, b.genau);
-    const ein = z[0] === 'S' || b.genau ? 'treffer' : 'punkte', art = z === 'B' ? 'b' : { S: 'ganz', T: 't', D: 'd' }[z[0]], v = { n: z.slice(1) };
+    const ein = z[0] === 'S' || z[0] === 'E' || b.genau ? 'treffer' : 'punkte', art = z === 'B' ? 'b' : { S: 'ganz', E: 'e', T: 't', D: 'd' }[z[0]], v = { n: z.slice(1) };
     const aufn = fertig ? b.a : b.a + 1, max = Math.max(b.drei, b.p);
     const stand = t(ein + (b.p >= b.soll ? '_ok' : ''), { p: b.p, s: b.soll });
     const regel = b.genau ? t('genau', { r: t('r' + z[0]) }) : t(art + '2', v);
@@ -245,7 +247,7 @@ input::placeholder{color:var(--grau)}
       '<div class="darts">' + [0, 1, 2].map(k => '<section class="' + (k === Math.min(3, aufn) - 1 ? 'an' : '') + '">' + [0, 1, 2].map(i => b.w[k * 3 + i]).map(d => !d ? '<div></div>' : !d[0] ? '<div class="grau" title="' + t('fehlt') + '">?</div>' :
         '<div class="' + ['', b.genau ? '' : 'h', 't'][wie(z, d[0])] + '">' + esc(feld(d[0])) + (ein === 'treffer' ? '' : '<small>+' + d[1] + '</small>') + '</div>').join('') + '</section>').join('') + '</div>' +
       '<div class="spieler' + eng(sp) + '">' + sp.map((p, i) => '<div class="sp' + (i === a.am_zug ? ' an' : '') + '"><div class="n"><span>' + esc(p.name) + '</span><span class="st">' + p.smart.summe + ' ★</span></div><div class="r">' +
-        Array.from({ length: p.smart.von }, (_, k) => '<i class="' + (k < p.smart.sterne.length ? 's' + p.smart.sterne[k] : '') + '"></i>').join('') + '</div>' + (p.smart.zuletzt ? '<div class="zu">' + t('zul', { z: kurz(p.smart.zuletzt.z), t: p.smart.zuletzt.t, d: p.smart.zuletzt.w.length, q: proz(p.smart.zuletzt.t, p.smart.zuletzt.w.length) }) + '</div>' : '') + '</div>').join('') + '</div>' + warnung() +
+        Array.from({ length: p.smart.von }, (_, k) => '<i class="' + (k < p.smart.sterne.length ? 's' + p.smart.sterne[k] : '') + '"></i>').join('') + '</div>' + (p.smart.zuletzt ? '<div class="zu">' + t('zul', { z: p.smart.zuletzt.z[0] === 'E' ? name(p.smart.zuletzt.z) : kurz(p.smart.zuletzt.z), t: p.smart.zuletzt.t, d: p.smart.zuletzt.w.length, q: proz(p.smart.zuletzt.t, p.smart.zuletzt.w.length) }) + '</div>' : '') + '</div>').join('') + '</div>' + warnung() +
       '<div class="kn"><button id="zurueck" data-a="zurueck">' + t('zurueck') + '</button><button id="weiter" data-a="weiter">' + t('weiter') + '</button><button class="ab" id="ende" data-a="ende">' + t(sicher ? 'sicher' : 'abbruch') + '</button></div>');
   }
 
@@ -256,14 +258,14 @@ input::placeholder{color:var(--grau)}
     return teile.length ? '<p>' + S.richtung.replace('{r}', teile.join(S.und)) + '</p>' : '';
   }
   function zeile(z) {
-    const s = z.z[0] === 'S' || z.genau, u = z.vorher == null ? null : z.p / z.d - z.vorher, oben = [], unten = [];
+    const s = z.z[0] === 'S' || z.z[0] === 'E' || z.genau, u = z.vorher == null ? null : z.p / z.d - z.vorher, oben = [], unten = [];
     if (z.rekord) oben.push('<span class="rk">' + t('rk') + '</span>');
     if (u != null && s) oben.push('<span class="' + (u > .03 ? 'auf">▲ ' : 'grau">') + t('vor', { q: Math.round(z.vorher * 100) }) + '</span>');
     else if (u != null && (u > .03 || !z.rekord)) oben.push(u > .03 ? '<span class="auf">▲ ' + t('besser') + '</span>' : '<span class="grau">' + t(u < -.03 ? 'schlechter' : 'gleich') + '</span>');
     const ringe = z.z[0] === 'S' ? ['T', 'D'].filter(r => z.ringe[r]).map(r => t(r, { n: z.ringe[r] })) : [];
     if (ringe.length) unten.push(t('davon', { x: ringe.join(', ') }));
     if (z.oft) unten.push(z.oft[0] === '25' ? t('oftb', { n: z.oft[1] }) : t('oft', { n: z.oft[1], f: z.oft[0] }));
-    return '<tr><td>' + esc(kurz(z.z)) + '</td><td class="q">' + proz(z.t, z.d) + ' %</td><td>' + t('trf', { t: z.t, d: z.d }) + (s ? '' : t('pkt', { p: z.p })) + '</td><td>' + oben.join(' · ') + (oben.length && unten.length ? '<br>' : '') + '<span class="grau">' + unten.join(' · ') + '</span></td></tr>';
+    return '<tr><td>' + esc(z.z[0] === 'E' ? name(z.z) : kurz(z.z)) + '</td><td class="q">' + proz(z.t, z.d) + ' %</td><td>' + t('trf', { t: z.t, d: z.d }) + (s ? '' : t('pkt', { p: z.p })) + '</td><td>' + oben.join(' · ') + (oben.length && unten.length ? '<br>' : '') + '<span class="grau">' + unten.join(' · ') + '</span></td></tr>';
   }
   function stufen(l) {
     if (!l || !l.length) return '';
@@ -279,6 +281,85 @@ input::placeholder{color:var(--grau)}
       '</div>' + warnung() + '<div class="kn"><button class="los" id="nochmal" data-a="nochmal">' + t('nochmal') + '</button><button id="auswahl" data-a="auswahl">' + t('auswahl') + '</button><button class="ab" id="zurueck" data-a="zurueck">' + t('zurueck') + '</button></div></div>');
   }
 
+  /* ---------- celebrating: drawn over the board, never in the way of the next dart ---------- */
+  const feier = (() => {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), BR = 540, S = BR, C = 270, D = 5, TAU = Math.PI * 2;
+  c.id = 'feier'; c.hidden = true; c.setAttribute('aria-hidden', 'true'); document.body.append(c);
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),P=(t,a,b)=>cl((t-a)/(b-a)),out=p=>1-(1-p)**3,inn=p=>p*p*p;
+const back=p=>p<=0?0:p>=1?1:1+2.7*(p-1)**3+1.7*(p-1)**2, el=p=>p<=0?0:p>=1?1:2**(-10*p)*Math.sin((p*10-.75)*2.094)+1;
+function R(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function bg(a,b){const g=x.createRadialGradient(C,C,20,C,C,390);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,S,S)}
+function rays(t,col,n=14,al=.16,cy=C){x.save();x.translate(C,cy);x.rotate(t*TAU/(D*n)*3);x.globalAlpha=al;x.fillStyle=col;for(let i=0;i<n;i++){x.rotate(TAU/n);x.beginPath();x.moveTo(0,0);x.lineTo(-45,-560);x.lineTo(45,-560);x.fill()}x.restore()}
+function txt(s,X,Y,z,f,st='#000',sw=.12,font='Outfit,Roboto,"Segoe UI",sans-serif'){x.save();x.translate(X,Y);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.font=`900 ${z}px ${font}`;const mw=x.measureText(s).width+z*sw;if(mw>478){z*=478/mw;x.font=`900 ${z}px ${font}`}x.fillStyle='rgba(0,0,0,.45)';x.fillText(s,z*.04,z*.09);x.lineWidth=z*sw;x.strokeStyle=st;x.strokeText(s,0,0);if(Array.isArray(f)){const g=x.createLinearGradient(0,-z*.4,0,z*.4);f.forEach((k,i)=>g.addColorStop(i/(f.length-1),k));f=g}x.fillStyle=f;x.fillText(s,0,0);x.restore()}
+function pop(s,X,Y,z,f,p,st,rot=0){if(p<=0)return;x.save();x.translate(X,Y);const k=el(p);x.scale(k,k);x.rotate(rot);txt(s,0,0,z,f,st);x.restore()}
+function ring(X,Y,p,r,col,w=14){if(p<=0||p>=1)return;x.save();x.globalAlpha=1-p;x.strokeStyle=col;x.lineWidth=w*(1-p)+1;x.beginPath();x.arc(X,Y,r*out(p),0,TAU);x.stroke();x.restore()}
+function burst(t,t0,X,Y,n,cols,seed,sp=420,life=1.5,g=300,sz=5){const q=t-t0;if(q<0||q>life)return;const r=R(seed);x.save();for(let i=0;i<n;i++){const a=r()*TAU,v=sp*(.25+.75*r()),z=sz*(.5+r()),k=cols[i%cols.length],dr=(1-Math.exp(-2.2*q))/2.2;x.globalAlpha=cl(1.4*(1-q/life));x.fillStyle=k;x.beginPath();x.arc(X+Math.cos(a)*v*dr,Y+Math.sin(a)*v*dr+g*q*q/2,z*(1-.5*q/life),0,TAU);x.fill()}x.restore()}
+function conf(t,t0,n,seed,cols=['#ffd600','#ff3b5c','#2ee6a6','#3ba7ff','#fff','#c77dff']){const r=R(seed);x.save();for(let i=0;i<n;i++){const X=r()*S,v=150+r()*170,d=r()*1.8,w=7+r()*8,ph=r()*TAU,sp=3+r()*5,q=t-t0-d;const k=cols[i%cols.length];if(q<0)continue;const Y=-20+v*q;if(Y>S+20)continue;x.save();x.translate(X+Math.sin(q*2+ph)*22,Y);x.rotate(ph+q*sp);x.scale(1,Math.cos(q*sp*1.7+ph));x.fillStyle=k;x.fillRect(-w/2,-w/3,w,w*.66);x.restore()}x.restore()}
+function dart(X,Y,a,s=1,col='#ff3b5c'){x.save();x.translate(X,Y);x.rotate(a);x.scale(s,s);
+ x.fillStyle='#e8edf2';x.beginPath();x.moveTo(0,0);x.lineTo(-34,-2.5);x.lineTo(-34,2.5);x.fill();
+ let g=x.createLinearGradient(0,-8,0,8);g.addColorStop(0,'#fff4c0');g.addColorStop(.5,'#c9a227');g.addColorStop(1,'#6b5310');x.fillStyle=g;x.beginPath();x.roundRect(-92,-7,60,14,5);x.fill();x.fillStyle='rgba(0,0,0,.35)';for(let i=0;i<6;i++)x.fillRect(-84+i*8,-7,2.5,14);
+ x.fillStyle='#20242c';x.fillRect(-140,-3.5,50,7);x.fillStyle=col;x.beginPath();x.moveTo(-126,0);x.lineTo(-150,-26);x.lineTo(-190,-26);x.lineTo(-178,0);x.lineTo(-190,26);x.lineTo(-150,26);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.fillRect(-180,-1.5,54,3);x.restore()}
+function board(X,Y,r){x.save();x.translate(X,Y);x.fillStyle='#0b0c10';x.beginPath();x.arc(0,0,r*1.2,0,TAU);x.fill();const N=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+ for(let i=0;i<20;i++){const a=-Math.PI/2+(i-.5)*TAU/20,b=a+TAU/20,e=i%2==0;for(const[o,n,k]of[[1,.95,e?'#d62839':'#1c9c5b'],[.95,.63,e?'#17181d':'#efe3c4'],[.63,.58,e?'#d62839':'#1c9c5b'],[.58,.09,e?'#17181d':'#efe3c4']]){x.fillStyle=k;x.beginPath();x.arc(0,0,r*o,a,b);x.arc(0,0,r*n,b,a,true);x.fill()}
+  x.fillStyle='#fff';x.font=`700 ${r*.12}px Outfit,Roboto,sans-serif`;x.textAlign='center';x.textBaseline='middle';const m=a+TAU/40;x.fillText(N[i],Math.cos(m)*r*1.1,Math.sin(m)*r*1.1)}
+ x.fillStyle='#1c9c5b';x.beginPath();x.arc(0,0,r*.09,0,TAU);x.fill();x.fillStyle='#d62839';x.beginPath();x.arc(0,0,r*.045,0,TAU);x.fill();x.restore()}
+function fly(t,t0,X,Y,a,s,col){const p=P(t,t0-.22,t0);if(p<=0)return;const d=(1-inn(p))*520;const w=t>t0?Math.sin((t-t0)*45)*.06*Math.exp(-(t-t0)*7):0;dart(X-Math.cos(a)*d,Y-Math.sin(a)*d,a+w,s*(1+.8*(1-p)),col)}
+function shake(t,ts,A=12){let k=0;for(const u of ts)if(t>u)k+=Math.exp(-(t-u)*7);x.translate(Math.sin(t*83)*A*k,Math.cos(t*71)*A*k)}
+function flash(t,t0,col='#fff',d=.25){const p=P(t,t0,t0+d);if(t>=t0&&p<1){x.save();x.globalAlpha=.85*(1-p);x.fillStyle=col;x.fillRect(-40,-40,S+80,S+80);x.restore()}}
+function flames(t,h,seed){const r=R(seed);x.save();x.globalCompositeOperation='lighter';for(let i=0;i<90;i++){const X=r()*S,o=r(),k=1+Math.floor(r()*3),v=(o+t*k/D*2)%1,z=(34+r()*26)*(1-v);x.globalAlpha=.32*(1-v);x.fillStyle=v<.3?'#ffd23f':v<.6?'#ff7b1c':'#d81e2c';x.beginPath();x.arc(X+Math.sin(v*7+i)*14,S+20-v*h,z,0,TAU);x.fill()}x.restore()}
+function rocket(X,Y,t,s=1){x.save();x.translate(X,Y);x.scale(s,s);const f=1+.25*Math.sin(t*60);for(const[k,w,h]of[['#ff5a1c',26,90],['#ffd23f',15,58]]){x.fillStyle=k;x.beginPath();x.moveTo(-w,52);x.quadraticCurveTo(0,52+h*f*1.6,w,52);x.fill()}x.fillStyle='#ff3b5c';x.beginPath();x.moveTo(-32,10);x.lineTo(-62,66);x.lineTo(-26,50);x.moveTo(32,10);x.lineTo(62,66);x.lineTo(26,50);x.fill();const g=x.createLinearGradient(-36,0,36,0);g.addColorStop(0,'#fff');g.addColorStop(1,'#a9b8c9');x.fillStyle=g;x.beginPath();x.moveTo(0,-95);x.bezierCurveTo(46,-45,40,20,27,54);x.lineTo(-27,54);x.bezierCurveTo(-40,20,-46,-45,0,-95);x.fill();x.fillStyle='#ff3b5c';x.beginPath();x.moveTo(0,-95);x.quadraticCurveTo(24,-70,31,-48);x.lineTo(-31,-48);x.quadraticCurveTo(-24,-70,0,-95);x.fill();x.fillStyle='#1e6fb8';x.beginPath();x.arc(0,-15,14,0,TAU);x.fill();x.restore()}
+function fire(t,seed){bg('#1b0b45','#04020f');const r=R(seed);const H=['#ff3b5c','#ffd600','#2ee6a6','#3ba7ff','#c77dff','#ff9500'];for(let i=0;i<9;i++){const t0=.35+i*.42,X=70+r()*400,Y=70+r()*230,k=H[i%6];if(t<t0&&t>t0-.35){const p=P(t,t0-.35,t0);x.strokeStyle='#ffe9a8';x.lineWidth=3;x.beginPath();const y=S-(S-Y)*out(p);x.moveTo(X,y+36*(1-p)+6);x.lineTo(X,y);x.stroke()}burst(t,t0,X,Y,70,[k,k,'#fff'],i+40,480,1.35,130,4.5)}}
+function cup(t){const g=x.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#b87400');g.addColorStop(.3,'#fff2a8');g.addColorStop(.6,'#ffc400');g.addColorStop(1,'#a86200');x.strokeStyle='#e0a000';x.lineWidth=14;for(const s of[-1,1]){x.beginPath();x.ellipse(s*82,-70,36,42,0,0,TAU);x.stroke()}x.fillStyle=g;x.beginPath();x.moveTo(-88,-130);x.lineTo(88,-130);x.bezierCurveTo(84,-10,40,20,16,34);x.lineTo(16,72);x.lineTo(-16,72);x.lineTo(-16,34);x.bezierCurveTo(-40,20,-84,-10,-88,-130);x.fill();x.beginPath();x.ellipse(0,-130,88,14,0,0,TAU);x.fillStyle='#8a5200';x.fill();x.fillStyle=g;x.beginPath();x.roundRect(-52,70,104,22,5);x.fill();x.fillStyle='#3a2412';x.beginPath();x.roundRect(-70,92,140,36,6);x.fill();const p=(t%2.5)/.7;if(p<1){x.save();x.beginPath();x.moveTo(-88,-130);x.lineTo(88,-130);x.bezierCurveTo(84,-10,40,20,16,34);x.lineTo(-16,34);x.bezierCurveTo(-40,20,-84,-10,-88,-130);x.clip();x.globalAlpha=.6;x.fillStyle='#fff';x.translate(-140+p*280,0);x.rotate(.35);x.fillRect(-13,-190,26,330);x.restore()}}
+
+  const GOLD = ['#fff6c2', '#ffd600', '#ff9500'];
+  // one scene per result of a task, for a new level and for the end; s = big text, u = small text, t = seconds
+  const SZENE = {
+    3(t, s, u) { fire(t, 2); if (t > .5) flames(t, 260, 4); pop('★★★', C, 130, 110, GOLD, P(t, .3, 1.2), '#1b0b45'); pop(s, C, C + 10, 130, ['#fff', '#ffe680', '#ffb300'], P(t, .6, 1.5), '#1b0b45', -.04); pop(u, C, C + 130, 46, '#8ae6ff', P(t, 1.1, 2), '#1b0b45'); conf(t, .6, 80, 3); },
+    2(t, s, u) { bg('#14402b', '#030b07'); shake(t, [.35], 8); rays(t, '#2ee6a6', 14, .17); ring(C, C, P(t, .35, 1.1), 360, '#2ee6a6', 20); burst(t, .35, C, C, 70, ['#2ee6a6', '#fff', '#ffd600'], 9, 700, 1.4, 220, 6); pop('★★', C, 140, 110, GOLD, P(t, .2, 1.1), '#032015'); pop(s, C, C + 15, 130, ['#fff', '#b8ffe2', '#2ee6a6'], P(t, .4, 1.3), '#032015', .03); pop(u, C, C + 130, 46, '#ffd600', P(t, .9, 1.8), '#032015'); },
+    1(t, s, u) { bg('#06283d', '#02060c'); rays(t, '#29c5ff', 12, .1); board(C, C + 20, 165); fly(t, .7, C + 95, C - 160, 1.1, 1, '#ffd600'); if (t > 1.2) { x.fillStyle = 'rgba(0,0,0,' + .55 * P(t, 1.2, 1.6) + ')'; x.fillRect(0, 0, BR, BR); } pop('★', C, 140, 110, GOLD, P(t, 1.2, 2), '#02263d'); pop(s, C, C + 15, 140, ['#fff', '#8ae6ff', '#1e90ff'], P(t, 1.3, 2.2), '#02263d', -.04); pop(u, C, C + 130, 46, '#fff', P(t, 1.6, 2.4), '#02263d'); },
+    0(t, s, u) { const g = x.createLinearGradient(0, 0, 0, BR); g.addColorStop(0, '#ff8a3c'); g.addColorStop(.62, '#ffd38a'); g.addColorStop(.63, '#c98544'); g.addColorStop(1, '#7d4a1e'); x.fillStyle = g; x.fillRect(0, 0, BR, BR); x.fillStyle = '#fff0b8'; x.beginPath(); x.arc(C, 255, 70, 0, TAU); x.fill();
+      const p = t / D, X = -80 + p * 700, hop = Math.abs(Math.sin(p * TAU * 2.5)) * 70, r = R(8); x.fillStyle = 'rgba(60,30,10,.35)'; x.beginPath(); x.ellipse(X, 440, 50 - hop * .3, 9, 0, 0, TAU); x.fill(); x.save(); x.translate(X, 390 - hop); x.rotate(p * TAU * 3); x.strokeStyle = '#6b431c'; x.lineWidth = 3; for (let i = 0; i < 26; i++) { x.beginPath(); x.ellipse((r() - .5) * 16, (r() - .5) * 16, 20 + r() * 28, 14 + r() * 32, r() * TAU, 0, TAU); x.stroke(); } x.restore();
+      pop(s, C, 160, 90, ['#fff', '#ffe9c4'], P(t, .4, 1.4), '#5a2f10'); pop(u, C, 495, 42, '#fff', P(t, 1, 1.8), '#5a2f10'); },
+    rekord(t, s, u) { bg('#4a3200', '#0a0600'); rays(t, '#ffd600', 16, .3, 200); x.save(); x.translate(C, 190 + (1 - cl(el(P(t, .2, 1.3)))) * 380); x.scale(.85, .85); cup(t); x.restore(); conf(t, .6, 130, 23); burst(t, .9, C, 200, 80, ['#ffd600', '#fff', '#ff9500'], 29, 800, 1.5, 200, 6); pop(s, C, 368, 72, GOLD, P(t, .8, 1.7), '#3a1d00'); pop(u, C, 440, 34, '#fff', P(t, 1.2, 2), '#3a1d00'); },
+    stufe(t, s, u) { bg('#06283d', '#02060c'); const h = P(t, .1, 1.1), r = R(3); for (let i = 0; i < 26; i++) { const X = r() * BR, w = 2 + r() * 3, Y = ((r() + t * 1.6) % 1) * 700 - 80; x.strokeStyle = 'rgba(120,220,255,.5)'; x.lineWidth = w; x.beginPath(); x.moveTo(X, Y); x.lineTo(X, Y + 90); x.stroke(); } rocket(C, BR + 140 - out(h) * 500 + Math.sin(t * 40) * 2, t); pop(s, C, C + 80, 84, ['#fff', '#8ae6ff', '#1e90ff'], P(t, .6, 1.5), '#02263d', -.04); pop(u, C, C + 170, 50, '#ffd600', P(t, 1, 1.9), '#02263d'); }
+  };
+
+  let bild = 0;
+  const aus = () => { cancelAnimationFrame(bild); c.hidden = true; };
+  function an(szene, s, u, sekunden) {
+    aus();
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    // over the board; at the end, when it is hidden, in the middle of the page
+    const b = $('brett').getBoundingClientRect(), g = b.width || innerHeight * .9;
+    Object.assign(c.style, { width: g + 'px', height: g + 'px', left: (b.width ? b.left : (innerWidth - g) / 2) + 'px', top: (b.width ? b.top : (innerHeight - g) / 2) + 'px' });
+    c.width = c.height = Math.min(1080, Math.round(g)); c.hidden = false;
+    const ab = performance.now(), k = c.width / BR;
+    const malen = jetzt => {
+      const t = Math.max(0, (jetzt - ab) / 1000); if (t >= sekunden) return aus();
+      x.setTransform(k, 0, 0, k, 0, 0); x.globalAlpha = 1; x.save(); SZENE[szene](t, s, u); x.restore();
+      c.style.opacity = Math.min(1, (sekunden - t) * 3, t * 6); bild = requestAnimationFrame(malen);
+    };
+    bild = requestAnimationFrame(malen);
+  }
+  return { an, aus };
+  })();
+  let gefeiert = null, gesehen = null;
+  function feiern(a) {
+    const sp = a.spieler || [], w = sp[a.am_zug], ende = a.phase === 'beendet', b = !ende && w && w.smart ? w.smart.block : null, da = ((a.aufnahme || {}).darts || []).length;
+    let was = null;
+    if (a.art === 'smart' && ende) was = ['ende', a.id];
+    else if (b && a.aufnahme.fertig && b.s != null) was = ['aufgabe', a.id, a.am_zug, w.smart.nr, b.s];
+    else if (b && b.stufe && !b.stufe.startsWith('zurueck') && !b.a && !da) was = ['stufe', a.id, a.am_zug, w.smart.nr];
+    const k = String(was), neu = k !== gesehen, erstes = gesehen === null; gesehen = k;
+    if (!neu) return;
+    feier.aus();  // a dart, "Next" or "Undo": the board is free at once
+    if (!was || erstes || gefeiert === k) return;  // not after a reload, and not twice
+    gefeiert = k;
+    if (was[0] === 'ende') { if (sp.length > 1) feier.an('rekord', (sp[a.gewinner] || {}).name, t('f_sieg'), 4.5); else feier.an(3, t('ende1'), '', 4.5); }
+    else if (was[0] === 'stufe') feier.an('stufe', t('stufe'), name(b.z), 2.8);
+    else feier.an(b.rekord ? 'rekord' : b.s, t(b.rekord ? 'f_rekord' : 's' + b.s), name(b.z) + (b.w.length ? ': ' + proz(b.t, b.w.length) + ' %' : ''), 4);
+  }
+
   function zeichnen() {
     if (!D) return;
     S = String(D.sprache || 'de').startsWith('de') ? T.de : T.en;
@@ -290,6 +371,7 @@ input::placeholder{color:var(--grau)}
     if (smart && a.phase === 'laeuft') spielen();
     else if (smart && a.phase === 'beendet' && schluss !== a.id) ende();
     else start();
+    feiern(a);
   }
 
   /* ---------- buttons ---------- */

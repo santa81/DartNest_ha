@@ -295,8 +295,9 @@ class Spielleiter:
                 q = int(tag[5:]) if tag.startswith("raus:") else z["s"]
                 self._ereignis("eliminated", {"player": st["spieler"][q]["name"]})
         if z["c"]:
-            ansage = str(st.get("ansage") or "")
-            self._ereignis("match_won" if ansage.startswith("Spiel ") else "leg_won", {"player": name})
+            # nicht immer der, der zuletzt geworfen hat: Nach der letzten Runde gewinnt der beste Stand
+            was, _, sieger = str(st.get("ansage") or "").partition(" ")
+            self._ereignis("match_won" if was == "Spiel" else "leg_won", {"player": sieger or name})
 
     def _neu_rechnen(self, speichern: bool = True) -> None:
         sp = self.spiel

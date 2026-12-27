@@ -20,6 +20,9 @@ Scores are sent to the voice as words in the language of Home Assistant ("Einhun
 as digits: with "140!" the voice had to guess the language and sometimes said another number (1.23).
 When Home Assistant has speech-to-text, every score sound is listened to once: a sound that does not
 say its number is spoken again (right when it is made, and once for packs made before 1.23).
+
+One pack comes along (stimme/english.zip, 1.44.0.4): an English caller, a synthetic voice made with
+Kokoro (Apache 2.0). It is unpacked once in the background; a deleted pack does not come back.
 """
 
 from __future__ import annotations
@@ -35,6 +38,7 @@ import shutil
 import statistics
 from typing import Any
 import wave
+import zipfile
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
@@ -50,6 +54,9 @@ ORDNER = ("autodarts", "caller")
 SONG_ORDNER = ("autodarts", "walkon")
 ENDUNGEN = (".mp3", ".wav", ".ogg", ".m4a", ".flac")
 MEDIA_ANNOUNCE = 1048576  # MediaPlayerEntityFeature.MEDIA_ANNOUNCE
+PAKET = Path(__file__).parent / "stimme" / "english.zip"  # the pack that comes along
+PAKET_NAME = "DartNest English"
+PAKET_STAND = "1"  # count up when the zip has new sounds: they are added, existing files stay
 MIX = "_mix"  # joined announcements of a pack (cache)
 MIX_MAX = 300
 PAUSE = 6.5  # seconds between two sounds: Google AI allows 10 a minute
@@ -174,6 +181,9 @@ TEXTE = {
         "p_require": "You require", "p_leg": "Game shot, and the leg!", "p_set": "Game shot, and the set!",
         "p_match": "Game shot, and the match!", "p_nine": "A nine-darter!", "p_tournament": "wins the tournament!",
         "p_walk": "Ladies and gentlemen!",
+        "smart_0": "Shake it off!", "smart_1": "So close!", "smart_2": "Well done!", "smart_3": "Outstanding!",
+        "smart_rekord": "New personal best!", "smart_stufe": "Next level!",
+        "smart_single": "Single", "smart_double": "Double", "smart_treble": "Treble", "smart_bull": "Bullseye!",
     },
     "de": {
         "180": "Einhundertachtzig!", "bust": "Überworfen!", "rest": "{n}, du brauchst {r}",
@@ -185,6 +195,9 @@ TEXTE = {
         "p_require": "Du brauchst", "p_leg": "Game shot! Und das Leg!", "p_set": "Game shot! Und der Satz!",
         "p_match": "Game shot! Und das Spiel!", "p_nine": "Ein Neun-Darter!", "p_tournament": "gewinnt das Turnier!",
         "p_walk": "Meine Damen und Herren!",
+        "smart_0": "Abhaken, weiter!", "smart_1": "Fast!", "smart_2": "Geschafft!", "smart_3": "Überragend!",
+        "smart_rekord": "Neuer Rekord!", "smart_stufe": "Neue Stufe!",
+        "smart_single": "Single", "smart_double": "Doppel", "smart_treble": "Triple", "smart_bull": "Bull!",
     },
 }
 
@@ -564,6 +577,32 @@ def _pruefen(ordner: Path, reparieren: bool, ffmpeg: str = "ffmpeg") -> dict[str
     return bericht
 
 
+def _auspacken(zipdatei: Path, caller: Path, ffmpeg: str) -> bool:
+    """Unpack the pack that comes along, once per PAKET_STAND; files that exist already stay as they are."""
+    marke = caller / ".dartnest_english"
+    try:
+        if marke.read_text("utf-8").strip() == PAKET_STAND:
+            return False
+    except OSError:
+        pass
+    ordner = caller / PAKET_NAME
+    ordner.mkdir(parents=True, exist_ok=True)
+    da = _dateien(ordner)
+    with zipfile.ZipFile(zipdatei) as z:
+        for name in z.namelist():
+            key = Path(name).stem
+            if key in da:
+                continue
+            roh = ordner / f"{key}.neu.mp3"
+            roh.write_bytes(z.read(name))
+            if _zu_wav(ffmpeg, roh, ordner / f"{key}.wav"):  # joining needs WAV
+                roh.unlink()
+            else:
+                roh.replace(ordner / f"{key}.mp3")  # no ffmpeg: single sounds still play
+    marke.write_text(PAKET_STAND, "utf-8")
+    return True
+
+
 def _leer_weg(ordner: Path) -> None:
     """Remove a pack folder that got no sound (e.g. daily limit right away), so no empty pack shows up."""
     try:
@@ -614,6 +653,7 @@ class Ansager:
         self.pruefung: dict[str, Any] = {}
         self._ffmpeg_bin = "ffmpeg"
         self._erzeuger: asyncio.Task[None] | None = None
+        self._paket: asyncio.Task[None] | None = None
 
     @callback
     def hoeren(self, senden: Callable[[dict[str, Any]], None]) -> Callable[[], None]:
@@ -643,10 +683,18 @@ class Ansager:
         self._gehoert = (await self._gehoert_store.async_load()) or {}
         if self.werkstatt() is not self:
             return  # another board already continues unfinished packs
+        self._paket = self.hass.async_create_background_task(self._paket_auspacken(), "autodarts caller pack")
         if self._auftrag.get("pack"):
             self._wecken(120)  # continue a pack that was not finished before the restart
         elif await self.hass.async_add_executor_job(self._ungehoert):
             self._wecken(180)  # packs made before 1.23: listen to their score sounds once
+
+    async def _paket_auspacken(self) -> None:
+        try:
+            if await self.hass.async_add_executor_job(_auspacken, PAKET, self._basis.joinpath(*ORDNER), self._ffmpeg()):
+                await self._pack_lesen()
+        except (OSError, zipfile.BadZipFile):
+            _LOGGER.warning("Caller: the English pack could not be unpacked", exc_info=True)
 
     def werkstatt(self) -> Ansager:
         """The caller that makes and checks the shared sound packs (the first board's)."""
@@ -703,7 +751,7 @@ class Ansager:
             self._frei_wecker()
             self._frei_wecker = None
         self._wartet = None
-        alle = [t for t in [*self._aufgaben, self._einlauf, self._erzeuger, self._hoerprobe, self._vorlader] if t]
+        alle = [t for t in [*self._aufgaben, self._einlauf, self._erzeuger, self._hoerprobe, self._vorlader, self._paket] if t]
         for t in alle:
             t.cancel()
         await asyncio.gather(*alle, return_exceptions=True)
@@ -832,6 +880,8 @@ class Ansager:
                     return k, tx[k].format(n=e[k].get("player", name), v=e[k].get("victim", "")), []
         if "visit" not in e:
             return None
+        if st.get("art") == "smart":
+            return self._smart_ansage(st, tx)
         teile: list[str] = []
         keys: list[str] = []
         schluessel = ""
@@ -855,6 +905,30 @@ class Ansager:
                     schluessel = ""  # a single file would leave out the rest
         return (schluessel, ". ".join(teile), keys) if teile else None
 
+    def _smart_ansage(self, st: dict[str, Any], tx: dict[str, str], beginn: bool = False) -> tuple[str, str, list[str]] | None:
+        """Smart training: how a finished task went and what the next player aims at. No scores, they mean nothing here."""
+        spieler = st.get("spieler") or []
+        teile: list[str] = []
+        keys: list[str] = []
+        block = {} if beginn else spieler[st["am_zug"]]["smart"]["block"]
+        if self.einst["punkte"] and block.get("s") is not None:
+            k = "smart_rekord" if block["rekord"] else f"smart_{block['s']}"
+            teile.append(tx[k])
+            keys.append(k)
+        danach = st.get("danach")
+        wer = spieler[danach] if isinstance(danach, int) else {}
+        ziel = (wer.get("smart") or {}).get("kommt")
+        if self.einst["rest"] and ziel and not wer.get("bot"):
+            name = str(wer.get("name") or "")
+            if wer["smart"].get("kommt_stufe"):
+                teile.append(tx["smart_stufe"])
+                keys.append("smart_stufe")
+            ring = {"E": "smart_single", "D": "smart_double", "T": "smart_treble", "B": "smart_bull"}.get(ziel[0], "")
+            zahl = ziel[1:]
+            teile.append(f"{name}, " + " ".join(x for x in (tx[ring] if ring else "", zahl) if x))
+            keys += [x for x in (_slug(name), ring, zahl) if x]
+        return ("", " ".join(teile), keys) if teile else None
+
     async def _spielbeginn(self, daten: dict[str, Any]) -> None:
         """Walk-on songs of the players (each for some seconds), then "Game on"."""
         try:
@@ -873,6 +947,10 @@ class Ansager:
                     self._melden({"stop": True})
             if self.einst["game_on"]:
                 await self._sagen("game_on", self._t()["game_on"])
+            st = self._stand() or {}
+            if st.get("art") == "smart" and (erste := self._smart_ansage(st, self._t(), beginn=True)):
+                await asyncio.sleep(1.5 if self.einst["game_on"] else 0)
+                await self._sagen(*erste)
         except asyncio.CancelledError:
             pass
         except Exception:  # a speaker that does not answer must not break the game

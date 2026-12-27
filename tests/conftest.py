@@ -25,6 +25,13 @@ def auto_enable_custom_integrations(enable_custom_integrations):
     return
 
 
+@pytest.fixture(autouse=True)
+def ohne_paket(request, monkeypatch):
+    """The English caller pack is only unpacked in the test about it (300 sounds)."""
+    if "echtes_paket" not in request.keywords:
+        monkeypatch.setattr("custom_components.autodarts.ansager._auspacken", lambda *_: False)
+
+
 @pytest.fixture
 def mock_entry() -> MockConfigEntry:
     return MockConfigEntry(domain=DOMAIN, unique_id=DOMAIN, title="Autodarts Board", data={CONF_HOST: HOST, CONF_PORT: PORT})

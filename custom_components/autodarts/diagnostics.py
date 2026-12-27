@@ -9,9 +9,24 @@ from homeassistant.core import HomeAssistant
 
 from .const import CONF_HOST
 from .coordinator import DartsEntry
+from .spiel import Spielleiter
 
 # Address and host details identify the home network; the TV key opens the TV page.
 VERDECKT = {"hostname", "ip", "macAddress", "mac", "token", "url"}
+
+
+def _training(spiel: Spielleiter) -> dict[str, Any]:
+    """The smart trainings, to tune the difficulty: numbers only, players without their names."""
+    d = spiel.daten
+    ids = [s["id"] for s in d["spieler"]]
+    profile = [d.get("profil", {}).get(i, {}) for i in ids]
+    return {
+        "players": [{"player": n + 1, "trainings": [{k: x for k, x in s.items() if k != "id"} for s in p.get("smart") or []]}
+                    for n, p in enumerate(profile) if p.get("smart")],
+        # the throws of the running or last training, visit by visit
+        "last_visits": [[w.get("f") for w in a["d"]] for a in (spiel.spiel or {}).get("aufnahmen", [])]
+        if (spiel.spiel or {}).get("einstellungen", {}).get("spiel") == "smart" else [],
+    }
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: DartsEntry) -> dict[str, Any]:
@@ -35,6 +50,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: DartsEn
                 "finished_games": len(spiel.daten.get("verlauf") or []) if spiel else 0,
                 "running": bool(spiel and spiel.spiel),
             },
+            "smart_training": _training(spiel) if spiel else {},
         },
         VERDECKT,
     )

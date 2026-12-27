@@ -749,7 +749,8 @@ class SmartTraining(Art):
         self.gezeigt = [0] * self.n
 
     def ziel(self, p: int) -> str | None:
-        return None if self.fertig[p] else str(self.plan[p].block["z"])
+        # für Karten und Fernseher: nur das Single ist dort die ganze Zahl
+        return None if self.fertig[p] else str(self.plan[p].block["z"]).replace("E", "S")
 
     def visit_start(self, p: int) -> None:
         super().visit_start(p)
@@ -781,6 +782,9 @@ class SmartTraining(Art):
         # bleibt sichtbar, wenn die nächste Aufgabe schon dran ist
         vorige = [b for b in plan.bloecke if b["s"] is not None]
         aus["zuletzt"] = {k: vorige[-1][k] for k in ("z", "p", "t", "w")} if vorige else None
+        # für die Ansage: das Ziel, das als Nächstes neu dran ist
+        aus["kommt"] = plan.block["z"] if not self.fertig[p] and not plan.block["a"] else None
+        aus["kommt_stufe"] = bool(aus["kommt"] and (plan.block["stufe"] or "zurueck")[:6] != "zuruec")
         if self.fertig[p]:
             aus |= {"ziele": plan.ziele(), "richtung": plan.richtung(), "tipp": plan.tipp(), "naechstes": plan.naechstes_mal()}
         return {"smart": aus}
@@ -1430,6 +1434,8 @@ def auswerten(spiel: dict[str, Any]) -> dict[str, Any]:
             aktuell = None
 
     am_zug = gewinner if gewinner is not None else (leg_gewinner if leg_gewinner is not None else reihe[zug % n])
+    # wer nach den gezogenen Darts dran ist
+    danach = None if gewinner is not None or leg_gewinner is not None else am_zug if aktuell is None or not aktuell["fertig"] else reihe[naechster(zug + 1) % n]
     if aktuell is None:
         art.visit_start(am_zug)
         aktuell = {"darts": [], "summe": 0, "bust": False, "checkout": False, "rest_vor": art.score[am_zug], "fertig": False}
@@ -1460,6 +1466,7 @@ def auswerten(spiel: dict[str, Any]) -> dict[str, Any]:
         "verdeckt": [z in verdeckt for z in art_zahlen] if verdeckt and isinstance(art_zahlen, list) else None,
         "runden": art.runden,
         "am_zug": am_zug,
+        "danach": danach,
         "aufnahme": {**aktuell, "darts": [{"f": d["f"], "x": d.get("x"), "y": d.get("y"), "q": d.get("q")} for d in aktuell["darts"]]},
         "weg": weg,
         "ziel": art.ziel(am_zug) if laeuft else None,

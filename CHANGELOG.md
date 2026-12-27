@@ -3,6 +3,24 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.4
+
+- **English caller included.** The sound pack "DartNest English" comes along: scores, checkouts, game shot, smart training and about 100 first names, with a synthetic voice. Pick it under Caller, step 2.
+- **Smart training: fitting announcements.** No more scores after a visit. The caller says how a task went and who throws next at what.
+- **Smart training: celebrations.** Fireworks, cup, rocket and tumbleweed over the board, gone with the next dart.
+- **Smart training: smaller steps.** Between the whole number and its treble there is a new level where only the single counts, moving up takes more than one task, and the goals are a little lower.
+- **Fixed:** the caller and the lights named the player who threw last as the winner in games over a fixed number of rounds, not the one who won.
+- The diagnostics file has the smart trainings, without names.
+
+**Deutsch**
+
+- **Englischer Caller dabei.** Das Sound-Paket „DartNest English“ ist enthalten: Punkte, Checkouts, Game Shot, Smart-Training und rund 100 Vornamen, mit einer künstlichen Stimme. Auswählen unter Ansager, Schritt 2.
+- **Smart-Training: passende Ansagen.** Keine Punktzahlen mehr nach der Aufnahme. Der Ansager sagt, wie eine Aufgabe lief und wer als Nächstes worauf wirft.
+- **Smart-Training: Animationen.** Feuerwerk, Pokal, Rakete und Steppenläufer über der Scheibe, beim nächsten Dart wieder weg.
+- **Smart-Training: kleinere Schritte.** Zwischen der ganzen Zahl und ihrem Triple gibt es eine neue Stufe, in der nur das Single zählt, der Aufstieg braucht mehr als eine Aufgabe, und die Ziele sind etwas niedriger.
+- **Behoben:** Ansager und Lichter nannten bei Spielen über feste Runden den als Sieger, der zuletzt geworfen hat, nicht den Gewinner.
+- Die Diagnose-Datei enthält die Smart-Trainings, ohne Namen.
+
 ## 1.44.0.3
 
 - **Smart training: levels.** At first the rest of the number scores 1 point on trebles and doubles. Whoever hits 20 % of the trebles (or doubles) moves up: from then on only the treble (or double) itself counts. Below 10 % it goes back. Each player has their own levels, trebles and doubles separately.

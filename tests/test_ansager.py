@@ -720,3 +720,58 @@ async def test_nur_pack_und_neue_toene(hass: HomeAssistant, geladen, lautspreche
     # a test text is always spoken
     await a.testen("Hallo")
     assert lautsprecher["tts"]
+
+
+@pytest.mark.echtes_paket
+def test_englisches_paket(tmp_path) -> None:
+    """The pack that comes along has every sound, is joined from WAVs, and a deleted or changed one stays that way."""
+    caller = tmp_path / "caller"
+    eigen = caller / ansager_modul.PAKET_NAME
+    eigen.mkdir(parents=True)
+    (eigen / "26.mp3").write_bytes(b"mine")
+    with patch.object(ansager_modul, "_zu_wav", side_effect=lambda _f, q, z: z.write_bytes(q.read_bytes()) > 0):
+        assert ansager_modul._auspacken(ansager_modul.PAKET, caller, "ffmpeg")
+    da = ansager_modul._dateien(eigen)
+    soll = {str(p) for p in range(181) if p not in ansager_modul.UNMOEGLICH} | {"bust", "game_on", "require", "leg", "set", "match", "nine",
+            "tournament", "walk", "name_etienne", "name_linus"} | {k for k in ansager_modul.TEXTE["en"] if k.startswith("smart_")}
+    assert soll <= set(da) and not [k for k in da if k.endswith(".neu")]
+    assert (eigen / "26.mp3").read_bytes() == b"mine" and da["180"] == "180.wav"
+    ansager_modul.shutil.rmtree(eigen)
+    assert not ansager_modul._auspacken(ansager_modul.PAKET, caller, "ffmpeg") and not eigen.exists()
+    # without ffmpeg the sounds stay MP3
+    with patch.object(ansager_modul, "_zu_wav", return_value=False):
+        assert ansager_modul._auspacken(ansager_modul.PAKET, tmp_path / "b", "ffmpeg")
+    assert ansager_modul._dateien(tmp_path / "b" / ansager_modul.PAKET_NAME)["180"] == "180.mp3"
+
+
+async def test_paket_im_hintergrund(hass: HomeAssistant, geladen, caplog) -> None:
+    a = geladen.runtime_data.ansager
+    with patch.object(ansager_modul, "_auspacken", return_value=True), patch.object(a, "_pack_lesen") as lesen:
+        await a._paket_auspacken()
+        lesen.assert_awaited_once()
+    with patch.object(ansager_modul, "_auspacken", side_effect=OSError):
+        await a._paket_auspacken()
+    assert "could not be unpacked" in caplog.text
+
+
+def _smart(s=None, rekord=False, kommt=None, stufe=False, danach=1, bot=False) -> dict:
+    return {"art": "smart", "am_zug": 0, "danach": danach, "gewinner": None, "spieler": [
+        {"name": "Etienne", "smart": {"block": {"s": s, "rekord": rekord}, "kommt": None}},
+        {"name": "Linus", "bot": bot, "smart": {"block": {"s": None, "rekord": False}, "kommt": kommt, "kommt_stufe": stufe}}]}
+
+
+@pytest.mark.parametrize(("stand", "text", "keys"), [
+    (_smart(), None, None),  # in the middle of a task: nothing, above all no score
+    (_smart(3), "Outstanding!", ["smart_3"]),
+    (_smart(0, kommt="S20"), "Shake it off! Linus, 20", ["smart_0", "name_linus", "20"]),
+    (_smart(2, True, "T19", True), "New personal best! Next level! Linus, Treble 19", ["smart_rekord", "smart_stufe", "name_linus", "smart_treble", "19"]),
+    (_smart(kommt="E18"), "Linus, Single 18", ["name_linus", "smart_single", "18"]),
+    (_smart(kommt="D16"), "Linus, Double 16", ["name_linus", "smart_double", "16"]),
+    (_smart(kommt="B"), "Linus, Bullseye!", ["name_linus", "smart_bull"]),
+    (_smart(1, kommt="B", bot=True), "So close!", ["smart_1"]),
+    (_smart(1, danach=None), "So close!", ["smart_1"]),
+])
+async def test_smart_training(hass: HomeAssistant, geladen, stand, text, keys) -> None:
+    a = geladen.runtime_data.ansager
+    with patch.object(geladen.runtime_data.spiel, "stand", stand):
+        assert a.ansage([("visit", {"player": "Etienne", "score": 60})]) == (("", text, keys) if text else None)
