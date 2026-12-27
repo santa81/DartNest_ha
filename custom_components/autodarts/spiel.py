@@ -336,6 +336,8 @@ class Spielleiter:
             self._gesehen = 0
             if sp and sp["phase"] == "laeuft" and not self._ist_bot_dran():
                 self._aufnahme_schliessen(nur_wenn_darts=True)
+            elif sp and sp["phase"] == "beendet" and sp["aufnahmen"]:
+                sp["aufnahmen"][-1]["zu"] = True  # was jetzt noch kommt, gehört nicht mehr dazu
         geaendert = False
         # Board hat einen schon gezählten Dart nachträglich korrigiert
         for i in range(min(self._gesehen, anzahl, len(self._board_felder))):
@@ -378,8 +380,23 @@ class Spielleiter:
             return bool(self._werfer(sp, self.stand, self.stand["am_zug"]).get("bot"))
         return False
 
+    def _mitschreiben(self, dart: dict[str, Any]) -> bool:
+        """Smart-Training: Darts nach einem Checkout oder Bust zählen nicht, bleiben aber stehen.
+
+        War der Dart davor falsch erkannt, zählen sie mit, sobald er korrigiert ist."""
+        sp = self.spiel
+        if not sp or sp["einstellungen"].get("spiel") != "smart" or sp["phase"] not in ("laeuft", "beendet") or not self.stand or not sp["aufnahmen"]:
+            return False
+        aufn = sp["aufnahmen"][-1]
+        if aufn.get("zu") or not self.stand["aufnahme"]["fertig"] or not 0 < len(aufn["d"]) < 3 or self._ist_bot_dran():
+            return False
+        aufn["d"].append(dart)
+        return True
+
     def _dart_annehmen(self, dart: dict[str, Any], vom_board: bool) -> bool:
         sp = self.spiel
+        if vom_board and self._mitschreiben(dart):
+            return True
         if not sp or sp["phase"] not in ("bulloff", "laeuft"):
             return False
         if vom_board and self._ist_bot_dran():
@@ -862,14 +879,7 @@ class Spielleiter:
             self._neu_rechnen()
             return
         if sp["phase"] == "beendet":
-            sp["phase"] = "laeuft"
-            sp.pop("ende", None)
-            verlauf = self.daten.get("verlauf", [])
-            weg = next((i for i, v in enumerate(verlauf) if v.get("id") == sp["id"]), 0 if verlauf and "id" not in verlauf[0] else None)
-            if weg is not None:
-                self.daten["verlauf"] = verlauf[:weg] + verlauf[weg + 1:]
-            self._statistik_abziehen()
-            self._turnier_ergebnis(sp, None)
+            self._wieder_oeffnen()
         auf = sp["aufnahmen"]
         while auf and not auf[-1]["d"]:
             auf.pop()
@@ -882,6 +892,18 @@ class Spielleiter:
             sp["reihenfolge"] = list(range(len(sp["spieler"])))
             sp.pop("bulloff_sieger", None)
         self._neu_rechnen()
+
+    def _wieder_oeffnen(self) -> None:
+        """Ein beendetes Spiel geht weiter: Verlauf und Statistik ohne es."""
+        sp = self._laufend
+        sp["phase"] = "laeuft"
+        sp.pop("ende", None)
+        verlauf = self.daten.get("verlauf", [])
+        weg = next((i for i, v in enumerate(verlauf) if v.get("id") == sp["id"]), 0 if verlauf and "id" not in verlauf[0] else None)
+        if weg is not None:
+            self.daten["verlauf"] = verlauf[:weg] + verlauf[weg + 1:]
+        self._statistik_abziehen()
+        self._turnier_ergebnis(sp, None)
 
     def _statistik_abziehen(self) -> None:
         """Rückgängig nach Spielende: Gesamtstatistik wieder abziehen (Bestwerte bleiben)."""
@@ -916,7 +938,9 @@ class Spielleiter:
         if ort:
             feld = x01.feld_an(ort[0] * x01.R_D2, ort[1] * x01.R_D2)
         sp = self.spiel
-        if not sp or sp["phase"] not in ("laeuft", "bulloff"):
+        # ein Smart-Training lässt sich auch nach dem letzten Dart noch korrigieren
+        fertig = bool(sp and sp["phase"] == "beendet" and sp["einstellungen"].get("spiel") == "smart")
+        if not sp or (sp["phase"] not in ("laeuft", "bulloff") and not fertig):
             raise _fehler("no_game")
         feld = (feld or "").upper().strip()
         feld = {"25": "S25", "50": "D25", "BULL": "D25", "MISS": "M", "0": "M"}.get(feld, feld)
@@ -937,6 +961,8 @@ class Spielleiter:
             if aufnahme >= len(sp["aufnahmen"]):
                 raise _fehler("unknown_visit")
             aufn = sp["aufnahmen"][aufnahme]
+        if fertig:
+            self._wieder_oeffnen()
         neu = {"f": feld, "q": "hand"} | ({"x": _rund(ort[0]), "y": _rund(ort[1])} if ort else {})
         if not feld:
             if dart < len(aufn["d"]):

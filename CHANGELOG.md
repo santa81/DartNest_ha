@@ -3,6 +3,16 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.14
+
+- **Fixed: a checkout at the end of the smart training could not be corrected properly.** When a dart was wrongly seen as a checkout or a bust, the darts after it were lost and only one or two fields were left to correct. Now all three fields are always there, the later darts are kept and count as soon as the wrong one is corrected.
+- **Correct on the result screen.** If the last dart was wrong, you can still correct it there; the training goes on if it was not over after all.
+
+**Deutsch**
+
+- **Behoben: Der Checkout zum Schluss des Smart-Trainings ließ sich nicht richtig korrigieren.** Wurde ein Dart fälschlich als Checkout oder als überworfen gewertet, gingen die Darts danach verloren, und zum Korrigieren blieben nur ein oder zwei Felder. Jetzt sind immer alle drei Felder da, die späteren Darts bleiben erhalten und zählen, sobald der falsche korrigiert ist.
+- **Korrigieren auf der Ergebnisseite.** War der letzte Dart falsch, kannst du ihn dort noch ändern; das Training geht weiter, wenn es doch nicht zu Ende war.
+
 ## 1.44.0.13
 
 - **Board log in the diagnostics file.** It shows afterwards why a board hung: every change of its state, commands, light effects and, when "remove darts" takes long, the load of the board PC and what the cameras saw. It covers the last hours of play and survives a restart.

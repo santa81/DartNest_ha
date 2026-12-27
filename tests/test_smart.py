@@ -546,3 +546,47 @@ async def test_checkout_einstellung(hass: HomeAssistant, geladen) -> None:
     assert sp.spiel["einstellungen"]["abschluss"] is False and spielarten.auswerten(sp.spiel)["spieler"][0]["smart"]["von"] == 6
     await sp.starten([anna], {"spiel": "smart", "abschluss": True})
     assert spielarten.auswerten(sp.spiel)["spieler"][0]["smart"]["von"] == 7 and sp.daten["letzte"]["abschluss"] is True
+
+
+async def test_checkout_korrigieren(hass: HomeAssistant, geladen) -> None:
+    """A wrong bust or checkout: the darts after it are kept and count once it is corrected, also after the end."""
+    (anna,) = await _spieler(hass, "Anna")
+    sp = geladen.runtime_data.spiel
+    await sp.starten([anna], {"spiel": "smart", "runden": 2, "abschluss": True})
+    for _ in range(6):
+        _board(hass, geladen, ["S20", "S20", "S20"])
+        _board(hass, geladen, [])
+
+    def block() -> dict:
+        return sp.stand["spieler"][0]["smart"]["block"]
+
+    wert = block()["wert"]
+    # a bust that was none: two more darts are thrown
+    _board(hass, geladen, ["T20"])
+    assert block()["bust"] and sp.stand["aufnahme"]["fertig"]
+    _board(hass, geladen, ["T20", "S1", "M"])
+    assert block()["rest"] == wert and sp.stand["verlauf"][-1]["d"] == ["T20", "S1", "M"]
+    _board(hass, geladen, [])
+    i = sp.stand["verlauf"][-1]["i"]
+    await sp.wurf_aendern(i, 0, "S1")
+    assert block()["rest"] == wert - 2 and block()["a"] == 1
+    # a checkout that was none ends the training at once; the board sees the other darts still
+    rest = block()["rest"]
+    if rest % 2 or rest > 40:
+        falsch = x01.weg(rest, 3)
+    else:
+        falsch = [f"D{rest // 2}"]
+    _board(hass, geladen, falsch)
+    assert sp.spiel["phase"] == "beendet" and len(sp.daten["profil"][anna]["smart"]) == 1
+    if len(falsch) < 3:
+        _board(hass, geladen, [*falsch, "M"])
+        assert len(sp.stand["verlauf"][-1]["d"]) == len(falsch) + 1
+    _board(hass, geladen, [])
+    darts = len(sp.stand["verlauf"][-1]["d"])
+    _board(hass, geladen, ["S20"])  # somebody goes on throwing: not part of it
+    assert len(sp.stand["verlauf"][-1]["d"]) == darts
+    await sp.wurf_aendern(sp.stand["verlauf"][-1]["i"], len(falsch) - 1, "M")
+    assert sp.spiel["phase"] == "laeuft" and not block()["ok"] and block()["a"] == 2
+    assert not sp.daten["profil"][anna]["smart"] and not sp.daten["verlauf"]
+    await sp.wurf_aendern(sp.stand["verlauf"][-1]["i"], len(falsch) - 1, falsch[-1])
+    assert sp.spiel["phase"] == "beendet" and len(sp.daten["profil"][anna]["smart"]) == 1 and len(sp.daten["verlauf"]) == 1

@@ -403,6 +403,8 @@ input::placeholder{color:var(--grau)}
     const regel = sr ? t('schnell2') : b.genau ? t('genau', { r: t('r' + z[0]) }) : t(art + '2', v);
     // the visits of this task among the last visits of the player, for a click on a dart
     const eigen = (D.aufnahmen || []).filter(x => x.s === a.am_zug), nv = Math.ceil(b.w.length / 3), korZiel = (k, i) => { const x = eigen[eigen.length - nv + k]; return x ? x.i + ',' + i : ''; };
+    // a dart after a checkout or bust: it does not count, but it stays visible
+    const dort = (o, i) => o && (visit(+o.split(',')[0]).d[i] || '');
     // a new level is announced before the first dart and stays during the first visit
     const neu = b.stufe && aufn === 1 ? '<div class="stufe"><b>' + t(b.stufe.startsWith('zurueck') ? 'wieder' : 'stufe') + '</b>' + t('st_' + b.stufe, v) + (b.stufe === 'triple' ? '<br>' + regel + '.' : '') + '</div>' : '';
     const mitte = co ? auschecken(b, m, fertig) : fertig && b.s != null
@@ -412,7 +414,7 @@ input::placeholder{color:var(--grau)}
     seite('<div class="kopf"><div class="wer">' + esc(w.name) + '</div><div class="nr">' + t(co ? 'co' : b.grund) + '</div></div><div class="nr">' + t('nr', { n: m.nr, m: m.von, a: Math.min(3, aufn) }) + '</div>' + mitte +
       (co ? '<div class="fort"><div class="zahl"><span style="color:inherit">' + t('co_rest', { r: b.rest, w: b.wert }) + '</span></div><div class="balken' + (b.ok ? ' voll' : '') + '"><i style="width:' + (b.wert - b.rest) / b.wert * 100 + '%"></i></div></div>' :
       '<div class="fort"><div class="zahl">' + stand.replace(/^(\d+)(.*)$/, '<span style="color:inherit">$1<span>$2</span></span>') + quote(b.z, b) + '</div><div class="balken' + (b.p >= b.soll ? ' voll' : '') + '"><i style="width:' + Math.min(100, b.p / max * 100) + '%"></i><u style="left:' + b.soll / max * 100 + '%"></u></div></div>') +
-      (sr ? schnelldarts(b, aufn, fertig, korZiel) : '<div class="darts">' + [0, 1, 2].map(k => '<section class="' + (k === Math.min(3, aufn) - 1 ? 'an' : '') + '">' + [0, 1, 2].map(i => [b.w[k * 3 + i], korZiel(k, i)]).map(([d, o]) => !d || d[0] === '-' ? '<div></div>' : !d[0] ? '<button class="grau" title="' + t('fehlt') + '" data-kor="' + o + '">?</button>' :
+      (sr ? schnelldarts(b, aufn, fertig, korZiel) : '<div class="darts">' + [0, 1, 2].map(k => '<section class="' + (k === Math.min(3, aufn) - 1 ? 'an' : '') + '">' + [0, 1, 2].map(i => [b.w[k * 3 + i], korZiel(k, i)]).map(([d, o], i) => !d ? '<div></div>' : d[0] === '-' ? '<button class="grau" title="' + t('kor') + '" data-kor="' + o + '">' + (dort(o, i) ? esc(feld(dort(o, i))) : '–') + '</button>' : !d[0] ? '<button class="grau" title="' + t('fehlt') + '" data-kor="' + o + '">?</button>' :
         '<button data-kor="' + o + '" title="' + t('kor') + '" class="' + (co ? d[1] ? 't' : '' : ['', b.genau ? '' : 'h', 't'][wie(z, d[0])]) + '">' + esc(feld(d[0])) + (ein === 'treffer' ? '' : '<small>+' + d[1] + '</small>') + '</button>').join('') + '</section>').join('') + '</div>') +
       '<div class="spieler' + eng(sp) + '">' + sp.map((p, i) => '<div class="sp' + (i === a.am_zug ? ' an' : '') + '"><div class="n"><span>' + esc(p.name) + '</span><span class="st">' + p.smart.summe + ' ★</span></div><div class="r">' +
         Array.from({ length: p.smart.von }, (_, k) => '<i class="' + (k < p.smart.sterne.length ? 's' + p.smart.sterne[k] : '') + '"></i>').join('') + '</div>' + (p.smart.zuletzt ? '<div class="zu">' + (p.smart.zuletzt.z === AUS ? t('co_zul', { w: p.smart.zuletzt.wert, e: t(p.smart.zuletzt.ok ? 'co_ja' : 'co_no') }) : t('zul', { z: p.smart.zuletzt.z[0] === 'E' ? name(p.smart.zuletzt.z) : kurz(p.smart.zuletzt.z), t: p.smart.zuletzt.t, d: p.smart.zuletzt.w.length, q: proz(p.smart.zuletzt.t, p.smart.zuletzt.w.length) })) + '</div>' : '') + '</div>').join('') + '</div>' + (meldung ? '<p class="warn">' + t(meldung) + '</p>' : '') + warnung() +
@@ -446,7 +448,7 @@ input::placeholder{color:var(--grau)}
   function korrigieren() {
     const z = visit(kor.i), sp = D.spiel.spieler || [], jetzt = zeiger ? feldAn(...zeiger) : z.d[kor.k];
     korBrett();
-    const reihen = (D.aufnahmen || []).slice(-3).reverse().map(v => '<div class="reihe"><span>' + esc((sp[v.s] || {}).name) + '</span><div class="darts"><section>' + [0, 1, 2].map(k => k > v.d.length ? '<div></div>' :
+    const reihen = (D.aufnahmen || []).slice(-3).reverse().map(v => '<div class="reihe"><span>' + esc((sp[v.s] || {}).name) + '</span><div class="darts"><section>' + [0, 1, 2].map(k =>
       '<button id="k' + v.i + '_' + k + '" data-kor="' + v.i + ',' + k + '" class="' + (v.i === kor.i && k === kor.k ? 'gew' : '') + '" aria-label="' + t('kor_dart', { n: k + 1 }) + '">' + (v.d[k] ? esc(feld(v.d[k])) : '+') + '</button>').join('') + '</section></div></div>').join('');
     seite('<div class="kor"><h1>' + t('kor') + '</h1>' + reihen + '<div class="gross">' + (jetzt ? jetzt === 'M' ? t('kor_dn') : esc(feld(jetzt)) : t('kor_neu')) + '</div><p>' + t('kor_wie') + '</p>' + (kor.ok ? '<p style="color:var(--gut);font-weight:700">' + t('kor_ok', { f: kor.ok === 'M' ? t('kor_dn') : feld(kor.ok) }) + '</p>' : '') + (meldung ? '<p class="warn">' + t(meldung) + '</p>' : '') + warnung() +
       '</div><div class="kn"><button id="kdn" data-a="kor_dn">' + t('kor_dn') + '</button>' + (z.d[kor.k] ? '<button id="kweg" data-a="kor_weg">' + t('kor_weg') + '</button>' : '') + '<button class="ab" id="kab" data-a="kor_ab" style="color:var(--txt)">' + t('kor_ab') + '</button></div>');
@@ -499,7 +501,7 @@ input::placeholder{color:var(--grau)}
     seite('<div class="ende"><h1>' + (sp.length > 1 ? t('gewinnt', { n: (sp[a.gewinner] || {}).name }) : t('ende1')) + '</h1><div class="spalten' + eng(sp) + '">' + sp.map(p => { const m = p.smart;
       return '<div class="sa"><h2><span>' + esc(p.name) + '</span><span class="st">' + m.summe + ' ★</span></h2>' + stufen(m.naechstes) + '<table>' + (m.ziele || []).map(zeile).join('') + auszeile(m.checkout) + '</table>' + richtung(m.richtung) +
         '<p>' + S.tipp.replace('{z}', name(m.tipp || 'S20')) + '</p>' + (m.neu && !p.bot ? '<p class="grau">' + t('erste') + '</p>' : '') + '</div>'; }).join('') +
-      '</div>' + warnung() + '<div class="kn"><button class="los" id="nochmal" data-a="nochmal">' + t('nochmal') + '</button><button id="auswahl" data-a="auswahl">' + t('auswahl') + '</button><button class="ab" id="zurueck" data-a="zurueck">' + t('zurueck') + '</button></div></div>');
+      '</div>' + warnung() + '<div class="kn"><button class="los" id="nochmal" data-a="nochmal">' + t('nochmal') + '</button><button id="kor" data-a="kor">' + t('kor_kn') + '</button><button id="auswahl" data-a="auswahl">' + t('auswahl') + '</button><button class="ab" id="zurueck" data-a="zurueck">' + t('zurueck') + '</button></div></div>');
   }
 
   /* ---------- celebrating: drawn over the board, never in the way of the next dart ---------- */
@@ -600,7 +602,7 @@ function cup(t){const g=x.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#b8
     $('app').classList.remove('fertig');
     kamera();
     // the next dart was thrown, or the game is over: back to the target
-    if (kor && (!smart || a.phase !== 'laeuft' || !visit(kor.i) || geworfen() > kor.n && !kor.sendet)) { kor = zeiger = null; }
+    if (kor && (!smart || !['laeuft', 'beendet'].includes(a.phase) || schluss === a.id || !visit(kor.i) || geworfen() > kor.n && !kor.sendet)) { kor = zeiger = null; }
     if (kor) return korrigieren();
     if (smart && a.phase === 'laeuft') spielen();
     else if (smart && a.phase === 'beendet' && schluss !== a.id) ende();
