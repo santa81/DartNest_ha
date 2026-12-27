@@ -12,7 +12,7 @@ anfangs einen Punkt; wer den Ring oft genug trifft, kommt in die Stufe "genau", 
 der Ring zählt. Sie gilt für alle Triple oder alle Doppel und wird nur beim Start eines Trainings
 gewechselt, damit sie am Ende des vorigen angekündigt werden kann. Gespeichert wird sie als "T20!".
 
-Schnellrunde: eine Aufgabe je Training, in der jeder Dart ein anderes Ziel hat, für alle Spieler dieselben. Jeder
+Schnellrunde: ein bis drei Aufgaben je Training, in denen jeder Dart ein anderes Ziel hat, für alle Spieler dieselben. Jeder
 Treffer zählt einen Punkt. Ihr Ziel heißt "schnell", die neun einzelnen stehen in `ziele`.
 """
 
@@ -86,6 +86,18 @@ def schnellziele(seed: str) -> list[str]:
     return aus
 
 
+def schnellrunden(bloecke: int, seed: str, mehrere: bool = True) -> dict[int, list[str]]:
+    """Welche Aufgaben (ab 0) Schnellrunden sind und ihre Ziele: kurz eine, normal zwei, lang drei.
+
+    `mehrere` ist nur bei Trainings aus, die mit einer einzigen Schnellrunde in der Mitte begonnen wurden."""
+    if bloecke < 4:
+        return {}
+    if not mehrere or bloecke < 6:
+        return {bloecke // 2: schnellziele(seed)}
+    stellen = (2, 4) if bloecke < 10 else (2, 5, 8)  # die letzte Aufgabe bleibt die Revanche
+    return {nr: schnellziele(f"{seed}:{i}" if i else seed) for i, nr in enumerate(stellen)}
+
+
 def stufe(werte: dict[str, list[float]], zahl: int) -> str:
     """Das Ziel auf eine Zahl: erst die ganze Zahl, dann nur ihr Single, dann ihr Triple."""
     for art in ("S", "E"):
@@ -141,7 +153,7 @@ def nachtragen(profil: dict[str, Any], spiel_id: str, smart: dict[str, Any], vor
 class Plan:
     """Wählt die Aufgaben eines Spielers und zählt mit."""
 
-    def __init__(self, grundlage: dict[str, Any] | None, bloecke: int, schnell: list[str] | None = None) -> None:
+    def __init__(self, grundlage: dict[str, Any] | None, bloecke: int, schnell: dict[int, list[str]] | None = None) -> None:
         b = grundlage or {}
         self.werte: dict[str, list[float]] = {z: list(w) for z, w in (b.get("werte") or {}).items()}
         self.letzte: dict[str, float] = b.get("letzte") or {}
@@ -152,8 +164,8 @@ class Plan:
         self.vorher: list[str] = b.get("genau") or []
         self.genau = [r for r in RINGE if ist_genau(self.ringe.get(r, [0.0, 0.0]), r in self.vorher)]
         self.von = bloecke
-        # erst wenn es etwas über den Spieler weiß, und nicht in ganz kurzen Trainings
-        self.schnell = schnell if schnell and not self.neu and bloecke >= 4 else None
+        # erst wenn es etwas über den Spieler weiß
+        self.schnell = schnell if schnell and not self.neu else {}
         self.bloecke: list[dict[str, Any]] = []
         self.falsch: dict[str, dict[str, int]] = {}
         self.dx: list[float] = []
@@ -176,7 +188,8 @@ class Plan:
         """Erwartete Punkte je Dart auf ein Ziel."""
         if z == SCHNELL:
             darts, pkt = self.werte.get(z, (0.0, 0.0))
-            annahme = sum(self._trefferquote(x) for x in self.schnell or []) / DARTS_JE_BLOCK
+            ziele = next(iter(self.schnell.values()), [])
+            annahme = sum(self._trefferquote(x) for x in ziele) / DARTS_JE_BLOCK
             return (VORWISSEN * annahme + pkt) / (VORWISSEN + darts)
         darts, pkt = self.werte.get(self._schluessel(z), (0.0, 0.0))
         annahme = ANNAHME[z[0]]
@@ -213,7 +226,7 @@ class Plan:
         nr = len(self.bloecke)
         if self.neu:
             return EINMESSEN[nr % len(EINMESSEN)], "einmessen"
-        if self.schnell and nr == self.von // 2:
+        if nr in self.schnell:
             return SCHNELL, SCHNELL
         if nr == self.von - 1 and nr >= 3:
             # zum Schluss noch einmal, was in diesem Training am schlechtesten lief
@@ -221,7 +234,7 @@ class Plan:
             offen = [b for b in self.bloecke[:-1] if b["z"] != SCHNELL and b["s"] < 3 and alle.count(b["z"][1:]) < 2]
             if offen:
                 return min(offen, key=lambda b: (b["s"], b["p"] / b["soll"]))["z"], "revanche"
-        art = ABLAUF[(nr - (bool(self.schnell) and nr > self.von // 2)) % len(ABLAUF)]
+        art = ABLAUF[(nr - sum(x < nr for x in self.schnell)) % len(ABLAUF)]
         if art == "bull":
             return "B", "bull"
         if art == "doppel":
@@ -252,7 +265,7 @@ class Plan:
         self.bloecke.append({"z": z, "genau": genau, "stufe": self._stufe(z), "grund": grund, "soll": soll, "drei": min(max(soll + 1, math.ceil(soll * 1.4)), hoechstens(z, genau)),
                              "p": 0, "t": 0, "a": 0, "s": None, "rekord": False, "w": []})
         if z == SCHNELL:
-            self.block["ziele"] = self.schnell
+            self.block["ziele"] = self.schnell[len(self.bloecke) - 1]
 
     # ---------- Würfe ----------
 

@@ -3,6 +3,18 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.9
+
+- **Your own board, live, in the smart training.** The button at the top left of the board switches from the drawn board to one of the board cameras. The image is straightened, the target glows on it and the real darts stay visible, also when a dart is corrected. If the board has no numbers of its own, for example because they are on the surround, DartNest notices and draws them around it; the button at the bottom left switches them on or off by hand. The page remembers both. The cameras can be seen only while a smart training runs and the board detects.
+- **More quick rounds.** Two in a normal training, three in a long one, each with its own targets.
+- **Eleven more names in the English caller:** Anne, Daggi, Hannes, Isi, Josef, Leonard, Maik, Patty, Petra, Ronny and Vallerie.
+
+**Deutsch**
+
+- **Dein eigenes Board live im Smart-Training.** Der Knopf oben links an der Scheibe wechselt von der gezeichneten Scheibe zu einer der Board-Kameras. Das Bild wird gerade gerückt, das Ziel leuchtet darauf, und die echten Darts bleiben sichtbar, auch beim Korrigieren. Hat das Board selbst keine Zahlen, etwa weil sie auf dem Surround stehen, merkt DartNest das und zeichnet sie rundherum. Der Knopf unten links schaltet sie von Hand an oder aus. Die Seite merkt sich beides. Die Kameras sind nur zu sehen, solange ein Smart-Training läuft und das Board erkennt.
+- **Mehr Schnellrunden.** Zwei im normalen Training, drei im langen, jede mit eigenen Zielen.
+- **Elf weitere Namen im englischen Ansager:** Anne, Daggi, Hannes, Isi, Josef, Leonard, Maik, Patty, Petra, Ronny und Vallerie.
+
 ## 1.44.0.8
 
 - **Quick round in the smart training.** Once per training, in the middle, every dart has a different target: seven numbers, a double and the bull, the same for all players. Every hit scores one, the stars are measured by what the player hits otherwise. The caller names the three targets before each visit. Not in the very first training of a player.

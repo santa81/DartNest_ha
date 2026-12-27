@@ -746,8 +746,9 @@ class SmartTraining(Art):
 
     def leg_start(self) -> None:
         super().leg_start()
-        # Trainings von vor der Schnellrunde haben sie nicht; sie sollen beim erneuten Durchrechnen gleich bleiben
-        schnell = smart.schnellziele(self.seed) if self.e.get("schnell") else None
+        # Ältere Trainings haben keine Schnellrunde oder nur eine (True); sie sollen beim erneuten Durchrechnen gleich bleiben
+        art = self.e.get("schnell")
+        schnell = smart.schnellrunden(self.bloecke, self.seed, art is not True) if art else None
         self.plan = [smart.Plan(g, self.bloecke, schnell) for g in self.grundlage]
         self.gezeigt = [0] * self.n
 

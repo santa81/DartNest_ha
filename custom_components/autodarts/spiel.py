@@ -667,7 +667,7 @@ class Spielleiter:
             einst["sets"] = 0
         if e["spiel"] == "smart":
             einst["legs"] = 1
-            einst["schnell"] = True
+            einst["schnell"] = "mehrere"
             for s in spieler:
                 if s.get("id"):
                     s["smart"] = smart.basis(self.daten.get("profil", {}).get(s["id"], {}))

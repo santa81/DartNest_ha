@@ -17,7 +17,26 @@ button:hover{background:#222734}
 button:focus-visible,input:focus-visible{outline:calc(var(--u)*.4) solid #fff;outline-offset:calc(var(--u)*.3)}
 button:disabled{opacity:.4;cursor:default}
 #app{height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--u)*3);padding:calc(var(--u)*2) calc(var(--u)*3) calc(var(--u)*2) calc(var(--u)*2)}
-#brett{height:calc(100vh - var(--u)*4);width:calc(100vh - var(--u)*4);max-width:56vw;max-height:56vw;align-self:center}
+#tafel{position:relative;align-self:center}
+#brett{position:relative;isolation:isolate;height:calc(100vh - var(--u)*4);width:calc(100vh - var(--u)*4);max-width:56vw;max-height:56vw}
+#bild{position:absolute;inset:0}
+/* the live camera image under the drawing; of the drawing only the target, the numbers and the darts stay */
+#lv{position:absolute;inset:0;overflow:hidden;clip-path:circle(49.8%);background:#0b0c10}
+#lv[hidden]{display:none}
+#lv img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;display:block}
+.kr{display:none}
+.kam .hg{display:none}.kam .f{fill:none}
+.kam .mitziel .f{fill:#000;opacity:.38}.kam .mitziel .f.halb{opacity:.12}
+.kam .mitziel .f.an{fill:var(--ziel);fill-opacity:.42;stroke:var(--ziel);stroke-width:2.4;opacity:1}
+.kam .z{display:none}.kam.zahlen .z,.kam .mitziel .z.an{display:inline}
+.kam.zahlen .kr{display:inline;fill:none;stroke:#0b0c10;stroke-opacity:.8;stroke-width:47}
+.kam .mitziel .z{opacity:.85}.kam .z.an{paint-order:stroke;stroke:#000;stroke-width:6px}
+.kam .pf circle,.kam .pf .t circle{fill:none;stroke:#fff;stroke-width:3}.kam .pf .t circle{stroke:var(--gut)}
+.kam .pf g.wahl circle{stroke:var(--ziel)}
+.kam .pf text{fill:#fff;paint-order:stroke;stroke:#000;stroke-width:4px;transform:translate(17px,-15px)}
+.ecke{position:absolute;left:0;font-size:calc(var(--u)*2);padding:calc(var(--u)*.8) calc(var(--u)*1.4)}
+.ecke[hidden]{display:none}
+#sicht{top:0}#ring{bottom:0}
 #brett svg{width:100%;height:100%;display:block;overflow:visible}
 #seite{min-width:0;min-height:0;display:flex;flex-direction:column}
 .grau{color:var(--grau)}
@@ -115,7 +134,7 @@ input{background:var(--karte);border:0;border-radius:calc(var(--u)*1.6);padding:
 input::placeholder{color:var(--grau)}
 
 /* result: over the whole width, the board has done its part */
-#app.fertig{grid-template-columns:minmax(0,1fr)}#app.fertig #brett{display:none}#app.fertig #seite{padding-left:calc(var(--u)*2)}
+#app.fertig{grid-template-columns:minmax(0,1fr)}#app.fertig #tafel{display:none}#app.fertig #seite{padding-left:calc(var(--u)*2)}
 .ende{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*2.4)}
 .spalten{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:calc(var(--u)*2.4)}
 .sa{background:var(--karte);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*2.4) calc(var(--u)*3);min-width:0;overflow:auto}
@@ -134,14 +153,14 @@ input::placeholder{color:var(--grau)}
 @media (max-aspect-ratio:1/1){
   :root{--u:min(.62vh,1.05vw)}
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-  #brett{width:min(94vw,46vh);height:min(94vw,46vh);max-width:none;max-height:none;justify-self:center}
+  #brett{width:min(94vw,46vh);height:min(94vw,46vh);max-width:none;max-height:none}#tafel{justify-self:center}
   .ziel b{font-size:calc(var(--u)*20)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="app"><div id="brett"></div><div id="seite" aria-live="polite"></div></div>
+<div id="app"><div id="tafel"><div id="brett"><div id="lv" hidden><img alt=""></div><div id="bild"></div></div><button class="ecke" id="sicht" hidden></button><button class="ecke" id="ring" hidden></button></div><div id="seite" aria-live="polite"></div></div>
 <script>
 (function () {
   'use strict';
@@ -156,7 +175,7 @@ input::placeholder{color:var(--grau)}
       genau: 'Nur {r} zählt', rT: 'das Triple', rD: 'das Doppel', stufe: 'Neue Stufe!', st_einzel: 'Die {n} triffst du sicher. Ab jetzt zählt bei ihr nur noch das Single.', f_sieg: 'gewinnt das Training!', f_gut: 'Stark!', kor: 'Dart korrigieren', kor_kn: 'Korrigieren', kor_wie: 'Klick auf der Scheibe genau dorthin, wo der Dart steckt.', kor_dn: 'Daneben', kor_weg: 'Dart entfernen', kor_ab: 'Fertig', kor_ok: 'Übernommen: {f}', kor_dart: 'Dart {n}', kor_neu: 'fehlt', f_von: '{n} von 3 drin', f_rekord: 'Neuer Rekord!', st_triple: 'Die {n} sitzt. Ab jetzt zielst du auf ihr Triple.', st_genauT: 'Ab jetzt zählen bei Triples nur noch echte Triple-Treffer.', st_genauD: 'Ab jetzt zählen bei Doppeln nur noch echte Doppel-Treffer.', st_zurueckT: 'Bei Triples zählt die restliche Zahl wieder 1 Punkt.', st_zurueckD: 'Bei Doppeln zählt die restliche Zahl wieder 1 Punkt.',
       wieder: 'Zurück zum Üben', nm: 'Ab dem nächsten Training:', nm_T: 'Neu dabei: {z}.', nm_genauT: 'Bei Triples zählen nur noch echte Triple-Treffer.', nm_genauD: 'Bei Doppeln zählen nur noch echte Doppel-Treffer.', nm_zurueckT: 'Bei Triples zählt die restliche Zahl wieder 1 Punkt.', nm_zurueckD: 'Bei Doppeln zählt die restliche Zahl wieder 1 Punkt.', besser: 'besser als letztes Mal', schlechter: 'letztes Mal lief es besser', gleich: 'wie letztes Mal', rk: 'Rekord', oft: '{n}× in der {f}', oftb: '{n}× am Bull',
       rechts: '{n} mm zu weit rechts', links: '{n} mm zu weit links', hoch: '{n} mm zu hoch', tief: '{n} mm zu tief', und: ' und ', richtung: 'Deine Darts landen im Schnitt <b>{r}</b>.', tipp: 'Als Nächstes lohnt sich: <b>{z}</b>.', erste: 'Dein Stand ist jetzt gespeichert. Ab dem nächsten Mal suche ich die Aufgaben für dich aus.',
-      nochmal: 'Noch ein Training', auswahl: 'Zur Auswahl', name_exists: 'Diesen Namen gibt es schon.', name_missing: 'Bitte einen Namen eingeben.', fehler: 'Das hat nicht geklappt.', bot: 'Bot' },
+      sicht0: 'Bild: gezeichnet', sicht: 'Bild: Kamera {n}', ring_auto: 'Zahlen: automatisch', ring_an: 'Zahlen: an', ring_aus: 'Zahlen: aus', nochmal: 'Noch ein Training', auswahl: 'Zur Auswahl', name_exists: 'Diesen Namen gibt es schon.', name_missing: 'Bitte einen Namen eingeben.', fehler: 'Das hat nicht geklappt.', bot: 'Bot' },
     en: { titel: 'Smart training', wer: 'Who is training?', lang: 'How long?', kurz: 'Short', normal: 'Normal', viel: 'Long', bloecke: '{n} tasks', los: 'Start training', neu: 'New player', dazu: 'Add',
       erstes: 'first time: calibration', trainings: '{n} trainings', training1: '1 training', laeuft: '“{m}” is running. Starting ends it.', nr: 'Task {n} of {m} · visit {a} of 3',
       ganz: 'Hit the {n}', ganz2: 'Single, double or treble counts', e: 'Single {n}', e2: 'Only the single counts, no double or treble', t: 'Treble {n}', t2: 'Treble 3 points, any other {n} 1 point', d: 'Double {n}', d2: 'Double 3 points, any other {n} 1 point', b: 'Bull', b2: 'Bullseye 3 points, the 25 2 points',
@@ -167,7 +186,7 @@ input::placeholder{color:var(--grau)}
       genau: 'Only {r} counts', rT: 'the treble', rD: 'the double', stufe: 'New level!', st_einzel: 'You hit the {n} reliably. From now on only its single counts.', f_sieg: 'wins the training!', f_gut: 'Great!', kor: 'Correct a dart', kor_kn: 'Correct', kor_wie: 'Click on the board exactly where the dart is.', kor_dn: 'Miss', kor_weg: 'Remove dart', kor_ab: 'Done', kor_ok: 'Saved: {f}', kor_dart: 'Dart {n}', kor_neu: 'missing', f_von: '{n} out of 3 in', f_rekord: 'New record!', st_triple: 'You have the {n}. From now on you aim at its treble.', st_genauT: 'From now on only real treble hits count on trebles.', st_genauD: 'From now on only real double hits count on doubles.', st_zurueckT: 'On trebles the rest of the number scores 1 point again.', st_zurueckD: 'On doubles the rest of the number scores 1 point again.',
       wieder: 'Back to practice', nm: 'From the next training on:', nm_T: 'New: {z}.', nm_genauT: 'Only real treble hits count on trebles.', nm_genauD: 'Only real double hits count on doubles.', nm_zurueckT: 'On trebles the rest of the number scores 1 point again.', nm_zurueckD: 'On doubles the rest of the number scores 1 point again.', besser: 'better than last time', schlechter: 'last time went better', gleich: 'same as last time', rk: 'Record', oft: '{n}× in the {f}', oftb: '{n}× at the bull',
       rechts: '{n} mm too far right', links: '{n} mm too far left', hoch: '{n} mm too high', tief: '{n} mm too low', und: ' and ', richtung: 'On average your darts land <b>{r}</b>.', tipp: 'Worth working on next: <b>{z}</b>.', erste: 'Your level is saved now. From next time on I pick the tasks for you.',
-      nochmal: 'Train again', auswahl: 'Back to selection', name_exists: 'This name exists already.', name_missing: 'Please enter a name.', fehler: 'That did not work.', bot: 'Bot' }
+      sicht0: 'View: drawn', sicht: 'View: camera {n}', ring_auto: 'Numbers: automatic', ring_an: 'Numbers: on', ring_aus: 'Numbers: off', nochmal: 'Train again', auswahl: 'Back to selection', name_exists: 'This name exists already.', name_missing: 'Please enter a name.', fehler: 'That did not work.', bot: 'Bot' }
   };
   let S = T.de, D = null, bloecke = 6, wahl = null, sicher = false, meldung = '', html = '', brettHtml = '', schluss = '', getrennt = false;
   const $ = id => document.getElementById(id), BASE = location.pathname.replace(/\/$/, '');
@@ -184,7 +203,7 @@ input::placeholder{color:var(--grau)}
     const kl = (n, r) => 'f' + (n !== zahl ? '' : ring === 'S' || ring === 'B' || ring === r || ring === 'E' && r === 'S' ? ' an' : genau || ring === 'E' ? '' : ' halb');
     const sek = (n, r, r1, r2, i, f) => { const w1 = i * 18 - 9, w2 = w1 + 18, [a, b] = PM(r2, w1), [c, d] = PM(r2, w2), [e, g] = PM(r1, w2), [h, j] = PM(r1, w1);
       return '<path class="' + kl(n, r) + '" fill="' + f + '" d="M' + f1(a) + ' ' + f1(b) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + f1(c) + ' ' + f1(d) + 'L' + f1(e) + ' ' + f1(g) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + f1(h) + ' ' + f1(j) + 'Z"/>'; };
-    let s = '<circle r="224" fill="#12141a"/>';
+    let s = '<circle class="hg" r="224" fill="#12141a"/><circle class="kr" r="198.5"/>';
     ORDER.forEach((n, i) => {
       const g = i % 2 === 0, e = g ? '#23252b' : '#e9dfc4', f = g ? '#c93636' : '#2f8a4a';
       s += sek(n, 'S', 15.9, 99, i, e) + sek(n, 'S', 107, 162, i, e) + sek(n, 'T', 99, 107, i, f) + sek(n, 'D', 162, 170, i, f);
@@ -216,7 +235,7 @@ input::placeholder{color:var(--grau)}
   function brett(ziel, darts, ruhig, genau, ziele) {
     const punkte = darts.map((d, i) => { const [x, y] = ort(d, i); return '<g class="' + (wie(ziele ? ziele[i] : ziel, d.f) === 2 ? 't ' : '') + (i === darts.length - 1 ? 'neu' : '') + '" transform="translate(' + f1(x) + ' ' + f1(y) + ')"><circle r="11.5"/><text>' + (i + 1) + '</text></g>'; }).join('');
     const neu = '<svg viewBox="-225 -225 450 450" aria-hidden="true"><g class="' + (ziel ? 'mitziel' : '') + (ruhig ? ' ruhig' : '') + '">' + scheibe(ziel, genau) + '</g><g class="pf">' + punkte + '</g></svg>';
-    if (neu !== brettHtml) { brettHtml = neu; $('brett').innerHTML = neu; }
+    if (neu !== brettHtml) { brettHtml = neu; $('bild').innerHTML = neu; }
   }
   function seite(neu) {
     if (neu === html) return;
@@ -230,6 +249,97 @@ input::placeholder{color:var(--grau)}
     if (getrennt) return '<p class="warn">' + t('weg') + '</p>';
     const b = D.board || {}; return b.online && b.laeuft ? '' : '<p class="warn">' + t(b.online ? 'steht' : 'aus') + '</p>';
   }
+
+  /* ---------- the own board: the straightened live image of a camera under the drawing ---------- */
+  // calibration: camera image (px) -> board (mm, centre 0, y down, 20 on top)
+  const RADIEN = [170, 162, 107, 99];
+  const mul3 = (a, b) => a.map(r => [0, 1, 2].map(j => r[0] * b[0][j] + r[1] * b[1][j] + r[2] * b[2][j]));
+  const homCache = new Map();
+  const entzerrung = kal => {
+    // least squares over all calibration points (4 rings × 20 + bull); once per calibration
+    if (!kal || !kal.ringe) return null;
+    const key = JSON.stringify(kal); if (homCache.has(key)) return homCache.get(key);
+    const src = [], dst = [];
+    kal.ringe.forEach((r, j) => (r || []).forEach((p, k) => { const w = (9 + 18 * k) * Math.PI / 180; src.push(p); dst.push([RADIEN[j] * Math.sin(w), -RADIEN[j] * Math.cos(w)]); }));
+    if (Array.isArray(kal.bull)) { src.push(kal.bull); dst.push([0, 0]); }
+    let H = null;
+    if (src.length >= 8) {
+      let mx = 0, my = 0, sd = 0; src.forEach(p => { mx += p[0]; my += p[1]; }); mx /= src.length; my /= src.length;
+      src.forEach(p => { sd += Math.hypot(p[0] - mx, p[1] - my); }); const sc = Math.SQRT2 * src.length / sd;
+      const M = Array.from({ length: 8 }, () => new Array(9).fill(0));
+      src.forEach((p, n) => {
+        const x = (p[0] - mx) * sc, y = (p[1] - my) * sc, u = dst[n][0] / 170, v = dst[n][1] / 170;
+        [[x, y, 1, 0, 0, 0, -u * x, -u * y, u], [0, 0, 0, x, y, 1, -v * x, -v * y, v]].forEach(r => { for (let i = 0; i < 8; i++) for (let j = 0; j < 9; j++) M[i][j] += r[i] * r[j]; });
+      });
+      let ok = true;
+      for (let i = 0; i < 8 && ok; i++) {
+        let m = i; for (let r = i + 1; r < 8; r++) if (Math.abs(M[r][i]) > Math.abs(M[m][i])) m = r;
+        [M[i], M[m]] = [M[m], M[i]]; if (Math.abs(M[i][i]) < 1e-12) { ok = false; break; }
+        for (let r = 0; r < 8; r++) if (r !== i) { const f = M[r][i] / M[i][i]; for (let j = i; j < 9; j++) M[r][j] -= f * M[i][j]; }
+      }
+      if (ok) { const hv = M.map((r, i) => r[8] / r[i]); H = mul3(mul3([[170, 0, 0], [0, 170, 0], [0, 0, 1]], [[hv[0], hv[1], hv[2]], [hv[3], hv[4], hv[5]], [hv[6], hv[7], 1]]), [[sc, 0, -sc * mx], [0, sc, -sc * my], [0, 0, 1]]); }
+    }
+    homCache.set(key, H); return H;
+  };
+  const merken = (k, v) => { try { if (v === undefined) return localStorage.getItem('dartnest-' + k); localStorage.setItem('dartnest-' + k, v); } catch (e) { /* not kept */ } return null; };
+  let sicht = merken('sicht') || '0', ring = merken('ring') || 'auto', kam = null, formAlt = '', eigene = null, stimmen = 0, kamWecker = 0;
+  const bildEl = $('lv').querySelector('img');
+  function kamera() {
+    const alle = (D && D.kameras) || {}, da = Object.keys(alle).filter(n => entzerrung(alle[n])), nr = da.includes(sicht) ? sicht : null;
+    if (nr !== kam) {
+      kam = nr; formAlt = ''; eigene = null; stimmen = 0; clearTimeout(kamWecker);
+      if (nr) bildEl.src = BASE + '/kamera/' + nr + '?t=' + Date.now(); else bildEl.removeAttribute('src');
+    }
+    $('lv').hidden = !nr; $('sicht').hidden = !da.length; $('ring').hidden = !nr;
+    $('sicht').textContent = nr ? t('sicht', { n: nr }) : t('sicht0'); $('ring').textContent = t('ring_' + ring);
+    $('brett').classList.toggle('kam', !!nr);
+    // until the image has been checked the numbers are shown: drawn twice is better than none
+    $('brett').classList.toggle('zahlen', !!nr && (ring === 'an' || ring === 'auto' && eigene !== true));
+    formen();
+  }
+  function formen() {
+    // map the camera image onto the straight board with matrix3d (only on size or calibration change)
+    const H = kam && entzerrung(D.kameras[kam]), g = $('brett').clientWidth;
+    if (!H || !g || !bildEl.naturalWidth) return;
+    const key = g + '|' + bildEl.naturalWidth + '|' + JSON.stringify(H); if (key === formAlt) return; formAlt = key;
+    const k = g / 450, M = mul3([[k, 0, g / 2], [0, k, g / 2], [0, 0, 1]], H);
+    bildEl.style.width = bildEl.naturalWidth + 'px'; bildEl.style.height = bildEl.naturalHeight + 'px';
+    bildEl.style.transform = 'matrix3d(' + [M[0][0], M[1][0], 0, M[2][0], M[0][1], M[1][1], 0, M[2][1], 0, 0, 1, 0, M[0][2], M[1][2], 0, M[2][2]].map(v => +v.toPrecision(9)).join(',') + ')';
+  }
+  const invers = m => { const [[a, b, c], [d, e, f], [g, h, i]] = m; return [[e * i - f * h, c * h - b * i, b * f - c * e], [f * g - d * i, a * i - c * g, c * d - a * f], [d * h - e * g, b * g - a * h, a * e - b * d]]; };
+  // Does the board itself carry numbers? They stand in the middle of a field, with plain ring between them.
+  // hell(x, y): brightness of the camera image at a point of the board (mm), null outside the image.
+  function hatZahlen(hell) {
+    const spanne = (mitte, breit) => {
+      const w = []; for (let r = 180; r <= 212; r += 2) for (let a = -breit; a <= breit; a += .75) { const h = hell(...PM(r, mitte + a)); if (h !== null) w.push(h); }
+      if (w.length < 60) return null; w.sort((a, b) => a - b); return w[Math.floor(w.length * .96)] - w[Math.floor(w.length * .4)];
+    };
+    let ja = 0, von = 0;
+    for (let i = 0; i < 20; i++) {
+      const zahl = spanne(i * 18, 4.5), l = spanne(i * 18 - 9, 2.2), r = spanne(i * 18 + 9, 2.2); if (zahl === null || l === null || r === null) continue;
+      von++; if (zahl > 40 && zahl > 2 * Math.min(l, r)) ja++;
+    }
+    return von >= 8 ? ja / von >= .6 : null;
+  }
+  function pruefen() {
+    // every few seconds; the first result counts at once, later ones only when two in a row say something else
+    const H = kam && entzerrung(D.kameras[kam]), b = bildEl.naturalWidth, h = bildEl.naturalHeight; if (!H || !b) return;
+    let px; const c = document.createElement('canvas'); c.width = b; c.height = h;
+    try { const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bildEl, 0, 0); px = x.getImageData(0, 0, b, h).data; } catch (e) { return; }
+    const M = invers(H), neu = hatZahlen((x, y) => { const w = M[2][0] * x + M[2][1] * y + M[2][2], u = Math.round((M[0][0] * x + M[0][1] * y + M[0][2]) / w), v = Math.round((M[1][0] * x + M[1][1] * y + M[1][2]) / w);
+      if (!(u >= 0 && v >= 0 && u < b && v < h)) return null; const i = (v * b + u) * 4; return px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11; });
+    if (neu === null || neu === eigene) { stimmen = 0; return; }
+    if (eigene === null || ++stimmen >= 2) { eigene = neu; stimmen = 0; kamera(); }
+  }
+  bildEl.addEventListener('load', () => { formen(); if (eigene === null) pruefen(); });
+  // the stream breaks off when Home Assistant restarts or the board hiccups: fetch it anew
+  bildEl.addEventListener('error', () => { clearTimeout(kamWecker); if (kam) kamWecker = setTimeout(() => { kam = null; kamera(); }, 3000); });
+  setInterval(pruefen, 10000);
+  window.addEventListener('resize', formen);
+  $('sicht').addEventListener('click', () => {
+    const n = ['0', ...Object.keys(D.kameras || {}).filter(k => entzerrung(D.kameras[k]))]; sicht = n[(n.indexOf(kam || '0') + 1) % n.length]; merken('sicht', sicht); kamera();
+  });
+  $('ring').addEventListener('click', () => { ring = { auto: 'an', an: 'aus', aus: 'auto' }[ring] || 'auto'; merken('ring', ring); kamera(); });
 
   /* ---------- the three screens ---------- */
   function start() {
@@ -302,8 +412,8 @@ input::placeholder{color:var(--grau)}
     const neu = '<svg class="greif" viewBox="-225 -225 450 450" aria-label="' + t('kor_wie') + '"><g>' + scheibe('', false) + '</g><g class="pf">' + s + '</g></svg>';
     if (neu === brettHtml) return;
     // while the pointer moves only the darts are drawn again
-    const pf = $('brett').querySelector('.greif .pf'); brettHtml = neu;
-    if (pf) pf.innerHTML = s; else $('brett').innerHTML = neu;
+    const pf = $('bild').querySelector('.greif .pf'); brettHtml = neu;
+    if (pf) pf.innerHTML = s; else $('bild').innerHTML = neu;
   }
   function korrigieren() {
     const z = visit(kor.i), sp = D.spiel.spieler || [], jetzt = zeiger ? feldAn(...zeiger) : z.d[kor.k];
@@ -435,7 +545,7 @@ function cup(t){const g=x.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#b8
     else if (b && a.aufnahme.fertig && b.s != null) was = ['aufgabe', a.id, a.am_zug, w.smart.nr, b.s];
     else if (b && a.aufnahme.fertig && w.smart.gut) was = ['gut', a.id, a.am_zug, w.smart.nr, b.a];
     else if (b && b.stufe && !b.stufe.startsWith('zurueck') && !b.a && !da) was = ['stufe', a.id, a.am_zug, w.smart.nr];
-    else if (b && b.z === SCHNELL && !b.a && !da) was = [SCHNELL, a.id, a.am_zug];
+    else if (b && b.z === SCHNELL && !b.a && !da) was = [SCHNELL, a.id, a.am_zug, w.smart.nr];
     const k = String(was), neu = k !== gesehen, erstes = gesehen === null; gesehen = k;
     if (!neu) return;
     feier.aus();  // a dart, "Next" or "Undo": the board is free at once
@@ -456,6 +566,7 @@ function cup(t){const g=x.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#b8
     // opened by the TV page: back to it as soon as there is no smart training to show
     if (location.hash === '#tv' && !smart) { if (quelle) quelle.close(); location.replace(BASE.replace(/\/training$/, '')); return; }
     $('app').classList.remove('fertig');
+    kamera();
     // the next dart was thrown, or the game is over: back to the target
     if (kor && (!smart || a.phase !== 'laeuft' || !visit(kor.i) || geworfen() > kor.n && !kor.sendet)) { kor = zeiger = null; }
     if (kor) return korrigieren();
