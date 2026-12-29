@@ -739,6 +739,10 @@ class SmartTraining(Art):
         self.bloecke = max(2, min(int(e.get("runden") or smart.BLOECKE_STANDARD), 12))
         self.gesamt = self.bloecke + bool(e.get("abschluss"))
         self.runden = self.gesamt * smart.AUFNAHMEN_JE_BLOCK
+        # Trainings von vor 1.44.0.17 haben für den Checkout drei Aufnahmen, danach geht es bis zum Treffer
+        self.auslauf = bool(e.get("abschluss") and e.get("auslauf"))
+        if self.auslauf:
+            self.runden = self.bloecke * smart.AUFNAHMEN_JE_BLOCK + smart.AUS_AUFNAHMEN
         self.grundlage: list[dict[str, Any] | None] = [None] * n
         self.seed = seed
 
@@ -752,7 +756,8 @@ class SmartTraining(Art):
         schnell = smart.schnellrunden(self.bloecke, self.seed, art is not True) if art else None
         andere = random.Random(f"{self.seed}:andere").sample(smart.ANDERE, len(smart.ANDERE)) if self.e.get("andere") else None
         ringe = bool(self.e.get("ringe"))
-        self.plan = [smart.Plan(g, self.bloecke, schnell, smart.checkout_wert(g, self.seed, ringe) if self.e.get("abschluss") else None, andere, ringe)
+        self.plan = [smart.Plan(g, self.bloecke, schnell, smart.checkout_wert(g, self.seed, ringe) if self.e.get("abschluss") else None, andere, ringe,
+                                self.seed if self.auslauf else None)
                      for g in self.grundlage]
         self.gezeigt = [0] * self.n
 
@@ -1493,6 +1498,10 @@ def auswerten(spiel: dict[str, Any]) -> dict[str, Any]:
     weg = sp[am_zug].get("weg") if laeuft else None
     verdeckt = getattr(art, "verdeckt", None) or set()
     art_zahlen = getattr(art, "zahlen", None)
+    if isinstance(art, SmartTraining):
+        # nicht bei den Spielern: Das ginge sonst mit jedem Dart durch die Attribute der Entität
+        for k, plan in enumerate(art.plan):
+            st[k]["wuerfe"] = plan.wuerfe
     return {
         "art": art_id,
         # verdeckte Zahlen (Hidden Cricket) verlassen die Auswertung nicht

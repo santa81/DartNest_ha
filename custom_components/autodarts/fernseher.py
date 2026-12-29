@@ -29,7 +29,7 @@ from homeassistant.helpers.http import HomeAssistantView
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.loader import async_get_integration
 
-from . import auswertung
+from . import auswertung, smart
 from .board import Stream
 from .clips import clip_antwort
 from .const import DOMAIN
@@ -533,6 +533,21 @@ class TrainingAktion(HomeAssistantView):
         return self.json({"ok": True})
 
 
+class TrainingStatistik(HomeAssistantView):
+    """Statistics of one player for the training page: hit rate and dart positions per number."""
+
+    url = TV_URL + "/{token}/training/statistik"
+    name = "autodarts:tv:training:statistik"
+    requires_auth = False
+
+    async def get(self, request: web.Request, token: str) -> web.Response:
+        f = _fernseher_fuer(request.app["hass"], token)
+        sid = request.query.get("spieler")
+        if f is None or not any(s["id"] == sid for s in f.spiel.daten["spieler"]):
+            return web.Response(status=404)
+        return self.json(smart.statistik(f.spiel.daten.get("profil", {}).get(sid, {})))
+
+
 class TvKamera(HomeAssistantView):
     """Live image of the chosen board camera for the page (only while the page may show it)."""
 
@@ -577,6 +592,7 @@ async def async_setup_tv(hass: HomeAssistant) -> None:
     hass.http.register_view(TrainingLive())
     hass.http.register_view(TrainingAktion())
     hass.http.register_view(TrainingKamera())
+    hass.http.register_view(TrainingStatistik())
     hass.http.register_view(TvOverlay(html))
     hass.http.register_view(TvEinzeln(html))
     hass.http.register_view(TvBoards())

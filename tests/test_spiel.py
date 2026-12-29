@@ -120,6 +120,8 @@ async def test_bull_off(hass: HomeAssistant, geladen) -> None:
     await _dienst(hass, "weiter")
     assert hass.states.get(SPIEL).state == "running"
     assert _attr(hass, "reihenfolge") == [0, 1]
+    # the result stays visible until the first dart
+    assert _attr(hass, "bulloff_sieger") == 0 and _attr(hass, "bulloff")[0]["dart"]["f"] == "D25"
     # undo with no visit yet: back to bull-off
     await _dienst(hass, "rueckgaengig")
     assert hass.states.get(SPIEL).state == "bull_off"

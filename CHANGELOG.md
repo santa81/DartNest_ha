@@ -3,6 +3,20 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.17
+
+- **Statistics with heat maps.** The smart training page has a **Statistics** button on the start and on the result screen: every number from 1 to 20 and the bull with its hit rate, what already goes well and what you practise. Tap a number to see where your darts land, what you hit instead and whether it got better lately. The rates include all trainings so far, the heat maps build up from this version on.
+- **Checkouts that belong to the training.** The finish at the end is now made of numbers and the double of the same training. You throw until the double is in (ten visits at most): 3 stars within two visits, 2 up to the fifth, then 1.
+- **A bull-off worth watching.** TV page and card show the middle of the board close up, with every dart in the colour of its player, the distance in mm and who is closest. The TV page shows who starts until the first dart is thrown.
+- The last 300 instead of 60 smart trainings of each player are kept.
+
+**Deutsch**
+
+- **Statistik mit Trefferbildern.** Auf der Seite des Smart-Trainings gibt es auf dem Start- und dem Ergebnisbild den Knopf **Statistik**: jede Zahl von 1 bis 20 und der Bull mit Trefferquote, was schon sitzt und was ihr übt. Tippe auf eine Zahl und du siehst, wo deine Darts landen, was du stattdessen triffst und ob es zuletzt besser lief. In den Quoten stecken alle bisherigen Trainings, die Trefferbilder entstehen ab dieser Version.
+- **Checkouts, die zum Training gehören.** Das Finish zum Schluss setzt sich jetzt aus Zahlen und dem Doppel desselben Trainings zusammen. Du wirfst, bis das Doppel sitzt (höchstens zehn Aufnahmen): 3 Sterne in zwei Aufnahmen, 2 bis zur fünften, danach 1.
+- **Ein Bull-Off zum Hinschauen.** Fernseher-Seite und Karte zeigen die Mitte der Scheibe ganz groß, mit jedem Dart in der Farbe seines Spielers, dem Abstand in mm und wer am nächsten dran ist. Auf der Fernseher-Seite steht bis zum ersten Dart, wer anfängt.
+- Von jedem Spieler werden jetzt die letzten 300 statt 60 Smart-Trainings aufgehoben.
+
 ## 1.44.0.16
 
 - **The bull has its turn again.** In short and normal smart trainings it no longer came up as a task of its own after the calibration. Now it alternates with the doubles from one training to the next.
