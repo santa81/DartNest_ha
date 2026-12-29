@@ -600,3 +600,43 @@ async def test_checkout_korrigieren(hass: HomeAssistant, geladen) -> None:
     assert not sp.daten["profil"][anna]["smart"] and not sp.daten["verlauf"]
     await sp.wurf_aendern(sp.stand["verlauf"][-1]["i"], len(falsch) - 1, falsch[-1])
     assert sp.spiel["phase"] == "beendet" and len(sp.daten["profil"][anna]["smart"]) == 1 and len(sp.daten["verlauf"]) == 1
+
+
+def _aufgaben(bloecke: int, ringe: dict, zuletzt: list[str], neu: bool = True) -> list[str]:
+    g = {"werte": {f"S{n}": [40.0, 16.0] for n in smart.ZAHLEN}, "ringe": ringe, "zuletzt": zuletzt}
+    plan = smart.Plan(g, bloecke, smart.schnellrunden(bloecke, "x"), andere=list(smart.ANDERE), ringe=neu)
+    while len(plan.bloecke) < bloecke:
+        plan.block["s"] = 2
+        plan._naechster()
+    return [b["z"] for b in plan.bloecke]
+
+
+def test_doppel_und_bull() -> None:
+    schwach, stark = {"D": [60.0, 3.0]}, {"D": [60.0, 24.0]}
+
+    def zahl(aufgaben: list[str]) -> tuple[int, int]:
+        return sum(z[0] == "D" for z in aufgaben), aufgaben.count("B")
+
+    for bloecke, ringe, ohne_bull, mit_bull in (
+        (4, schwach, (0, 1), (1, 0)), (4, stark, (0, 1), (1, 0)),
+        (6, schwach, (1, 1), (2, 0)), (6, stark, (0, 1), (1, 0)),
+    ):
+        assert zahl(_aufgaben(bloecke, ringe, ["S20", "D16"])) == ohne_bull
+        assert zahl(_aufgaben(bloecke, ringe, ["S20", "B"])) == mit_bull
+    lang = _aufgaben(10, schwach, ["S20", "D16"])
+    assert zahl(lang)[0] >= 2 and lang.count("B") == 1
+    # zwei Doppel in einem Training sind verschiedene
+    doppel = [z for z in _aufgaben(6, schwach, ["B"]) if z[0] == "D"]
+    assert len(set(doppel)) == 2
+    # ein Training von vor dem Update bleibt, wie es war
+    assert zahl(_aufgaben(6, schwach, ["S20", "D16"], neu=False)) == (1, 0)
+
+
+def test_checkout_nach_doppelquote() -> None:
+    def g(treffer: float, checkouts: list) -> dict:
+        return {"werte": {"S20": [60.0, 25.0]}, "ringe": {"D": [60.0, treffer]}, "checkouts": checkouts}
+
+    assert smart.checkout_bis(g(2, []), True) < smart.checkout_bis(g(9, []), True) < smart.checkout_bis(g(18, []), True) == smart.checkout_bis(g(18, []))
+    assert {smart.checkout_wert(g(2, []), str(i), True) for i in range(300)} == {16, 20, 24, 32, 36, 40}
+    # mit geschafften Checkouts geht es darüber hinaus
+    assert max(smart.checkout_wert(g(2, [[32, 1], [40, 1]]), str(i), True) for i in range(300)) > 40
