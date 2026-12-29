@@ -49,6 +49,8 @@ ANNAHME = {"S": 0.35, "E": 0.30, "T": 0.45, "D": 0.30, "B": 0.20}
 ABLAUF = ("schwach", "stark", "doppel", "schwach", "wenig", "bull", "schwach", "stark", "doppel")
 # mit `andere`: mehr verschiedene Zahlen, auch 1 bis 14, und die Revanche nur im langen Training
 ABLAUF_BUNT = ("schwach", "andere", "doppel", "stark", "andere", "bull", "schwach", "andere", "doppel")
+# mit `ringe`: "ring" ist ein Doppel oder der Bull, "ring2" bei Schwäche auf Doppel eins von beiden, sonst eine starke Zahl
+ABLAUF_RINGE = ("schwach", "andere", "ring", "ring2", "andere", "bull", "schwach", "andere", "doppel")
 ANDERE = tuple(range(1, 15))
 REVANCHE_AB = 8  # Aufgaben
 ABWECHSLUNG = 100  # so viele geübte Darts lassen eine Zahl bei der Auswahl doppelt so stark aussehen
@@ -56,6 +58,7 @@ SCHNELL = "schnell"
 AUS = "aus"
 AUS_BREITE = 25  # so weit liegen das kleinste und das größte mögliche Finish auseinander
 AUS_GRENZEN = (32, 170)
+AUS_DIREKT = 40  # wer kaum Doppel trifft, bekommt bis hier nur Finishes, die mit einem Dart ausgehen
 MAX_ABWEICHUNG = 90.0  # mm; weiter weg war es ein Ausrutscher und keine Richtung
 
 
@@ -125,12 +128,21 @@ def ist_genau(ring: list[float], vorher: bool) -> bool:
     return darts >= GENAU_DARTS and treffer / darts >= GENAU_AB
 
 
-def checkout_bis(grundlage: dict[str, Any] | None) -> int:
-    """Das höchste Finish, das dieser Spieler zum Schluss bekommt."""
+def doppelquote(ringe: dict[str, list[float]]) -> float:
+    """Wie oft dieser Spieler ein gefordertes Doppel wirklich trifft."""
+    darts, treffer = ringe.get("D", (0.0, 0.0))
+    return (VORWISSEN * GENAU_BIS + treffer) / (VORWISSEN + darts)
+
+
+def checkout_bis(grundlage: dict[str, Any] | None, ringe: bool = False) -> int:
+    """Das höchste Finish, das dieser Spieler zum Schluss bekommt; mit `ringe` zählt dafür auch die Quote auf Doppel."""
     b = grundlage or {}
     zahlen = [w for z, w in (b.get("werte") or {}).items() if z[0] == "S"]
     quote = (VORWISSEN * ANNAHME["S"] + sum(p for _, p in zahlen)) / (VORWISSEN + sum(d for d, _ in zahlen))
-    bis = max(AUS_GRENZEN[0], 20 + 60 * quote)
+    bis = 20 + 60 * quote
+    if ringe:
+        bis *= 0.5 + 0.5 * min(1.0, doppelquote(b.get("ringe") or {}) / GENAU_AB)
+    bis = max(AUS_GRENZEN[0], bis)
     for _, aufnahmen in b.get("checkouts") or []:
         # leicht geschafft: ein größerer Schritt
         bis += (12 if aufnahmen < 3 else 8) if aufnahmen else -5
@@ -138,10 +150,12 @@ def checkout_bis(grundlage: dict[str, Any] | None) -> int:
     return round(bis)
 
 
-def checkout_wert(grundlage: dict[str, Any] | None, seed: str) -> int:
+def checkout_wert(grundlage: dict[str, Any] | None, seed: str, ringe: bool = False) -> int:
     """Ein zufälliges Finish aus dem Bereich des Spielers. Gleich starke Spieler bekommen dasselbe."""
-    bis = checkout_bis(grundlage)
+    bis = checkout_bis(grundlage, ringe)
     moeglich = [w for w in range(max(2, bis - AUS_BREITE), bis + 1) if x01.weg(w, 3)]
+    if ringe and bis <= AUS_DIREKT and doppelquote((grundlage or {}).get("ringe") or {}) < GENAU_BIS:
+        moeglich = sorted(2 * int(d[1:]) for d in DOPPEL)  # die Doppel, die auch geübt werden
     return moeglich[int(random.Random(f"{seed}:aus").random() * len(moeglich))]
 
 
@@ -188,7 +202,7 @@ class Plan:
     """Wählt die Aufgaben eines Spielers und zählt mit."""
 
     def __init__(self, grundlage: dict[str, Any] | None, bloecke: int, schnell: dict[int, list[str]] | None = None, checkout: int | None = None,
-                 andere: list[int] | None = None) -> None:
+                 andere: list[int] | None = None, ringe: bool = False) -> None:
         b = grundlage or {}
         self.werte: dict[str, list[float]] = {z: list(w) for z, w in (b.get("werte") or {}).items()}
         self.letzte: dict[str, float] = b.get("letzte") or {}
@@ -201,6 +215,8 @@ class Plan:
         self.von = bloecke
         self.andere = andere  # die Zahlen 1 bis 14 in der Reihenfolge, in der gleich selten geübte drankommen; None: Training von früher
         self.zuletzt = {z[1:] for z in b.get("zuletzt") or [] if z[0] in "SET" and z != SCHNELL} if andere else set()
+        self.mit_ringen = ringe  # False: Training von früher
+        self.bull_dran = "B" not in (b.get("zuletzt") or [])  # Bull und Doppel wechseln sich von Training zu Training ab
         self.checkout = checkout  # das Finish der zusätzlichen Aufgabe zum Schluss
         # erst wenn es etwas über den Spieler weiß
         self.schnell = schnell if schnell and not self.neu else {}
@@ -239,8 +255,7 @@ class Plan:
     def _trefferquote(self, z: str) -> float:
         """Für die Schnellrunde: Trefferquote auf irgendeine ganze Zahl, irgendein Doppel oder Bull und 25."""
         if z[0] == "D":
-            darts, treffer = self.ringe.get("D", (0.0, 0.0))
-            return (VORWISSEN * GENAU_BIS + treffer) / (VORWISSEN + darts)
+            return doppelquote(self.ringe)
         if z == "B":
             return self.quote("B") / 2
         zahlen = [w for x, w in self.werte.items() if x[0] == "S"]
@@ -279,8 +294,10 @@ class Plan:
             offen = [b for b in self.bloecke[:-1] if b["z"] != SCHNELL and b["s"] < 3 and alle.count(b["z"][1:]) < 2]
             if offen:
                 return min(offen, key=lambda b: (b["s"], b["p"] / b["soll"]))["z"], "revanche"
-        ablauf = ABLAUF_BUNT if self.andere else ABLAUF
+        ablauf = ABLAUF_RINGE if self.mit_ringen else ABLAUF_BUNT if self.andere else ABLAUF
         art = ablauf[(nr - sum(x < nr for x in self.schnell)) % len(ablauf)]
+        if art in ("ring", "ring2"):
+            art = self._ring(art)
         if art == "andere":
             # immer die ganze Zahl; min nimmt bei gleich selten geübten die erste
             return min(self._frei([f"S{n}" for n in self.andere or ANDERE]), key=self._geuebt), "andere"
@@ -295,6 +312,17 @@ class Plan:
             return min(ziele, key=self._geuebt), "wenig"
         # viel Geübtes tritt etwas zurück, sonst käme in jedem Training dieselbe Zahl
         return min(ziele, key=lambda z: self._staerke(z) * (1 + self._geuebt(z) / ABWECHSLUNG)), "schwach"
+
+    def _ring(self, platz: str) -> str:
+        """Doppel, Bull oder starke Zahl? Wer Doppel selten trifft, bekommt zwei solche Aufgaben, sonst eine."""
+        aufgaben = self.von - len(self.schnell)
+        schwach = doppelquote(self.ringe) < GENAU_AB
+        wechsel = "bull" if self.bull_dran else "doppel"
+        if aufgaben > ABLAUF_RINGE.index("bull"):  # lang: der Bull hat seinen eigenen Platz
+            wechsel = "doppel"
+        if platz == "ring2":
+            return wechsel if schwach else "stark"
+        return "doppel" if schwach and aufgaben > ABLAUF_RINGE.index("ring2") else wechsel
 
     def _stufe(self, z: str) -> str | None:
         """Was dem Spieler vor dieser Aufgabe zu sagen ist, weil ab jetzt anders gezählt wird."""

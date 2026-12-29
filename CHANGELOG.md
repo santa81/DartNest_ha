@@ -3,6 +3,18 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.16
+
+- **The bull has its turn again.** In short and normal smart trainings it no longer came up as a task of its own after the calibration. Now it alternates with the doubles from one training to the next.
+- **More doubles for those who need them.** If you hit fewer than one double in five, a normal training has two tasks for doubles or the bull instead of one, in place of the strong number.
+- **Checkouts that fit.** The finish at the end now also depends on how often you hit doubles. If you rarely do, it starts with finishes that take a single dart, such as 32 or 40.
+
+**Deutsch**
+
+- **Der Bull kommt wieder dran.** In kurzen und normalen Smart-Trainings gab es ihn nach dem Einmessen nicht mehr als eigene Aufgabe. Jetzt wechselt er sich von Training zu Training mit den Doppeln ab.
+- **Mehr Doppel für alle, die sie brauchen.** Wer weniger als jedes fünfte Doppel trifft, bekommt im normalen Training zwei Aufgaben auf Doppel oder Bull statt einer, dafür entfällt die starke Zahl.
+- **Passendere Checkouts.** Das Finish zum Schluss richtet sich jetzt auch danach, wie oft du Doppel triffst. Klappt das noch selten, fängt es mit Finishes an, die mit einem einzigen Dart ausgehen, zum Beispiel 32 oder 40.
+
 ## 1.44.0.15
 
 - **A dart fell out?** In the smart training choose it under **Correct** and tap **Fell out**: it does not count, and the extra miss that the board often sees in the falling dart is removed. The board log notes the moment.
