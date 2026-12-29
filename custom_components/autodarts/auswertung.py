@@ -85,7 +85,7 @@ def nachtragen(daten: dict[str, Any], spiel: dict[str, Any], stand: dict[str, An
         else:
             p["trend"] = [e for e in trend if e.get("id") != spiel["id"]]
         if art == "smart":
-            smart.nachtragen(p, spiel["id"], stand["spieler"][k]["smart"], vorzeichen, heute)
+            smart.nachtragen(p, spiel["id"], stand["spieler"][k]["smart"], vorzeichen, heute, stand["statistik"][k].get("wuerfe"))
         # direkter Vergleich: Sieger gegen jeden anderen angelegten Spieler
         if gewinner is not None and k != gewinner:
             g_id = spieler[gewinner].get("id")

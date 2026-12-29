@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
@@ -21,7 +22,7 @@ def _training(spiel: Spielleiter) -> dict[str, Any]:
     ids = [s["id"] for s in d["spieler"]]
     profile = [d.get("profil", {}).get(i, {}) for i in ids]
     return {
-        "players": [{"player": n + 1, "name": d["spieler"][n]["name"], "trainings": [{k: x for k, x in s.items() if k != "id"} for s in p.get("smart") or []]}
+        "players": [{"player": n + 1, "name": d["spieler"][n]["name"], "trainings": [{k: json.dumps(x, separators=(",", ":")) if k in ("w", "q") else x for k, x in s.items() if k != "id"} for s in p.get("smart") or []]}
                     for n, p in enumerate(profile) if p.get("smart")],
         # the throws of the running or last training, visit by visit
         "last_visits": [[w.get("f") for w in a["d"]] for a in (spiel.spiel or {}).get("aufnahmen", [])]

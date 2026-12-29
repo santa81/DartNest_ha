@@ -688,6 +688,7 @@ class Spielleiter:
             einst["schnell"] = "mehrere"
             einst["andere"] = True
             einst["ringe"] = True
+            einst["auslauf"] = True
             for s in spieler:
                 if s.get("id"):
                     s["smart"] = smart.basis(self.daten.get("profil", {}).get(s["id"], {}))
@@ -1072,7 +1073,9 @@ class Spielleiter:
         }
         if tur:
             a["turnier"] = tur
-        if sp["phase"] == "bulloff":
+        # nach dem Bull-Off steht das Ergebnis noch da, bis der erste Dart fliegt
+        entschieden = sp["phase"] == "laeuft" and sp.get("bulloff_sieger") is not None and not any(z["d"] or z.get("zu") for z in sp["aufnahmen"])
+        if sp["phase"] == "bulloff" or entschieden:
             k, w = len(sp["bulloff"]), self._bo_werfer(sp)
             liste = []
             for i, s in enumerate(sp["spieler"]):
@@ -1082,6 +1085,9 @@ class Spielleiter:
                               "werfer": s["team"][0]["name"] if s.get("team") else None,
                               "abstand": round(x01.bull_abstand(d) * 170) if d else None})
             a["bulloff"] = liste
+            if entschieden:
+                a["bulloff_sieger"] = sp["bulloff_sieger"]
+        if sp["phase"] == "bulloff":
             a["am_zug"] = w[min(k, len(w) - 1)]
             a["gleichstand"] = len(sp.get("bo_alt") or [])
             a["spieler"] = [{"name": s["name"], "bot": s.get("bot"), "rest": int(sp["einstellungen"]["startwert"]), "legs": 0, "sets": 0}

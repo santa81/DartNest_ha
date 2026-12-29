@@ -640,3 +640,86 @@ def test_checkout_nach_doppelquote() -> None:
     assert {smart.checkout_wert(g(2, []), str(i), True) for i in range(300)} == {16, 20, 24, 32, 36, 40}
     # mit geschafften Checkouts geht es darüber hinaus
     assert max(smart.checkout_wert(g(2, [[32, 1], [40, 1]]), str(i), True) for i in range(300)) > 40
+
+
+def _auslauf(seed: str, grundlage: dict | None = None) -> dict:
+    spiel = _bis_checkout()
+    spiel["id"] = seed
+    spiel["einstellungen"] |= {"schnell": "mehrere", "andere": True, "ringe": True, "auslauf": True}
+    for s in spiel["spieler"]:
+        s["smart"] = grundlage
+    return spiel
+
+
+@pytest.mark.parametrize("seed", [str(i) for i in range(25)])
+def test_checkout_aus_dem_training(seed: str) -> None:
+    """The finish is made of numbers and the double of this training, and the way leads over them."""
+    quote = (0.2, 0.45, 0.8)[int(seed) % 3]
+    b = {"werte": {"S20": [200, round(200 * quote)], "D20": [60, 12]}, "checkouts": []}
+    plan = smart.Plan(b, 6, smart.schnellrunden(6, seed), 40, list(smart.ANDERE), True, seed)
+    r = random.Random(seed)
+    for _ in range(18):
+        for _k in range(3):
+            plan.dart(r.choice(["S20", "S5", "M", "T19"]), {"x": 0.1, "y": 0.5})
+        plan.aufnahme_ende(True)
+    block = plan.block
+    assert block["z"] == "aus" and block["wert"] == sum(x01.wert(f)[0] for f in block["plan"]) and block["plan"][-1][0] == "D"
+    geuebt = {z[1:] for x in plan.bloecke[:-1] for z in (x["ziele"] if x["z"] == "schnell" else [x["z"]])}
+    assert {f[1:] for f in block["plan"]} <= geuebt | {d[1:] for d in smart.DOPPEL}
+    assert plan.weg(3) == block["plan"]
+    # following the way always ends with a checkout
+    for f in block["plan"]:
+        plan.checkout_dart(f)
+    assert plan.block["ok"]
+
+
+def test_checkout_bis_zum_treffer() -> None:
+    """Not over after three visits: it goes on until the double is hit, ten visits at most."""
+    spiel = _auslauf("a")
+    for _ in range(4):
+        _wirf(spiel, ["M", "M", "M"])
+        stand = _wirf(spiel, ["M", "M", "M"])
+    m = stand["spieler"][0]["smart"]
+    assert stand["gewinner"] is None and m["block"]["a"] == 4 and m["block"]["s"] is None
+    stand = _wirf(spiel, m["block"]["plan"])
+    assert stand["spieler"][0]["smart"]["block"]["s"] == 2  # the fifth visit
+    for _ in range(5):
+        assert stand["am_zug"] == 1 and stand["gewinner"] is None
+        stand = _wirf(spiel, ["M", "M", "M"])
+    stand = _wirf(spiel, ["M", "M", "M"])
+    assert stand["gewinner"] == 0 or stand["spieler"][1]["smart"]["checkout"]["a"] == 10
+    assert stand["gewinner"] is not None and stand["spieler"][1]["smart"]["checkout"]["s"] == 0
+
+
+def test_positionen_und_statistik() -> None:
+    """The positions are kept per target and make the heat map; the rate needs no positions."""
+    spiel = _auslauf("a", {"werte": {"S20": [200, 80]}, "checkouts": []})
+    for a in spiel["aufnahmen"]:
+        a["d"] = [{"f": "S20", "x": 0.01, "y": 0.7, "q": "board"}] * 3
+    stand = spielarten.auswerten(spiel)
+    wuerfe = stand["statistik"][0]["wuerfe"]
+    assert "wuerfe" not in json.dumps(stand["spieler"])
+    assert sum(len(v) for v in wuerfe["w"].values()) == 2 * 36 and sum(d for d, _ in wuerfe["q"].values()) in (9, 18)
+    profil: dict = {}
+    m = stand["spieler"][0]["smart"]
+    for i in range(smart.MAX_POSITIONEN + 1):
+        smart.nachtragen(profil, str(i), m, 1, HEUTE, wuerfe)
+    assert "w" not in profil["smart"][0] and "w" in profil["smart"][1]
+    smart.nachtragen(profil, "5", m, -1, HEUTE, wuerfe)
+    assert len(profil["smart"]) == smart.MAX_POSITIONEN
+    st = smart.statistik(profil)
+    zwanzig = next(z for z in st["zahlen"] if z["n"] == 20)
+    assert zwanzig["t"] == zwanzig["d"] > 0 and zwanzig["art"] == "gut" and zwanzig["orte"]["S"][:2] == [10, 700]
+    assert any(z["art"] == "ueben" for z in st["zahlen"]) and len(st["zahlen"]) == 21
+    leer = smart.statistik({})
+    assert leer["trainings"] == 0 and all(z["art"] == "wenig" for z in leer["zahlen"])
+
+
+async def test_statistik_seite(hass: HomeAssistant, mit_http, hass_client_no_auth) -> None:  # noqa: F811
+    (anna,) = await _spieler(hass, "Anna")
+    client = await hass_client_no_auth()
+    url = f"/autodarts/tv/{_token(hass)}/training/statistik?spieler="
+    r = await client.get(url + anna)
+    assert r.status == 200 and len((await r.json())["zahlen"]) == 21
+    assert (await client.get(url + "nobody")).status == 404
+    assert (await client.get(f"/autodarts/tv/wrong/training/statistik?spieler={anna}")).status == 404
