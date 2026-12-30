@@ -3,6 +3,16 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.22
+
+- **A treble in every quick round.** Each visit of a quick round now ends with something special: a double, the bull or a treble from T7 to T20. Only the treble itself counts.
+- **Fixed:** the gear for the settings is drawn evenly and sits in the corner without a box.
+
+**Deutsch**
+
+- **Ein Triple in jeder Schnellrunde.** Jede Aufnahme der Schnellrunde endet jetzt mit etwas Besonderem: einem Doppel, dem Bull oder einem Triple von T7 bis T20. Beim Triple zählt nur das Triple selbst.
+- **Behoben:** Das Zahnrad für die Einstellungen ist gleichmäßig gezeichnet und sitzt ohne Kasten in der Ecke.
+
 ## 1.44.0.21
 
 - **Trebles from 7 up.** The treble task now covers T7 to T20. T20, T19 and T18 still come up twice as often as the others. The statistics list the rate on each of them.

@@ -416,6 +416,9 @@ def test_schnellrunde() -> None:
         ziele = smart.schnellziele(str(seed))
         assert len(ziele) == 9 and len({z[1:] for z in ziele}) == 9 and ziele.count("B") == 1 and sum(z[0] == "D" for z in ziele) == 1
         assert all(z[0] == "S" for i, z in enumerate(ziele) if i % 3 != 2)
+        ziele = smart.schnellziele(str(seed), True)
+        assert len({z[1:] for z in ziele}) == 9 and sorted(z[0] for z in ziele[2::3]) == ["B", "D", "T"]
+        assert all(z[0] == "S" for i, z in enumerate(ziele) if i % 3 != 2) and next(z for z in ziele if z[0] == "T") in smart.TRIPLE
     spiel = _spiel([smart.basis(profil), smart.basis(profil), smart.basis({})])
     spiel["einstellungen"]["schnell"] = "mehrere"
     gesehen: list[list] = [[], [], []]
@@ -462,7 +465,7 @@ def test_schnellrunden_nach_laenge() -> None:
 async def test_schnellrunde_im_spiel(hass: HomeAssistant, geladen) -> None:
     (anna,) = await _spieler(hass, "Anna")
     await _dienst(hass, "spiel_starten", spieler=[anna], spiel="smart")
-    assert geladen.runtime_data.spiel.spiel["einstellungen"]["schnell"] == "mehrere"
+    assert geladen.runtime_data.spiel.spiel["einstellungen"]["schnell"] == "triple"
 
 
 def test_checkout_bereich() -> None:

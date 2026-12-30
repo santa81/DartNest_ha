@@ -100,31 +100,35 @@ def hoechstens(ziel: str, genau: bool = False) -> int:
     return DARTS_JE_BLOCK * (1 if genau or ziel == SCHNELL or ziel[0] in "SE" else 3)
 
 
-def schnellziele(seed: str) -> list[str]:
-    """Neun verschiedene Ziele: sieben ganze Zahlen (vier der hohen, drei andere), dazu je einmal am Ende einer Aufnahme ein Doppel und der Bull."""
+def schnellziele(seed: str, triple: bool = False) -> list[str]:
+    """Neun verschiedene Ziele: ganze Zahlen (hohe und andere), dazu am Ende je einer Aufnahme ein Doppel, der Bull und ein Triple.
+
+    `triple` ist nur bei Trainings von früher aus: Dann ist es eine ganze Zahl mehr."""
     zufall = random.Random(seed)
     doppel = zufall.choice(DOPPEL)
-    zahlen = zufall.sample([n for n in ZAHLEN if n != int(doppel[1:])], 4) + zufall.sample([n for n in range(1, 15) if n != int(doppel[1:])], 3)
+    ring = zufall.choice([t for t in TRIPLE + TRIPLE_WICHTIG if t[1:] != doppel[1:]]) if triple else ""
+    vergeben = {int(z[1:]) for z in (doppel, ring) if z}
+    zahlen = zufall.sample([n for n in ZAHLEN if n not in vergeben], 3 if triple else 4) + zufall.sample([n for n in range(1, 15) if n not in vergeben], 3)
     zufall.shuffle(zahlen)
     aus = [f"S{n}" for n in zahlen]
-    stellen = sorted(zufall.sample([2, 5, 8], 2))
-    besondere = [doppel, "B"]
+    stellen = [2, 5, 8] if triple else sorted(zufall.sample([2, 5, 8], 2))
+    besondere = [doppel, "B", *([ring] if ring else [])]
     zufall.shuffle(besondere)
     for stelle, ziel in zip(stellen, besondere, strict=True):
         aus.insert(stelle, ziel)
     return aus
 
 
-def schnellrunden(bloecke: int, seed: str, mehrere: bool = True) -> dict[int, list[str]]:
+def schnellrunden(bloecke: int, seed: str, mehrere: bool = True, triple: bool = False) -> dict[int, list[str]]:
     """Welche Aufgaben (ab 0) Schnellrunden sind und ihre Ziele: kurz eine, normal zwei, lang drei.
 
     `mehrere` ist nur bei Trainings aus, die mit einer einzigen Schnellrunde in der Mitte begonnen wurden."""
     if bloecke < 4:
         return {}
     if not mehrere or bloecke < 6:
-        return {bloecke // 2: schnellziele(seed)}
+        return {bloecke // 2: schnellziele(seed, triple)}
     stellen = (2, 4) if bloecke < 10 else (2, 5, 8)  # die letzte Aufgabe bleibt die Revanche
-    return {nr: schnellziele(f"{seed}:{i}" if i else seed) for i, nr in enumerate(stellen)}
+    return {nr: schnellziele(f"{seed}:{i}" if i else seed, triple) for i, nr in enumerate(stellen)}
 
 
 def stufe(werte: dict[str, list[float]], zahl: int) -> str:
@@ -321,7 +325,9 @@ class Plan:
         return (VORWISSEN * annahme + pkt) / (VORWISSEN + darts)
 
     def _trefferquote(self, z: str) -> float:
-        """Für die Schnellrunde: Trefferquote auf irgendeine ganze Zahl, irgendein Doppel oder Bull und 25."""
+        """Für die Schnellrunde: Trefferquote auf irgendeine ganze Zahl, irgendein Doppel oder Triple, Bull und 25."""
+        if z[0] == "T":
+            return self._triplequote()
         if z[0] == "D":
             return doppelquote(self.ringe)
         if z == "B":
