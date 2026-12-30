@@ -472,7 +472,7 @@ class Plan:
         """Bis 60 der übliche Weg: ein Single, dann D8, D16 oder D20. Kein Triple und kein dritter Dart, wo sie nicht nötig sind."""
         if not 16 < rest <= 60 or (rest <= AUS_DIREKT and rest % 2 == 0):
             return None
-        doppel = 8 if rest <= 32 else 16 if rest <= 52 else 20
+        doppel = 8 if rest <= 32 else 16 if rest <= 52 and rest != 47 else 20  # 47: 7 und Tops
         return [f"S{rest - 2 * doppel}", f"D{doppel}"]
 
     def _kurzer_weg(self, rest: int) -> list[str] | None:

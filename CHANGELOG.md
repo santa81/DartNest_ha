@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.25
+
+- **Checkout in the training:** 47 goes over 7 and D20.
+
+**Deutsch**
+
+- **Checkout im Training:** 47 geht über die 7 und D20.
+
 ## 1.44.0.24
 
 - **Checkout in the training: the usual way up to 60.** A single and a double are enough there, so 37 is now 5, D16 instead of 20, 1, D8. Trebles and a third dart are no longer suggested where they are not needed.
