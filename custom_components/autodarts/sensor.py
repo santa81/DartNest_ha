@@ -147,7 +147,7 @@ class _SpielBasis(SensorEntity):
 class SpielSensor(_SpielBasis):
     """Laufendes Spiel: Zustand = Phase, alles andere in Attributen (nicht im Verlauf gespeichert)."""
 
-    _unrecorded_attributes = frozenset({"quelle", "id", "phase", "modus", "einstellungen", "beginn", "ende", "bulloff", "am_zug",
+    _unrecorded_attributes = frozenset({"quelle", "id", "phase", "modus", "einstellungen", "beginn", "ende", "bulloff", "bulloff_ziehen", "am_zug",
                                         "aufnahme", "weg", "spieler", "gewinner", "leg_gewinner", "leg", "set", "ansage",
                                         "ansage_id", "reihenfolge", "bot_wirft", "aufnahmen", "verlauf",
                                         "art", "zahlen", "runden", "ziel", "turnier"})

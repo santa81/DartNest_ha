@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.23
+
+- **After the bull-off the game waits until the darts are pulled.** Until then no dart counts for the first visit, a bot waits too, and the board light stays on "remove darts". The TV page and the card say so; "Next" ends the waiting.
+
+**Deutsch**
+
+- **Nach dem Bull-Off wartet das Spiel, bis die Darts gezogen sind.** Bis dahin zählt kein Dart für die erste Aufnahme, auch ein Bot wartet, und das Brettlicht bleibt auf „Darts ziehen“. Die Fernseher-Seite und die Karte zeigen das an; „Weiter“ beendet das Warten.
+
 ## 1.44.0.22
 
 - **A treble in every quick round.** Each visit of a quick round now ends with something special: a double, the bull or a treble from T7 to T20. Only the treble itself counts.

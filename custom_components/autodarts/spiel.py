@@ -325,23 +325,27 @@ class Spielleiter:
     def board_aenderung(self) -> None:
         d = self.zustand.data or {}
         if d.get("verbindung") != "Online":
+            if self._bo_ziehen_ende():
+                self._neu_rechnen()  # ohne Board geht es von Hand weiter
             return
         self._wach_halten(d)
         wuerfe = d.get("wuerfe") or []
         anzahl = len(wuerfe)
         felder = [x01.feld_aus(w["zahl"], w["faktor"]) for w in wuerfe]
         sp = self.spiel
+        geaendert = bool((anzahl < self._gesehen or not anzahl) and self._bo_ziehen_ende())
         if anzahl < self._gesehen:
             # Darts gezogen: die Aufnahme ist vorbei
             self._gesehen = 0
-            if sp and sp["phase"] == "laeuft" and not self._ist_bot_dran():
+            if geaendert:
+                pass  # das waren die Darts vom Bull-Off, jetzt geht das Spiel los
+            elif sp and sp["phase"] == "laeuft" and not self._ist_bot_dran():
                 self._aufnahme_schliessen(nur_wenn_darts=True)
             elif sp and sp["phase"] == "beendet" and sp["aufnahmen"]:
                 sp["aufnahmen"][-1]["zu"] = True  # was jetzt noch kommt, gehört nicht mehr dazu
-        geaendert = False
         # Board hat einen schon gezählten Dart nachträglich korrigiert
         for i in range(min(self._gesehen, anzahl, len(self._board_felder))):
-            if felder[i] != self._board_felder[i] and sp and sp["phase"] == "laeuft":
+            if felder[i] != self._board_felder[i] and sp and sp["phase"] == "laeuft" and not sp.get("bo_ziehen"):
                 for dart in self._offene_aufnahme().get("d", []):
                     if dart.get("b") == i and dart.get("q") == "board":
                         dart["f"] = felder[i]
@@ -399,7 +403,7 @@ class Spielleiter:
             return True
         if not sp or sp["phase"] not in ("bulloff", "laeuft"):
             return False
-        if vom_board and self._ist_bot_dran():
+        if vom_board and (self._ist_bot_dran() or sp.get("bo_ziehen")):
             return False
         if sp["phase"] == "bulloff":
             sp["bulloff"].append(dart)
@@ -448,6 +452,12 @@ class Spielleiter:
         sp["bulloff_sieger"] = sieger
         sp["phase"] = "laeuft"
         sp["aufnahmen"] = []
+        if self.zustand.online and (self._gesehen or sp["bulloff"][-1].get("q") == "board"):
+            sp["bo_ziehen"] = True  # erst müssen die Darts vom Bull-Off heraus
+
+    def _bo_ziehen_ende(self) -> bool:
+        """Nach dem Bull-Off nicht mehr auf das Ziehen der Darts warten; True, wenn das Spiel gerade gewartet hat."""
+        return bool(self.spiel and self.spiel.pop("bo_ziehen", None))
 
     # ---------- Bot ----------
 
@@ -459,7 +469,7 @@ class Spielleiter:
     def _bot_pruefen(self) -> None:
         if self._bot_aufgabe and not self._bot_aufgabe.done():
             return
-        if self._ist_bot_dran():
+        if self._ist_bot_dran() and not self._laufend.get("bo_ziehen"):
             self._bot_aufgabe = self.hass.async_create_background_task(self._bot_werfen(), "autodarts_bot")
 
     async def _sigma_fuer(self, level: int) -> float:
@@ -757,6 +767,7 @@ class Spielleiter:
 
     async def _board_leeren(self) -> None:
         """Darts auf dem Board vergessen (Reset) und den neuen Stand sofort übernehmen."""
+        self._bo_ziehen_ende()
         self._gesehen = len((self.zustand.data or {}).get("wuerfe") or [])
         if not (self.zustand.online and self._gesehen):
             return
@@ -864,7 +875,11 @@ class Spielleiter:
             self._neu_rechnen()
             return
         self._bot_stoppen()
+        wartet = sp.get("bo_ziehen") and not any(z["d"] for z in sp["aufnahmen"])
         await self._board_leeren()
+        if wartet:
+            self._neu_rechnen()  # nur das Warten nach dem Bull-Off beenden, keine Aufnahme überspringen
+            return
         self._aufnahme_schliessen()
 
     async def rueckgaengig(self) -> None:
@@ -895,6 +910,7 @@ class Spielleiter:
             sp["bulloff"].pop()
             sp["reihenfolge"] = list(range(len(sp["spieler"])))
             sp.pop("bulloff_sieger", None)
+            sp.pop("bo_ziehen", None)
         self._neu_rechnen()
 
     def _wieder_oeffnen(self) -> None:
@@ -935,7 +951,7 @@ class Spielleiter:
         d = self.zustand.data or {}
         fertig = bool(self.stand and (self.stand["aufnahme"]["fertig"] or self.stand["leg_gewinner"] is not None))
         zieht = str(d.get("status") or "").lower().startswith("takeout") or len(d.get("wuerfe") or []) >= 3
-        return "ziehen" if fertig or zieht or self._ist_bot_dran() else "frei"
+        return "ziehen" if fertig or zieht or sp.get("bo_ziehen") or self._ist_bot_dran() else "frei"
 
     async def wurf_aendern(self, aufnahme: int | None, dart: int, feld: str, ort: tuple[float, float] | None = None, gefallen: bool = False) -> None:
         """`ort`: where the dart really is (1 = outer edge of the double ring); the field follows from it.
@@ -1089,6 +1105,7 @@ class Spielleiter:
             a["bulloff"] = liste
             if entschieden:
                 a["bulloff_sieger"] = sp["bulloff_sieger"]
+                a["bulloff_ziehen"] = bool(sp.get("bo_ziehen"))
         if sp["phase"] == "bulloff":
             a["am_zug"] = w[min(k, len(w) - 1)]
             a["gleichstand"] = len(sp.get("bo_alt") or [])

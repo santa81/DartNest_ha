@@ -27,7 +27,7 @@ def _board(hass: HomeAssistant, entry, felder: list[str], laeuft: bool = True) -
     for f in felder:
         zahl = 0 if f == "M" else int(f[1:])
         faktor = {"S": 1, "D": 2, "T": 3}.get(f[0], 0)
-        wuerfe.append({"feld": f, "zahl": zahl, "faktor": faktor, "punkte": zahl * faktor, "bereich": "", "x": 0.0, "y": 0.5,
+        wuerfe.append({"feld": f, "zahl": zahl, "faktor": faktor, "punkte": zahl * faktor, "bereich": "", "x": 0.0, "y": 0.05 if zahl == 25 else 0.5,
                        "abpraller": False, "fehlgeschlagen": False, "methode": ""})
     entry.runtime_data.zustand.async_set_updated_data(
         {"verbindung": "Online", "status": "Throw", "ereignis": "-", "laeuft": laeuft, "wuerfe": wuerfe}
@@ -127,11 +127,66 @@ async def test_bull_off(hass: HomeAssistant, geladen) -> None:
     assert hass.states.get(SPIEL).state == "bull_off"
 
 
+async def test_bull_off_wartet_auf_das_ziehen(hass: HomeAssistant, geladen) -> None:
+    anna, ben = await _spieler(hass, "Anna", "Ben")
+
+    async def bull_off() -> None:
+        _board(hass, geladen, [])
+        await _dienst(hass, "spiel_starten", spieler=[anna, ben], startwert=301, bull_off=True)
+        _board(hass, geladen, ["S20"])
+        _board(hass, geladen, ["S20", "S25"])
+        assert hass.states.get(SPIEL).state == "running" and _attr(hass, "reihenfolge") == [1, 0]
+        assert _attr(hass, "bulloff_ziehen") is True
+
+    await bull_off()
+    assert geladen.runtime_data.spiel.lichtstand() == "ziehen"
+    # the bull-off darts are still in the board: a third one, or a corrected one, is no throw of the game
+    _board(hass, geladen, ["S20", "S25", "T20"])
+    _board(hass, geladen, ["S20", "D25", "T20"])
+    assert _attr(hass, "aufnahme")["darts"] == [] and _attr(hass, "bulloff_ziehen") is True
+    _board(hass, geladen, [])
+    assert _attr(hass, "bulloff_ziehen") is False and _attr(hass, "am_zug") == 1
+    assert geladen.runtime_data.spiel.lichtstand() == "frei"
+    _board(hass, geladen, ["T20"])
+    assert _attr(hass, "spieler")[1]["rest"] == 241
+    _board(hass, geladen, [])
+    assert _attr(hass, "am_zug") == 0
+
+    # "next" only ends the waiting and skips nobody
+    await bull_off()
+    with patch.object(geladen.runtime_data.spiel.board, "reset"), patch.object(geladen.runtime_data.spiel.board, "state", return_value={"throws": []}):
+        await _dienst(hass, "weiter")
+    assert _attr(hass, "bulloff_ziehen") is False and _attr(hass, "am_zug") == 1
+
+    # undo goes back into the bull-off, and a board that goes off ends the waiting
+    await bull_off()
+    await _dienst(hass, "rueckgaengig")
+    assert hass.states.get(SPIEL).state == "bull_off"
+    await bull_off()
+    geladen.runtime_data.zustand.async_set_updated_data(OFFLINE)
+    assert _attr(hass, "bulloff_ziehen") is False
+
+
+async def test_bot_wartet_nach_dem_bull_off(hass: HomeAssistant, geladen) -> None:
+    (anna,) = await _spieler(hass, "Anna")
+    with patch("custom_components.autodarts.spiel._pause"), patch("custom_components.autodarts.x01.streuung", return_value=0.001):
+        _board(hass, geladen, [])
+        await _dienst(hass, "spiel_starten", spieler=["bot:60", anna], startwert=501, bull_off=True)
+        await hass.async_block_till_done()
+        _board(hass, geladen, ["S20"])
+        await hass.async_block_till_done()
+        assert _attr(hass, "bulloff_sieger") == 0 and _attr(hass, "verlauf") == []
+        _board(hass, geladen, [])
+        await hass.async_block_till_done()
+        assert _attr(hass, "verlauf")[0]["s"] == 0 and _attr(hass, "am_zug") == 1
+
+
 async def test_bot(hass: HomeAssistant, geladen) -> None:
     (anna,) = await _spieler(hass, "Anna")
     with patch("custom_components.autodarts.spiel._pause"), patch(
         "custom_components.autodarts.x01.streuung", return_value=0.001
     ):
+        _board(hass, geladen, [])
         await _dienst(hass, "spiel_starten", spieler=["bot:60", anna], startwert=101, bull_off=True)
         await hass.async_block_till_done()
         # bot throws its bull-off dart, Anna misses
