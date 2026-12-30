@@ -3,6 +3,16 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.24
+
+- **Checkout in the training: the usual way up to 60.** A single and a double are enough there, so 37 is now 5, D16 instead of 20, 1, D8. Trebles and a third dart are no longer suggested where they are not needed.
+- **Fixed:** the button "Cancel" on the training page was cut off on some screens. The row of buttons now always fits.
+
+**Deutsch**
+
+- **Checkout im Training: bis 60 der übliche Weg.** Dort reichen ein Single und ein Doppel, 37 geht also jetzt über 5, D16 statt über 20, 1, D8. Triple und ein dritter Dart werden nicht mehr vorgeschlagen, wo sie nicht nötig sind.
+- **Behoben:** Der Knopf „Abbrechen“ auf der Trainingsseite war auf manchen Bildschirmen abgeschnitten. Die Knopfreihe passt jetzt immer.
+
 ## 1.44.0.23
 
 - **After the bull-off the game waits until the darts are pulled.** Until then no dart counts for the first visit, a bot waits too, and the board light stays on "remove darts". The TV page and the card say so; "Next" ends the waiting.
