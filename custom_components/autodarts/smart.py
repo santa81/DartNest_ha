@@ -12,8 +12,8 @@ anfangs einen Punkt; wer den Ring oft genug trifft, kommt in die Stufe "genau", 
 der Ring zählt. Sie gilt für alle Triple oder alle Doppel und wird nur beim Start eines Trainings
 gewechselt, damit sie am Ende des vorigen angekündigt werden kann. Gespeichert wird sie als "T20!".
 
-Die wichtigen Triple (T20, T19, T18) kommen im normalen Training jedes zweite Mal dran, im langen immer, egal in welcher
-Stufe die Zahl ist.
+Ein Triple von T7 bis T20 kommt im normalen Training jedes zweite Mal dran, im langen immer, egal in welcher Stufe die
+Zahl ist. T20, T19 und T18 kommen doppelt so oft wie die anderen.
 
 Schnellrunde: ein bis drei Aufgaben je Training, in denen jeder Dart ein anderes Ziel hat, für alle Spieler dieselben. Jeder
 Treffer zählt einen Punkt. Ihr Ziel heißt "schnell", die neun einzelnen stehen in `ziele`.
@@ -55,7 +55,8 @@ STAT_ABSTAND = 0.03  # so weit muss sie dafür vom Schnitt des Spielers weg sein
 
 ZAHLEN = (20, 19, 18, 17, 16, 15)
 DOPPEL = ("D20", "D16", "D8", "D10", "D12", "D18")
-TRIPLE = ("T20", "T19", "T18")  # die wichtigen: kommen auch dran, bevor der Spieler bei der Zahl so weit ist
+TRIPLE = tuple(f"T{n}" for n in range(20, 6, -1))  # kommen auch dran, bevor der Spieler bei der Zahl so weit ist
+TRIPLE_WICHTIG = TRIPLE[:3]  # doppelt so oft wie die anderen
 EINMESSEN = ("S20", "S19", "S18", "D20", "S17", "B", "S16", "S15", "D16", "T20", "D8", "T19")
 # Annahme für neue Spieler: Punkte je Dart
 ANNAHME = {"S": 0.35, "E": 0.30, "T": 0.45, "D": 0.30, "B": 0.20}
@@ -262,7 +263,7 @@ class Plan:
     """Wählt die Aufgaben eines Spielers und zählt mit."""
 
     def __init__(self, grundlage: dict[str, Any] | None, bloecke: int, schnell: dict[int, list[str]] | None = None, checkout: int | None = None,
-                 andere: list[int] | None = None, ringe: bool = False, auslauf: str | None = None, echt: bool = False, triple: bool = False) -> None:
+                 andere: list[int] | None = None, ringe: bool = False, auslauf: str | None = None, echt: bool = False, triple: tuple[str, ...] = ()) -> None:
         b = grundlage or {}
         self.werte: dict[str, list[float]] = {z: list(w) for z, w in (b.get("werte") or {}).items()}
         self.letzte: dict[str, float] = b.get("letzte") or {}
@@ -280,7 +281,7 @@ class Plan:
         self.checkout = checkout  # das Finish der zusätzlichen Aufgabe zum Schluss; mit `auslauf` steht es erst fest, wenn sie drankommt
         self.auslauf = auslauf  # Startwert des Zufalls dafür; None: Training von früher mit drei Aufnahmen
         self.echt = echt  # auf Doppel und Triple gibt es 2 und 3 Sterne nur mit echten Treffern; False: Training von früher
-        self.triple = triple  # die wichtigen Triple haben ihren Platz; False: Training von früher
+        self.triple = triple  # Triple, die ihren eigenen Platz haben; leer: Training von früher
         self.bis = checkout_bis(grundlage, ringe)
         self.weg_zahlen: tuple[list[int], list[int]] = ([], [])  # Zahlen und Doppel für den Weg zum Checkout
         self.weg_plan: list[str] = []
@@ -373,7 +374,7 @@ class Plan:
             # immer die ganze Zahl; min nimmt bei gleich selten geübten die erste
             return min(self._frei([f"S{n}" for n in self.andere or ANDERE]), key=self._geuebt), "andere"
         if art == "triple":
-            return min(self._frei(list(TRIPLE)), key=self._geuebt), "triple"
+            return min(self._frei(list(self.triple)), key=lambda z: self._geuebt(z) / (1 + (z in TRIPLE_WICHTIG))), "triple"
         if art == "bull":
             return "B", "bull"
         if art == "doppel":
@@ -459,6 +460,14 @@ class Plan:
                         return [f"{r}{a}", f"D{d}"]
         return next(([f"S{a}", f"S{b}", f"D{d}"] for d in doppel for a in zahlen for b in zahlen if a + b + 2 * d == rest), None)
 
+    @staticmethod
+    def _leichter_weg(rest: int) -> list[str] | None:
+        """Von 41 bis 60 der übliche Weg: ein Single, dann D16 oder D20. Kein Triple, wo keins nötig ist."""
+        if not AUS_DIREKT < rest <= 60:
+            return None
+        doppel = 16 if rest <= 52 else 20
+        return [f"S{rest - 2 * doppel}", f"D{doppel}"]
+
     # ---------- Würfe ----------
 
     @staticmethod
@@ -482,7 +491,8 @@ class Plan:
         rest = self.block["rest"]
         if rest and self.auslauf:
             # bis zum Treffer gibt es genug Aufnahmen: lieber über die geübten Zahlen als mit den Darts, die gerade noch da sind
-            return x01.weg(rest, 1) or self._eigener_weg(rest) or x01.weg(rest, 3)
+            direkt = x01.weg(rest, 1) if rest <= AUS_DIREKT else None  # 50: lieber über ein Single als auf den Bull
+            return direkt or self._eigener_weg(rest) or self._leichter_weg(rest) or x01.weg(rest, 3)
         return x01.weg(rest, darts) or x01.weg(rest, 3) if rest else None
 
     def checkout_dart(self, feld: str) -> bool:

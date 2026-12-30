@@ -632,10 +632,10 @@ def test_doppel_und_bull() -> None:
     assert zahl(_aufgaben(6, schwach, ["S20", "D16"], neu=False)) == (1, 0)
 
 
-def test_wichtige_triple() -> None:
+def test_triple() -> None:
     def plan(bloecke: int, zuletzt: list[str], t: list[float]) -> smart.Plan:
         g = {"werte": {f"S{n}": [40.0, 12.0] for n in smart.ZAHLEN}, "ringe": {"D": [60.0, 3.0], "T": t}, "zuletzt": zuletzt}
-        p = smart.Plan(g, bloecke, smart.schnellrunden(bloecke, "x"), andere=list(smart.ANDERE), ringe=True, echt=True, triple=True)
+        p = smart.Plan(g, bloecke, smart.schnellrunden(bloecke, "x"), andere=list(smart.ANDERE), ringe=True, echt=True, triple=smart.TRIPLE)
         while len(p.bloecke) < bloecke:
             p.block["s"] = 2
             p._naechster()
@@ -648,6 +648,22 @@ def test_wichtige_triple() -> None:
         assert len(triple) == 1 and triple[0]["leicht"] and triple[0]["grund"] == "triple" and triple[0]["stufe"] is None
     assert not [b for b in plan(6, ["B"], [60.0, 9.0]).bloecke if b["leicht"]]
 
+    # alle von T7 bis T20 kommen vor, die wichtigen öfter
+    werte = {f"S{n}": [40.0, 12.0] for n in smart.ZAHLEN}
+    dran: list[str] = []
+    for _ in range(80):
+        p = smart.Plan({"werte": werte, "zuletzt": ["B"]}, 6, andere=list(smart.ANDERE), ringe=True, triple=smart.TRIPLE)
+        while p.block["grund"] != "triple":
+            p.block["s"] = 2
+            p._naechster()
+        dran.append(p.block["z"])
+        for b in p.bloecke:
+            w = werte.setdefault(b["z"], [0.0, 0.0])
+            w[0] += 9
+            w[1] += 2.7
+    assert set(dran) == set(smart.TRIPLE) == {f"T{n}" for n in range(7, 21)}
+    assert min(dran.count(z) for z in smart.TRIPLE_WICHTIG) > max(dran.count(z) for z in smart.TRIPLE[3:])
+
     # selten getroffene Triple: zwei Sterne mit der Zahl, drei mit einem echten Triple
     for wuerfe, sterne in ((["S20"] * 9, 2), (["T20"] + ["S20"] * 8, 3), (["S20"] + ["M"] * 8, 0)):
         p = plan(6, ["B"], [0.0, 0.0])
@@ -657,6 +673,13 @@ def test_wichtige_triple() -> None:
             if i % 3 == 2:
                 p.aufnahme_ende(False)
         assert p.block["s"] == sterne
+
+
+def test_leichter_weg() -> None:
+    assert [smart.Plan._leichter_weg(r) for r in (40, 46, 50, 55, 60, 61)] == [None, ["S14", "D16"], ["S18", "D16"], ["S15", "D20"], ["S20", "D20"], None]
+    for rest in range(41, 61):
+        weg = smart.Plan._leichter_weg(rest)
+        assert weg and sum(x01.wert(f)[0] for f in weg) == rest
 
 
 def test_checkout_nach_doppelquote() -> None:

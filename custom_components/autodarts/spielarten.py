@@ -756,8 +756,10 @@ class SmartTraining(Art):
         schnell = smart.schnellrunden(self.bloecke, self.seed, art is not True) if art else None
         andere = random.Random(f"{self.seed}:andere").sample(smart.ANDERE, len(smart.ANDERE)) if self.e.get("andere") else None
         ringe = bool(self.e.get("ringe"))
+        # True: ein Training, das noch mit den drei wichtigen begonnen wurde
+        triple = smart.TRIPLE_WICHTIG if self.e.get("triple") is True else smart.TRIPLE if self.e.get("triple") else ()
         self.plan = [smart.Plan(g, self.bloecke, schnell, smart.checkout_wert(g, self.seed, ringe) if self.e.get("abschluss") else None, andere, ringe,
-                                self.seed if self.auslauf else None, bool(self.e.get("echt")), bool(self.e.get("triple")))
+                                self.seed if self.auslauf else None, bool(self.e.get("echt")), triple)
                      for g in self.grundlage]
         self.gezeigt = [0] * self.n
 
