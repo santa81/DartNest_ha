@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.20
+
+- **The trebles that matter.** T20, T19 and T18 are tasks of their own now, in every second normal training and in every long one, even before you have reached the treble level on that number. As long as you rarely hit trebles, the number alone is enough for two stars, and one real treble for three. The statistics show the rate on all trebles and a line for these three, each with its heat map.
+
+**Deutsch**
+
+- **Die wichtigen Triple.** T20, T19 und T18 sind jetzt eigene Aufgaben, in jedem zweiten normalen Training und in jedem langen, auch bevor du bei der Zahl in der Triple-Stufe bist. Solange du Triple selten triffst, reicht die Zahl allein für zwei Sterne, und für drei genügt ein echtes Triple. Die Statistik zeigt die Quote auf alle Triple und eine Zeile für diese drei, jedes mit seinem Trefferbild.
+
 ## 1.44.0.19
 
 - **Boards that look real.** Three rendered boards with sisal, wires and metal numbers (classic, tournament, gold) and four backgrounds (wood, stage, plaster, dark), for the training, the statistics, the bull-off and the TV page.
