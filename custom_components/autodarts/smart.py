@@ -451,6 +451,7 @@ class Plan:
             nah = min(abs(w - self.bis) for w, _ in werte)
             passend = [x for x in werte if abs(x[0] - self.bis) == nah]
         wert, self.weg_plan = passend[int(random.Random(f"{self.auslauf}:aus").random() * len(passend))]
+        self.weg_plan = self._kurzer_weg(wert) or self.weg_plan
         return wert
 
     def _eigener_weg(self, rest: int) -> list[str] | None:
@@ -468,11 +469,20 @@ class Plan:
 
     @staticmethod
     def _leichter_weg(rest: int) -> list[str] | None:
-        """Von 41 bis 60 der übliche Weg: ein Single, dann D16 oder D20. Kein Triple, wo keins nötig ist."""
-        if not AUS_DIREKT < rest <= 60:
+        """Bis 60 der übliche Weg: ein Single, dann D8, D16 oder D20. Kein Triple und kein dritter Dart, wo sie nicht nötig sind."""
+        if not 16 < rest <= 60 or (rest <= AUS_DIREKT and rest % 2 == 0):
             return None
-        doppel = 16 if rest <= 52 else 20
+        doppel = 8 if rest <= 32 else 16 if rest <= 52 else 20
         return [f"S{rest - 2 * doppel}", f"D{doppel}"]
+
+    def _kurzer_weg(self, rest: int) -> list[str] | None:
+        """Bis 60 reichen zwei Darts: gleich das Doppel, sonst ein Single und ein Doppel, wenn es geht aus diesem Training."""
+        if rest > 60:
+            return None
+        zahlen, doppel = self.weg_zahlen
+        direkt = x01.weg(rest, 1) if rest <= AUS_DIREKT else None  # 50: lieber über ein Single als auf den Bull
+        eigen = next(([f"S{a}", f"D{d}"] for d in doppel for a in zahlen if a + 2 * d == rest), None)
+        return direkt or eigen or self._leichter_weg(rest) or x01.weg(rest, 3)
 
     # ---------- Würfe ----------
 
@@ -497,8 +507,7 @@ class Plan:
         rest = self.block["rest"]
         if rest and self.auslauf:
             # bis zum Treffer gibt es genug Aufnahmen: lieber über die geübten Zahlen als mit den Darts, die gerade noch da sind
-            direkt = x01.weg(rest, 1) if rest <= AUS_DIREKT else None  # 50: lieber über ein Single als auf den Bull
-            return direkt or self._eigener_weg(rest) or self._leichter_weg(rest) or x01.weg(rest, 3)
+            return self._kurzer_weg(rest) or self._eigener_weg(rest) or x01.weg(rest, 3)
         return x01.weg(rest, darts) or x01.weg(rest, 3) if rest else None
 
     def checkout_dart(self, feld: str) -> bool:

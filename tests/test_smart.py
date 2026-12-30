@@ -679,10 +679,21 @@ def test_triple() -> None:
 
 
 def test_leichter_weg() -> None:
-    assert [smart.Plan._leichter_weg(r) for r in (40, 46, 50, 55, 60, 61)] == [None, ["S14", "D16"], ["S18", "D16"], ["S15", "D20"], ["S20", "D20"], None]
-    for rest in range(41, 61):
+    assert [smart.Plan._leichter_weg(r) for r in (15, 21, 37, 40, 46, 50, 55, 60, 61)] == [None, ["S5", "D8"], ["S5", "D16"], None, ["S14", "D16"], ["S18", "D16"], ["S15", "D20"], ["S20", "D20"], None]
+    for rest in [*range(17, 40, 2), *range(41, 61)]:
         weg = smart.Plan._leichter_weg(rest)
         assert weg and sum(x01.wert(f)[0] for f in weg) == rest
+
+
+def test_kurzer_weg() -> None:
+    """Never three darts or a treble where a single and a double do it."""
+    plan = smart.Plan(None, 6, [], 40, list(smart.ANDERE), True, "x")
+    plan.weg_zahlen = ([20, 1, 7, 17], [8])
+    assert plan._kurzer_weg(37) == ["S5", "D16"]  # not 20, 1, D8 and not T7, D8
+    assert plan._kurzer_weg(33) == ["S17", "D8"] and plan._kurzer_weg(36) == ["D18"] and plan._kurzer_weg(61) is None
+    for rest in range(2, 61):
+        weg = plan._kurzer_weg(rest)
+        assert weg and len(weg) <= 2 and weg[0][0] in "SD" and sum(x01.wert(f)[0] for f in weg) == rest
 
 
 def test_checkout_nach_doppelquote() -> None:
@@ -718,7 +729,7 @@ def test_checkout_aus_dem_training(seed: str) -> None:
     block = plan.block
     assert block["z"] == "aus" and block["wert"] == sum(x01.wert(f)[0] for f in block["plan"]) and block["plan"][-1][0] == "D"
     geuebt = {z[1:] for x in plan.bloecke[:-1] for z in (x["ziele"] if x["z"] == "schnell" else [x["z"]])}
-    assert {f[1:] for f in block["plan"]} <= geuebt | {d[1:] for d in smart.DOPPEL}
+    assert block["wert"] <= 60 or {f[1:] for f in block["plan"]} <= geuebt | {d[1:] for d in smart.DOPPEL}
     assert plan.weg(3) == block["plan"]
     # following the way always ends with a checkout
     for f in block["plan"]:
