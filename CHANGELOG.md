@@ -3,6 +3,18 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.19
+
+- **Boards that look real.** Three rendered boards with sisal, wires and metal numbers (classic, tournament, gold) and four backgrounds (wood, stage, plaster, dark), for the training, the statistics, the bull-off and the TV page.
+- **Settings behind a gear** at the top left of the training page: board, background, camera view, number ring, LED ring or shadow, animations. Kept per device. They replace the two buttons on the board.
+- **Fixed:** the highlighted number no longer covers the ring around the board.
+
+**Deutsch**
+
+- **Boards, die echt aussehen.** Drei gerenderte Boards mit Sisal, Drähten und Metallzahlen (Klassisch, Turnier, Edel) und vier Hintergründe (Holz, Bühne, Putz, Dunkel), für Training, Statistik, Bull-Off und Fernseher-Seite.
+- **Einstellungen hinter einem Zahnrad** oben links auf der Trainingsseite: Board, Hintergrund, Kameraansicht, Zahlenring, LED-Ring oder Schatten, Animationen. Gespeichert je Gerät. Sie ersetzen die zwei Knöpfe am Board.
+- **Behoben:** Die markierte Zahl überdeckt den Ring um das Board nicht mehr.
+
 ## 1.44.0.18
 
 - **New look for statistics and bull-off.** Both show the normal board now. In the statistics the numbers that go well or need work are lightly tinted, tap one on the board for its heat map with a circle that holds two thirds of the darts. In the bull-off a circle in the colour of the player shows the distance to beat.

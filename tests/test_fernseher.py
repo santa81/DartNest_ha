@@ -86,6 +86,11 @@ async def test_seite_und_live(hass: HomeAssistant, mit_http, hass_client_no_auth
     r = await client.get(f"/autodarts/tv/{token}")
     assert r.status == 200 and "DartNest" in await r.text() and "EventSource" in await r.text()
 
+    # every board and background the pages offer is there
+    for bild in ("klassik", "turnier", "edel", "holz", "buehne", "putz"):
+        r = await client.get(f"/autodarts/bilder/{bild}.webp")
+        assert r.status == 200 and (await r.read())[8:12] == b"WEBP"
+
     anna = (await _dienst(hass, "spieler_anlegen", name="Anna"))["id"]
     ben = (await _dienst(hass, "spieler_anlegen", name="Ben"))["id"]
     r = await client.get(f"/autodarts/tv/{token}/live")

@@ -22,6 +22,7 @@ import secrets
 from typing import TYPE_CHECKING, Any
 
 from aiohttp import web
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -41,6 +42,7 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 TV_URL = f"/{DOMAIN}/tv"
+BILDER_URL = f"/{DOMAIN}/bilder"
 # TV platforms DartNest can start the page on (only through their public actions)
 PLATTFORMEN = ("androidtv", "androidtv_remote")
 SILK = "com.amazon.cloud9"
@@ -587,6 +589,8 @@ async def async_setup_tv(hass: HomeAssistant) -> None:
     html = await hass.async_add_executor_job((ordner / "tv.html").read_text, "utf-8")
     alle = await hass.async_add_executor_job((ordner / "tv-alle.html").read_text, "utf-8")
     training = await hass.async_add_executor_job((ordner / "training.html").read_text, "utf-8")
+    # the boards and backgrounds of both pages: plain pictures, no key needed
+    await hass.http.async_register_static_paths([StaticPathConfig(BILDER_URL, str(ordner / "bilder"), True)])
     hass.http.register_view(TvSeite(html, alle))
     hass.http.register_view(Training(training))
     hass.http.register_view(TrainingLive())
