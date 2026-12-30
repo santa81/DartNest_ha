@@ -3,6 +3,16 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.21
+
+- **Trebles from 7 up.** The treble task now covers T7 to T20. T20, T19 and T18 still come up twice as often as the others. The statistics list the rate on each of them.
+- **Easier routes in the training checkout.** From 41 to 60 the suggestion is a single and then D16 or D20, no more treble or bull where none is needed. Numbers from the training still come first.
+
+**Deutsch**
+
+- **Triple ab 7.** Die Triple-Aufgabe umfasst jetzt T7 bis T20. T20, T19 und T18 kommen weiter doppelt so oft dran wie die anderen. Die Statistik zeigt die Quote auf jedes davon.
+- **Leichtere Wege beim Checkout im Training.** Von 41 bis 60 wird ein Single und dann D16 oder D20 vorgeschlagen, kein Triple oder Bull mehr, wo keins nötig ist. Zahlen aus dem Training gehen weiter vor.
+
 ## 1.44.0.20
 
 - **The trebles that matter.** T20, T19 and T18 are tasks of their own now, in every second normal training and in every long one, even before you have reached the treble level on that number. As long as you rarely hit trebles, the number alone is enough for two stars, and one real treble for three. The statistics show the rate on all trebles and a line for these three, each with its heat map.
