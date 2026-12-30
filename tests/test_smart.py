@@ -723,3 +723,37 @@ async def test_statistik_seite(hass: HomeAssistant, mit_http, hass_client_no_aut
     assert r.status == 200 and len((await r.json())["zahlen"]) == 21
     assert (await client.get(url + "nobody")).status == 404
     assert (await client.get(f"/autodarts/tv/wrong/training/statistik?spieler={anna}")).status == 404
+
+
+def test_sterne_nur_mit_echten_treffern() -> None:
+    """Auf ein Doppel bringt die restliche Zahl allein höchstens einen Stern, zwei echte Treffer drei."""
+    def sterne(felder: list[str], echt: bool = True) -> int:
+        plan = smart.Plan(None, 6, echt=echt)
+        plan.bloecke[-1] |= {"z": "D20", "genau": False, "soll": 3, "drei": 5, "echt": echt}
+        for k in range(0, 9, 3):
+            for f in felder[k:k + 3]:
+                plan.dart(f, {"f": f})
+            block = plan.aufnahme_ende(weiter=False)
+        assert block is not None
+        return block["s"]
+
+    assert sterne(["S20"] * 9) == 1 and sterne(["S20"] * 9, echt=False) == 3
+    assert sterne(["D20"] + ["S20"] * 8) == 2
+    assert sterne(["D20", "D20"] + ["M"] * 7) == 3
+    assert sterne(["M"] * 9) == 0
+
+
+@pytest.mark.parametrize(("checkouts", "punkte", "sieger", "grund"), [
+    ((5, 3), (9, 0), 1, "checkout"), ((None, 9), (9, 0), 1, "checkout"), ((None, None), (3, 6), 1, "ziel"), ((4, 4), (6, 3), 0, "ziel"), ((None, None), (3, 3), 0, "gleich")])
+def test_gleichstand_wird_erklaert(checkouts: tuple, punkte: tuple, sieger: int, grund: str) -> None:
+    art = spielarten.SmartTraining({"runden": 2, "abschluss": True, "auslauf": True, "echt": True}, 2, "x")
+    art.leg_start()
+    for p in (0, 1):
+        art.plan[p].bloecke = [{"z": "S20", "p": punkte[p], "soll": 3, "s": 2}, {"z": smart.AUS, "p": 0, "soll": 1, "s": 1, "ok": checkouts[p] is not None, "a": checkouts[p] or 10}]
+        art.score[p] = 7
+    assert art._knapp() is None  # noch nicht zu Ende
+    art.fertig = [True, True]
+    k = art._knapp()
+    assert art.bester() == sieger and k is not None and (k["wer"], k["grund"]) == (sieger, grund)
+    art.score = [7, 8]
+    assert art.bester() == 1 and art._knapp() is None

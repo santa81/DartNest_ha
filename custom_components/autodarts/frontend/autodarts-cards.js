@@ -1582,7 +1582,7 @@ ha-card{padding:14px 14px 16px;container-type:inline-size}
 .boz.aktiv{box-shadow:0 0 0 2px var(--red-color,#e53935)}
 .boz b{flex:1}.boz span{color:var(--secondary-text-color)}
 .boz i{flex:none;width:14px;height:14px;border-radius:50%}.boz.best{box-shadow:0 0 0 2px var(--green-color,#43a047)}
-.bonah{display:block;width:min(100%,300px);aspect-ratio:1;margin:4px auto 14px;border-radius:50%}.bonah text{font-size:9.5px;font-weight:800;text-anchor:middle;fill:#000}
+.bonah{display:block;width:min(100%,340px);aspect-ratio:1;margin:4px auto 14px;border-radius:50%}.bonah text{font-size:20px;font-weight:700;text-anchor:middle;fill:#dfe3ec}
 .viele .sk{padding:8px 10px}.viele .sk .sr{font-size:38px;margin:2px 0 0}.viele .sk .sa{font-size:11.5px}
 @container (max-width:480px){.kopf{flex-wrap:wrap;gap:2px 4px}.kopf .ti{display:contents}.kopf .tt{flex:1 0 auto;font-size:20px;font-weight:700;padding-left:4px}.kopf .ts{order:3;flex:0 0 100%;box-sizing:border-box;padding:0 4px;white-space:normal}.kopf .bwahl{order:4}.kopf .kx{margin-left:auto}.kopf .ik{width:40px;height:40px}}
 @container (min-width:700px){.mitte{grid-template-columns:1.4fr 1fr}.sk .sr{font-size:64px}}
@@ -2354,16 +2354,14 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
     }
     _bulloff(a) {
       const bo = a.bulloff || [], farbe = i => ['#ff5252', '#40c4ff', '#ffd740', '#69f0ae', '#ea80fc', '#ffab40', '#80d8ff', '#f4ff81'][i % 8];
-      // the middle of the board close up, in mm: every dart in the colour of its player, the ring is the best distance
+      // the whole board, a little darker, in mm: every dart in the colour of its player, the circle is the best distance
       const ort = d => { if (typeof d.x === 'number' && typeof d.y === 'number') { const r = Math.hypot(d.x, d.y), k = 170 * (r > 1.2 ? 1.2 / r : 1); return [d.x * k, -d.y * k]; } return d.f === 'D25' ? [0, -3] : d.f === 'S25' ? [0, -11] : [0, -200]; };
-      const da = bo.map((p, i) => ({ p, i, o: p.dart && ort(p.dart) })).filter(e => e.o).map(e => ({ ...e, r: Math.hypot(...e.o) })), nah = Math.min(...da.map(e => e.r)), weit = Math.max(0, ...da.map(e => e.r));
-      const R = [34, 60, 110, 215].find(r => weit * 1.18 <= r) || 215, k = R / 100;
-      const sek = (r1, r2, i, f) => { const P = (r, w) => f1(r * Math.sin(w * Math.PI / 180)) + ' ' + f1(-r * Math.cos(w * Math.PI / 180)), u = i * 18 - 9, v = u + 18; return '<path fill="' + f + '" d="M' + P(r2, u) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + P(r2, v) + 'L' + P(r1, v) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + P(r1, u) + 'Z"/>'; };
-      const bild = '<svg class="bonah" viewBox="' + [-R, -R, 2 * R, 2 * R].join(' ') + '"><circle r="' + R + '" fill="#0b0b0d"/>' + ORDER.map((n, i) => { const g = i % 2 === 0, e = g ? '#1c1c1c' : '#e9dfc4', f = g ? '#c62828' : '#2e7d32';
-        return [[15.9, 99, e], [99, 107, f], [107, 162, e], [162, 170, f]].map(([r1, r2, c]) => sek(r1, r2, i, c)).join(''); }).join('') + '<circle r="15.9" fill="#2e7d32"/><circle r="6.35" fill="#c62828"/>' +
-        (da.length ? '<circle r="' + f1(nah) + '" fill="#69f0ae" fill-opacity=".14" stroke="#69f0ae" stroke-width="' + k + '" stroke-dasharray="' + 3 * k + ' ' + 2 * k + '"/>' : '') +
-        da.map(e => '<path d="M0 0L' + f1(e.o[0]) + ' ' + f1(e.o[1]) + '" stroke="#fff" stroke-width="' + k + '"/>').join('') +
-        da.sort((x, y) => y.r - x.r).map(e => '<g transform="translate(' + f1(e.o[0]) + ' ' + f1(e.o[1]) + ') scale(' + k + ')"><circle r="7.5" fill="' + farbe(e.i) + '" stroke="#000" stroke-width="1.4"/><text y="3.4">' + esc(Array.from(e.p.name || '?')[0].toUpperCase()) + '</text></g>').join('') + '</svg>';
+      const da = bo.map((p, i) => ({ p, i, o: p.dart && ort(p.dart) })).filter(e => e.o).map(e => ({ ...e, r: Math.hypot(...e.o) })).sort((x, y) => y.r - x.r), best = da[da.length - 1];
+      const P = (r, w) => f1(r * Math.sin(w * Math.PI / 180)) + ' ' + f1(-r * Math.cos(w * Math.PI / 180)), sek = (r1, r2, i, f) => { const u = i * 18 - 9, v = u + 18; return '<path fill="' + f + '" d="M' + P(r2, u) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + P(r2, v) + 'L' + P(r1, v) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + P(r1, u) + 'Z"/>'; };
+      const bild = '<svg class="bonah" viewBox="-225 -225 450 450"><circle r="224" fill="#12141a"/>' + ORDER.map((n, i) => { const g = i % 2 === 0, e = g ? '#23252b' : '#e9dfc4', f = g ? '#c93636' : '#2f8a4a', [x, y] = P(197, i * 18).split(' ');
+        return [[15.9, 99, e], [99, 107, f], [107, 162, e], [162, 170, f]].map(([r1, r2, c]) => sek(r1, r2, i, c)).join('') + '<text x="' + x + '" y="' + y + '" dy="7">' + n + '</text>'; }).join('') + '<circle r="15.9" fill="#2f8a4a"/><circle r="6.35" fill="#c93636"/><circle r="170" fill="#0b0d12" opacity=".34"/>' +
+        (best ? '<circle r="' + f1(Math.max(4, best.r)) + '" fill="' + farbe(best.i) + '" fill-opacity=".3" stroke="' + farbe(best.i) + '" stroke-width="3.5"/>' : '') +
+        da.map(e => '<circle cx="' + f1(e.o[0]) + '" cy="' + f1(e.o[1]) + '" r="8" fill="' + farbe(e.i) + '" stroke="#fff" stroke-width="3"/>').join('') + '</svg>';
       const z = bo.map((p, i) => '<div class="boz feld' + (i === a.am_zug && !p.dart && !p.raus ? ' aktiv' : '') + (da.length && p.dart && da[da.length - 1].p === p ? ' best' : '') + '"' + (p.raus ? ' style="opacity:.45"' : '') + '><i style="background:' + farbe(i) + '"></i>' + (p.bot ? '<ha-icon icon="mdi:robot-outline"></ha-icon>' : '') + '<b>' + esc(p.name) + (p.werfer ? ' <small>▸ ' + esc(p.werfer) + '</small>' : '') + '</b><span>' +
         (p.raus ? t('out') : p.dart ? ft(p.dart.f) + ' · ' + p.abstand + ' mm' : (i === a.am_zug ? t('aims_bull') : t('waits'))) + '</span></div>').join('');
       return '<div class="blk feld"><div class="bt"><ha-icon icon="mdi:bullseye"></ha-icon>' + (a.gleichstand ? t('tie') : t('bulloff_title')) + '<span class="rechts">' + t('one_dart') + '</span></div>' + bild + '<div class="bo">' + z + '</div></div>' +

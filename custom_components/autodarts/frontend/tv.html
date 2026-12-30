@@ -89,15 +89,17 @@ main.mb .sp.eng .n{font-size:2.8vh}main.mb .sp.eng .n small i{display:none}main.
 .tab tr.sieger td{color:var(--gr)}
 /* bull-off */
 .bo2{flex:1;min-height:0;display:flex;align-items:center;gap:4vw}
-.bonah{flex:none;height:min(100%,46vw);aspect-ratio:1;max-height:78vh}.bonah text{text-anchor:middle;font-weight:800;fill:#dfe3ec}
-.bor{flex:1;min-width:0;display:flex;flex-direction:column;gap:2vh}
-.bor h2{font-size:5vh;line-height:1.1;margin-bottom:1.4vh}.bor h2.ok{color:var(--gr);font-size:6.4vh}
-.boz{display:flex;align-items:center;gap:1.6vw;border-radius:2.6vh;background:var(--card);border:.35vh solid var(--line);padding:2vh 2vw}
-.boz i{flex:none;width:4vh;height:4vh;border-radius:50%;background:var(--f)}
-.boz div{flex:1;min-width:0}.boz b{display:block;font-size:4.4vh;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bonah{flex:none;height:min(100%,48vw);aspect-ratio:1;max-height:86vh}
+.bonah text{font-size:20px;font-weight:700;text-anchor:middle;fill:#dfe3ec}
+.bonah .nk{transition:r .4s}.bonah .dt{animation:rein .45s cubic-bezier(.2,1.6,.4,1);transform-box:fill-box;transform-origin:center}
+.bor{flex:1;min-width:0;display:flex;flex-direction:column;gap:1.6vh}
+.bor h2{font-size:6.4vh;line-height:1.08;font-weight:800;letter-spacing:-.02em;margin-bottom:2.4vh}.bor h2 small{display:block;font-size:2.4vh;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sub);margin-bottom:.8vh}
+.boz{display:flex;align-items:center;gap:1.6vw;border-radius:2.6vh;background:var(--card);padding:2.4vh 2vw;position:relative;overflow:hidden}
+.boz::before{content:"";position:absolute;left:0;top:0;bottom:0;width:.9vh;background:var(--f)}
+.boz div{flex:1;min-width:0}.boz b{display:block;font-size:4.6vh;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .boz small{font-size:2.4vh;color:var(--sub);font-weight:600}
-.boz span{font-size:7vh;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.boz em{font-style:normal;font-size:.4em;color:var(--sub)}
-.boz.an{border-color:var(--or)}.boz.best{border-color:var(--gr)}.boz.best small{color:var(--gr)}.boz.raus{opacity:.4}
+.boz span{font-size:7.4vh;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}.boz em{font-style:normal;font-size:.36em;color:var(--sub);letter-spacing:0}
+.boz.best{background:color-mix(in srgb,var(--f) 24%,var(--card))}.boz.best small{color:inherit}.boz.wart{opacity:.55}.boz.raus{opacity:.35}
 .bor:has(.boz:nth-of-type(5)) .boz{padding:1vh 1.6vw}.bor:has(.boz:nth-of-type(5)) .boz b{font-size:3vh}.bor:has(.boz:nth-of-type(5)) .boz span{font-size:4.4vh}.bor:has(.boz:nth-of-type(5)){gap:1vh}
 @media (max-aspect-ratio:1/1){.bo2{flex-direction:column}.bonah{height:auto;width:min(80vw,46vh)}.bor{width:100%;flex:none}}
 /* dartboard next to the scoreboard */
@@ -387,11 +389,11 @@ body.spannung .vig{opacity:1}body.spannung.match .vig{background:radial-gradient
     de: { rest: 'Rest', legs: 'Legs', sets: 'Sets', avg: 'Ø', darts: 'Darts', to_throw: 'ist dran', throws: 'wirft', ranking: 'Rangliste', last: 'Letzte Spiele',
       none: 'Noch keine Spiele', start: 'Neues Spiel in der <b>DartNest</b>-App starten', bulloff: 'Bull-Off – wer ist näher am Bull?', wins: 'gewinnt!', checkout: 'Checkout', bust: 'BUST', remove: 'Darts ziehen',
       leg: 'Leg', set: 'Satz', game: 'Spiel', next: 'Nächstes Match', champion: 'Turniersieger', round: 'Runde {n} von {m}', games: 'Spiele', w: 'Siege', elo: 'Wertung', highest: 'Höchste', finish: 'Finish',
-      days: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'], first_leg: 'Erster bis {n} Leg', first_legs: 'Erster bis {n} Legs', sets_legs: 'Erster bis {s} Sets à {l} Legs', lost: 'Verbindung …', out: 'raus', aims: 'wirft auf Bull …', bo_best: 'am nächsten dran', bo_wait: 'wartet', bo_start: '{n} fängt an!', bo_tie: 'Gleichstand! Nochmal werfen', tour: 'Turnier läuft', cam: 'Kamera {n}', cam_off: 'Kamera aus', replay: 'Wiederholung', manual: 'Clip', one_eighty: '180', high_finish: 'Finish', match_won: 'Matchdart', leg_won: 'Leg', nine_darter: '9-Darter', ton_forty: 'Aufnahme', checkout: 'Finish', bullseye: 'Bullseye', three_in_a_bed: 'Drei in einem Feld' },
+      days: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'], first_leg: 'Erster bis {n} Leg', first_legs: 'Erster bis {n} Legs', sets_legs: 'Erster bis {s} Sets à {l} Legs', lost: 'Verbindung …', out: 'raus', aims: 'wirft auf Bull …', bo_best: 'am nächsten dran', bo_wait: 'wartet', bo_h: 'Wer ist näher am Bull?', bo_start: '{n} fängt an!', bo_tie: 'Gleichstand! Nochmal werfen', tour: 'Turnier läuft', cam: 'Kamera {n}', cam_off: 'Kamera aus', replay: 'Wiederholung', manual: 'Clip', one_eighty: '180', high_finish: 'Finish', match_won: 'Matchdart', leg_won: 'Leg', nine_darter: '9-Darter', ton_forty: 'Aufnahme', checkout: 'Finish', bullseye: 'Bullseye', three_in_a_bed: 'Drei in einem Feld' },
     en: { rest: 'Rest', legs: 'Legs', sets: 'Sets', avg: 'Avg', darts: 'Darts', to_throw: 'to throw', throws: 'throws', ranking: 'Ranking', last: 'Last games',
       none: 'No games yet', start: 'Start a new game in the <b>DartNest</b> app', bulloff: 'Bull-off – who is closest to the bull?', wins: 'wins!', checkout: 'Checkout', bust: 'BUST', remove: 'Pull the darts',
       leg: 'Leg', set: 'Set', game: 'Game', next: 'Next match', champion: 'Champion', round: 'Round {n} of {m}', games: 'Games', w: 'Wins', elo: 'Rating', highest: 'Highest', finish: 'Finish',
-      days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], first_leg: 'First to {n} leg', first_legs: 'First to {n} legs', sets_legs: 'First to {s} sets of {l} legs', lost: 'Connecting …', out: 'out', aims: 'throws at bull …', bo_best: 'closest', bo_wait: 'waits', bo_start: '{n} starts!', bo_tie: 'A tie! Throw again', tour: 'Tournament running', cam: 'Camera {n}', cam_off: 'Camera off', replay: 'Replay', manual: 'Clip', one_eighty: '180', high_finish: 'Finish', match_won: 'Match dart', leg_won: 'Leg', nine_darter: 'Nine-darter', ton_forty: 'Visit', checkout: 'Finish', bullseye: 'Bullseye', three_in_a_bed: 'Three in a bed' }
+      days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], first_leg: 'First to {n} leg', first_legs: 'First to {n} legs', sets_legs: 'First to {s} sets of {l} legs', lost: 'Connecting …', out: 'out', aims: 'throws at bull …', bo_best: 'closest', bo_wait: 'waits', bo_h: 'Who is closest to the bull?', bo_start: '{n} starts!', bo_tie: 'A tie! Throw again', tour: 'Tournament running', cam: 'Camera {n}', cam_off: 'Camera off', replay: 'Replay', manual: 'Clip', one_eighty: '180', high_finish: 'Finish', match_won: 'Match dart', leg_won: 'Leg', nine_darter: 'Nine-darter', ton_forty: 'Visit', checkout: 'Finish', bullseye: 'Bullseye', three_in_a_bed: 'Three in a bed' }
   };
   let S = T.de;
   Object.assign(T.de, { target: 'Ziel', any_d: 'jedes Double', any_t: 'jedes Triple', lives: 'Leben', killer_w: 'Killer', checks: 'Checkouts', to_go: 'noch {n}', needs_bull: 'braucht erst Bull', has_ball: 'hat den Ball',
@@ -741,22 +743,20 @@ body.spannung .vig{opacity:1}body.spannung.match .vig{background:radial-gradient
     for (let k = 0; k < 18; k++) { const w = k * 20 * Math.PI / 180; g.beginPath(); g.moveTo(400, 400); g.arc(400, 400, 400, w, w + 7 * Math.PI / 180); g.closePath(); g.fill(); }
   }
 
-  // the middle of the board close up: every dart in the colour of its player, the ring shows how near the best one is
+  // the whole board, a little darker; the circle in the colour of the best player shows what has to be beaten
   function bullNah(bo, best) {
-    const da = bo.map((p, i) => [p, i]).filter(([p]) => p.dart), ort = p => dartMM(p.dart, 0), weit = Math.max(0, ...da.map(([p]) => Math.hypot(...ort(p))));
-    const R = [34, 60, 110, 215].find(r => weit * 1.18 <= r) || 215, k = R / 100;
-    let s = '<svg class="bonah" viewBox="' + [-R, -R, 2 * R, 2 * R].join(' ') + '"><defs><clipPath id="boc"><circle r="' + R + '"/></clipPath></defs><g clip-path="url(#boc)"><g class="gz">' + scheibe() + '</g>';
-    if (best) { const r = Math.hypot(...ort(best)); s += '<circle r="' + f1(r) + '" fill="#69f0ae" fill-opacity=".14" stroke="#69f0ae" stroke-width="' + .8 * k + '" stroke-dasharray="' + 3 * k + ' ' + 2 * k + '"/>'; }
-    da.forEach(([p, i]) => { const [x, y] = ort(p); s += '<path d="M0 0L' + f1(x) + ' ' + f1(y) + '" stroke="#fff" stroke-width="' + .9 * k + '" stroke-opacity=".8"/>'; });
-    da.sort(([p], [q]) => (p === best) - (q === best)).forEach(([p, i]) => { const [x, y] = ort(p); s += '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') scale(' + k + ')"><circle r="6.6" fill="' + FARBE[i % FARBE.length] + '" stroke="' + (p === best ? '#fff' : '#000') + '" stroke-width="1.4"/><text y="3" style="font-size:8.4px;fill:#000">' + esc(Array.from(p.name || '?')[0].toUpperCase()) + '</text></g>'; });
-    return s + '</g><circle r="' + (R - .8 * k) + '" fill="none" stroke="#2a2f3c" stroke-width="' + 1.6 * k + '"/></svg>';
+    const da = bo.map((p, i) => [p, i]).filter(([p]) => p.dart), ort = p => dartMM(p.dart, 0);
+    let s = '<svg class="bonah" viewBox="-225 -225 450 450"><g class="gz">' + scheibe() + '</g><circle r="170" fill="#0b0d12" opacity=".34"/>';
+    if (best) { const f = FARBE[bo.indexOf(best) % FARBE.length]; s += '<circle class="nk" r="' + f1(Math.max(4, Math.hypot(...ort(best)))) + '" fill="' + f + '" fill-opacity=".3" stroke="' + f + '" stroke-width="3"/>'; }
+    da.sort(([p], [q]) => (p === best) - (q === best)).forEach(([p, i]) => { const [x, y] = ort(p); s += '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')"><circle class="dt" r="6.5" fill="' + FARBE[i % FARBE.length] + '" stroke="#fff" stroke-width="2.4"/></g>'; });
+    return s + '</svg>';
   }
   function bulloff(a) {
     const bo = a.bulloff || [], fertig = a.bulloff_sieger != null, da = bo.filter(p => p.dart);
     const best = fertig ? bo[a.bulloff_sieger] : da.reduce((m, p) => !m || Math.hypot(...dartMM(p.dart, 0)) < Math.hypot(...dartMM(m.dart, 0)) ? p : m, null);
-    const titel = fertig ? t('bo_start', { n: esc(best.name) }) : a.gleichstand && !da.length ? t('bo_tie') : t('bulloff');
-    return '<div class="bo2">' + bullNah(bo, best && best.dart ? best : null) + '<div class="bor"><h2' + (fertig ? ' class="ok"' : '') + '>' + titel + '</h2>' +
-      bo.map((p, i) => '<div class="boz' + (!fertig && i === a.am_zug && !p.dart ? ' an' : '') + (p === best && p.dart ? ' best' : '') + (p.raus ? ' raus' : '') + '" style="--f:' + FARBE[i % FARBE.length] + '"><i></i><div><b>' + esc(p.name) + '</b><small>' + (p.werfer ? esc(p.werfer) + ' · ' : '') +
+    const titel = fertig ? t('bo_start', { n: esc(best.name) }) : a.gleichstand && !da.length ? t('bo_tie') : t('bo_h');
+    return '<div class="bo2">' + bullNah(bo, best && best.dart ? best : null) + '<div class="bor"><h2><small>Bull-Off</small>' + titel + '</h2>' +
+      bo.map((p, i) => '<div class="boz' + (!fertig && i === a.am_zug && !p.dart ? ' an' : '') + (p === best && p.dart ? ' best' : '') + (p.raus ? ' raus' : !p.dart && i !== a.am_zug ? ' wart' : '') + '" style="--f:' + FARBE[i % FARBE.length] + '"><div><b>' + esc(p.name) + '</b><small>' + (p.werfer ? esc(p.werfer) + ' · ' : '') +
         (p.raus ? t('out') : p.dart ? (p === best ? t('bo_best') + ' · ' : '') + ft(p.dart.f) : i === a.am_zug ? t('aims') : t('bo_wait')) + '</small></div><span>' + (p.dart ? p.abstand + '<em> mm</em>' : '') + '</span></div>').join('') + '</div></div>';
   }
 

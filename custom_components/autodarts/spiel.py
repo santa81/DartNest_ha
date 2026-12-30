@@ -689,6 +689,7 @@ class Spielleiter:
             einst["andere"] = True
             einst["ringe"] = True
             einst["auslauf"] = True
+            einst["echt"] = True
             for s in spieler:
                 if s.get("id"):
                     s["smart"] = smart.basis(self.daten.get("profil", {}).get(s["id"], {}))
