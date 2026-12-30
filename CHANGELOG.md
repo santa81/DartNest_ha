@@ -3,6 +3,20 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.18
+
+- **New look for statistics and bull-off.** Both show the normal board now. In the statistics the numbers that go well or need work are lightly tinted, tap one on the board for its heat map with a circle that holds two thirds of the darts. In the bull-off a circle in the colour of the player shows the distance to beat.
+- **Three stars need real hits.** On doubles and trebles, two stars take one hit on the ring and three stars take two. The single alone brings one star at most.
+- **A tie is explained.** With equal stars the faster checkout wins, then whoever is further above their own goal. The result page says which it was, and calls a real draw a draw.
+- **Fixed:** the celebrations are no longer cut off by the round edge of the board, and the board no longer turns blue when a dart is corrected.
+
+**Deutsch**
+
+- **Neues Aussehen für Statistik und Bull-Off.** Beide zeigen jetzt die normale Scheibe. In der Statistik sind Zahlen, die sitzen oder Übung brauchen, leicht eingefärbt; tippe auf der Scheibe auf eine Zahl und du siehst ihr Trefferbild mit einem Kreis, in dem zwei von drei Darts landen. Beim Bull-Off zeigt ein Kreis in der Farbe des Spielers, welcher Abstand zu schlagen ist.
+- **Drei Sterne nur mit echten Treffern.** Auf Doppel und Triple braucht es für zwei Sterne einen Treffer auf den Ring, für drei Sterne zwei. Mit dem Single allein ist höchstens ein Stern drin.
+- **Gleichstand mit Begründung.** Bei gleich vielen Sternen gewinnt der schnellere Checkout, danach wer weiter über dem eigenen Ziel liegt. Das Ergebnisbild sagt, was entschieden hat, und nennt ein echtes Unentschieden auch so.
+- **Behoben:** Die Animationen werden nicht mehr vom runden Rand der Scheibe abgeschnitten, und beim Korrigieren färbt sich die Scheibe nicht mehr blau.
+
 ## 1.44.0.17
 
 - **Statistics with heat maps.** The smart training page has a **Statistics** button on the start and on the result screen: every number from 1 to 20 and the bull with its hit rate, what already goes well and what you practise. Tap a number to see where your darts land, what you hit instead and whether it got better lately. The rates include all trainings so far, the heat maps build up from this version on.

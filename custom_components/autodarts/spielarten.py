@@ -757,7 +757,7 @@ class SmartTraining(Art):
         andere = random.Random(f"{self.seed}:andere").sample(smart.ANDERE, len(smart.ANDERE)) if self.e.get("andere") else None
         ringe = bool(self.e.get("ringe"))
         self.plan = [smart.Plan(g, self.bloecke, schnell, smart.checkout_wert(g, self.seed, ringe) if self.e.get("abschluss") else None, andere, ringe,
-                                self.seed if self.auslauf else None)
+                                self.seed if self.auslauf else None, bool(self.e.get("echt")))
                      for g in self.grundlage]
         self.gezeigt = [0] * self.n
 
@@ -797,8 +797,34 @@ class SmartTraining(Art):
                 self.tags.append("rekord")
 
     def bester(self) -> int:
-        """Gleich viele Sterne: Wer mehr über seinem Soll liegt."""
-        return min(range(self.n), key=lambda p: (-self.score[p], -sum(b["p"] / b["soll"] for b in self.plan[p].bloecke), p))
+        """Gleich viele Sterne: erst der Checkout (geschafft, in weniger Aufnahmen), dann wer weiter über dem eigenen Ziel liegt."""
+        if not self.e.get("echt"):  # Training von früher
+            return min(range(self.n), key=lambda p: (-self.score[p], -sum(b["p"] / b["soll"] for b in self.plan[p].bloecke), p))
+        return min(range(self.n), key=lambda p: (-self.score[p], self._checkout(p), -self._ueber_ziel(p), p))
+
+    def _checkout(self, p: int) -> int:
+        """Aufnahmen bis zum Checkout, nicht geschafft: sehr viele."""
+        b = self.plan[p].bloecke[-1]
+        return b["a"] if b["z"] == smart.AUS and b["ok"] else 99
+
+    def _ueber_ziel(self, p: int) -> int:
+        """Erreichte Punkte in Prozent des eigenen Ziels, im Schnitt aller fertigen Aufgaben."""
+        quoten = [b["p"] / b["soll"] for b in self.plan[p].bloecke if b["s"] is not None and b["z"] != smart.AUS]
+        return round(sum(quoten) / max(1, len(quoten)) * 100)
+
+    def _knapp(self) -> dict[str, Any] | None:
+        """Warum bei gleich vielen Sternen jemand gewinnt: Checkout, Ziel oder wirklich alles gleich."""
+        if self.n < 2 or not self.e.get("echt") or not all(self.fertig):
+            return None
+        b = self.bester()
+        andere = [p for p in range(self.n) if p != b and self.score[p] == self.score[b]]
+        if not andere:
+            return None
+        q = min(andere, key=lambda p: (self._checkout(p), -self._ueber_ziel(p), p))
+        if self._checkout(b) != self._checkout(q):
+            return {"grund": "checkout", "wer": b, "gegen": q, "a": self._checkout(b), "b": self._checkout(q) if self._checkout(q) < 99 else None}
+        a, z = self._ueber_ziel(b), self._ueber_ziel(q)
+        return {"grund": "ziel" if a != z else "gleich", "wer": b, "gegen": q, "a": a, "b": z}
 
     def extra(self, p: int) -> dict[str, Any]:
         plan = self.plan[p]
@@ -825,7 +851,7 @@ class SmartTraining(Art):
             else:
                 aus["checkout"] = {k: b[k] for k in ("wert", "ok", "a", "s", "rest")}
         if self.fertig[p]:
-            aus |= {"ziele": plan.ziele(), "richtung": plan.richtung(), "tipp": plan.tipp(), "naechstes": plan.naechstes_mal()}
+            aus |= {"ziele": plan.ziele(), "richtung": plan.richtung(), "tipp": plan.tipp(), "naechstes": plan.naechstes_mal(), "knapp": self._knapp()}
         return {"smart": aus, "weg": weg}
 
     def bot_ziel(self, p: int, uebrig: int) -> str:

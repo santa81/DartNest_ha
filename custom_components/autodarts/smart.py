@@ -258,7 +258,7 @@ class Plan:
     """Wählt die Aufgaben eines Spielers und zählt mit."""
 
     def __init__(self, grundlage: dict[str, Any] | None, bloecke: int, schnell: dict[int, list[str]] | None = None, checkout: int | None = None,
-                 andere: list[int] | None = None, ringe: bool = False, auslauf: str | None = None) -> None:
+                 andere: list[int] | None = None, ringe: bool = False, auslauf: str | None = None, echt: bool = False) -> None:
         b = grundlage or {}
         self.werte: dict[str, list[float]] = {z: list(w) for z, w in (b.get("werte") or {}).items()}
         self.letzte: dict[str, float] = b.get("letzte") or {}
@@ -275,6 +275,7 @@ class Plan:
         self.bull_dran = "B" not in (b.get("zuletzt") or [])  # Bull und Doppel wechseln sich von Training zu Training ab
         self.checkout = checkout  # das Finish der zusätzlichen Aufgabe zum Schluss; mit `auslauf` steht es erst fest, wenn sie drankommt
         self.auslauf = auslauf  # Startwert des Zufalls dafür; None: Training von früher mit drei Aufnahmen
+        self.echt = echt  # auf Doppel und Triple gibt es 2 und 3 Sterne nur mit echten Treffern; False: Training von früher
         self.bis = checkout_bis(grundlage, ringe)
         self.weg_zahlen: tuple[list[int], list[int]] = ([], [])  # Zahlen und Doppel für den Weg zum Checkout
         self.weg_plan: list[str] = []
@@ -407,7 +408,7 @@ class Plan:
         genau = z[0] in self.genau
         soll = max(1, min(math.floor(self.quote(z) * DARTS_JE_BLOCK + 0.25), hoechstens(z, genau)))
         self.bloecke.append({"z": z, "genau": genau, "stufe": self._stufe(z), "grund": grund, "soll": soll, "drei": min(max(soll + 1, math.ceil(soll * 1.4)), hoechstens(z, genau)),
-                             "p": 0, "t": 0, "a": 0, "s": None, "rekord": False, "w": []})
+                             "p": 0, "t": 0, "a": 0, "s": None, "rekord": False, "w": [], "echt": self.echt and z[0] in RINGE and not genau})
         if z == SCHNELL:
             self.block["ziele"] = self.schnell[len(self.bloecke) - 1]
 
@@ -558,6 +559,9 @@ class Plan:
         if b["a"] < AUFNAHMEN_JE_BLOCK:
             return None
         b["s"] = 3 if b["p"] >= b["drei"] else 2 if b["p"] >= b["soll"] else 1 if b["p"] >= math.ceil(b["soll"] / 2) else 0
+        if b["echt"]:
+            # mit der restlichen Zahl allein ist höchstens ein Stern drin, mit einem Treffer auf den Ring zwei
+            b["s"] = min(b["s"], 1 + b["t"])
         schluessel = self._schluessel(b["z"])
         alt = self.rekord.get(schluessel)
         b["rekord"] = alt is not None and b["p"] > alt

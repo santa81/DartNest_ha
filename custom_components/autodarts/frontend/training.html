@@ -9,7 +9,7 @@
 /* Made to be read from the oche: the board and the target fill the screen, yellow means "aim here", nothing else is yellow. */
 :root{--bg:#0b0d12;--karte:#171a22;--linie:#2a2f3c;--txt:#f5f6f8;--grau:#a3a9b8;--ziel:#ffd600;--gut:#3ddc84;--stern:#ff9f43;--rot:#ff5d6c;--u:min(1vh,.5625vw)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt)}
+html,body{height:100%;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--txt)}
 body{font-family:Outfit,Roboto,"Segoe UI",system-ui,sans-serif;font-size:calc(var(--u)*2.4);font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:calc(var(--u)*1.6);background:var(--karte);padding:calc(var(--u)*1.2) calc(var(--u)*2.4);font-weight:650}
@@ -70,7 +70,7 @@ button:disabled{opacity:.4;cursor:default}
 .kor .reihe{display:grid;grid-template-columns:calc(var(--u)*22) 1fr;align-items:center;gap:calc(var(--u)*2);font-size:calc(var(--u)*3);font-weight:650}
 .kor .reihe>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-#feier{position:fixed;z-index:5;border-radius:50%;pointer-events:none}
+#feier{position:fixed;z-index:5;border-radius:calc(var(--u)*4);pointer-events:none}
 
 /* playing */
 .kopf{display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*2)}
@@ -133,27 +133,39 @@ button:disabled{opacity:.4;cursor:default}
 .los{background:var(--gut);color:#06210f;font-size:calc(var(--u)*4.4);font-weight:800;padding:calc(var(--u)*2) calc(var(--u)*4);align-self:flex-start}
 .los:hover{background:#5be79a}
 form{display:flex;gap:calc(var(--u)*1.2)}
-input{background:var(--karte);border:0;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.2) calc(var(--u)*2);width:calc(var(--u)*34)}
+input{-webkit-user-select:text;user-select:text;background:var(--karte);border:0;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1.2) calc(var(--u)*2);width:calc(var(--u)*34)}
 input::placeholder{color:var(--grau)}
 
-/* statistics: every number a tile, on the board the heat map of the chosen one */
+/* statistics: the normal board, lightly tinted; next to it what goes well and what does not */
 .startkn{display:flex;gap:calc(var(--u)*2);align-items:center}
+.knapp{align-self:flex-start;background:var(--karte);border-left:calc(var(--u)*.8) solid var(--stern);border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*1.4) calc(var(--u)*2.4);font-size:calc(var(--u)*3);line-height:1.3}.knapp b{font-weight:800;margin-right:.4em}
 .stat{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*2)}
-.stat .kopf h1{font-size:calc(var(--u)*6);line-height:1.1;font-weight:850}
-.stat .wahl{max-height:calc(var(--u)*16)}.stat .wahl button{font-size:calc(var(--u)*2.8)}
-.nz{display:grid;grid-template-columns:repeat(7,1fr);gap:calc(var(--u)*1)}
-.nz button{position:relative;padding:calc(var(--u)*1.1) 0 calc(var(--u)*1.3);font-size:calc(var(--u)*3.8);font-weight:800;line-height:1.1;overflow:hidden}
-.nz button small{display:block;font-size:.58em;font-weight:650;color:var(--grau)}
-.nz button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*.7);background:#3a4050}
-.nz .gut::after,.lg .gut{background:var(--gut)}.nz .ueben::after,.lg .ueben{background:var(--stern)}.nz .mittel::after,.lg .mittel{background:#8d95a8}
-.nz button[aria-pressed=true]{background:var(--txt);color:#10131a}.nz button[aria-pressed=true] small{color:#4b5162}
-.lg{display:flex;flex-wrap:wrap;gap:calc(var(--u)*2.4);font-size:calc(var(--u)*2.1);color:var(--grau)}.lg i{display:inline-block;width:.8em;height:.8em;border-radius:.2em;background:#3a4050;margin-right:.45em}
-.sd{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.2);justify-content:center;font-size:calc(var(--u)*3);line-height:1.3}
-.sd h2{font-size:calc(var(--u)*5.4);line-height:1.1;font-weight:850}.sd h2 span{color:var(--grau);font-weight:650;font-size:.6em}
-.sd .wahl{padding:0}.sd .wahl button{font-size:calc(var(--u)*2.6)}
-.sf{opacity:.9}.sf.gut{fill:var(--gut)}.sf.ueben{fill:var(--stern)}.sf.mittel{fill:#6b7386}.sf.wenig{fill:#2a2f3c}
-.hm .f{opacity:.3}.hm .f.an{fill:none;stroke:#fff;stroke-width:2;opacity:1}.hm .z{opacity:.5}.hm .z.an{fill:#fff;opacity:1}
-.hmp circle{fill:#fff;opacity:.75}
+.stat .kopf h1{font-size:calc(var(--u)*5.4);line-height:1.1;font-weight:850;letter-spacing:-.02em}
+.stat .wahl{max-height:none;flex:none;overflow:visible;padding:0;gap:calc(var(--u)*.8)}.stat .wahl button{font-size:calc(var(--u)*2.6);border-radius:9em;padding:calc(var(--u)*1) calc(var(--u)*2.4)}
+.mitte{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*2)}
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2)}
+.ka{background:var(--karte);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*2) calc(var(--u)*2.4);min-width:0}
+.ka h2{font-size:calc(var(--u)*2.4);font-weight:650;color:var(--grau);display:flex;align-items:center;gap:.5em;margin-bottom:calc(var(--u)*1.4)}
+.ka h2 i{width:.7em;height:.7em;border-radius:50%;flex:none}.gut{--k:var(--gut)}.ueben{--k:var(--stern)}.ka h2 i,.pille i{background:var(--k,#8d95a8)}
+.werte b{display:block;font-size:calc(var(--u)*7);line-height:1;font-weight:850;letter-spacing:-.03em}.werte .ka h2{margin-bottom:calc(var(--u)*.8)}
+.ka small,.klein2{font-size:calc(var(--u)*2.1);color:var(--grau);line-height:1.35}
+.zwei2{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2)}
+.zz{width:100%;display:grid;grid-template-columns:calc(var(--u)*7) 1fr calc(var(--u)*8);align-items:center;gap:calc(var(--u)*1.2);font-size:calc(var(--u)*2.8);font-weight:750;padding:calc(var(--u)*.75) 0;background:none;border-radius:calc(var(--u)*.8);text-align:left}
+button.zz:hover{background:#222734}.zz span{white-space:nowrap}.zz span:last-child{text-align:right;font-weight:650}
+.landen .zz{grid-template-columns:calc(var(--u)*13.5) 1fr calc(var(--u)*7)}
+.zz u{display:block;height:calc(var(--u)*1.1);border-radius:9em;background:#262b38;position:relative;overflow:hidden}.zz u i{position:absolute;inset:0 auto 0 0;border-radius:9em;background:var(--k,#8d95a8)}
+.gz{display:flex;align-items:center;gap:calc(var(--u)*3.4)}
+.gz>b{font-size:calc(var(--u)*17);line-height:.85;font-weight:850;letter-spacing:-.05em}.gz strong{font-size:calc(var(--u)*7.4);line-height:1;font-weight:800;letter-spacing:-.03em}
+.gz p{font-size:calc(var(--u)*2.6);color:var(--grau);margin-top:calc(var(--u)*.4)}
+.pille{display:inline-flex;align-items:center;gap:.5em;font-size:calc(var(--u)*2.3);font-weight:700;background:var(--karte);border-radius:9em;padding:calc(var(--u)*.7) calc(var(--u)*1.8);margin-left:auto;align-self:flex-start}.pille i{width:.7em;height:.7em;border-radius:50%}
+.vl{position:relative;display:flex;align-items:flex-end;gap:calc(var(--u)*.7);height:calc(var(--u)*17);border-bottom:1px solid #3a4050}
+.vl div{flex:1;max-width:calc(var(--u)*4);height:100%;display:flex;align-items:flex-end}.vl i{position:relative;width:100%;min-height:calc(var(--u)*.4);background:#7f8aa3;border-radius:calc(var(--u)*.5) calc(var(--u)*.5) 0 0}.vl div:last-of-type i{background:var(--txt)}
+.vl em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:calc(var(--u)*2);font-weight:700;padding-bottom:calc(var(--u)*.3);white-space:nowrap}
+.vl s{position:absolute;left:0;right:0;border-top:calc(var(--u)*.2) dashed #a3a9b8;opacity:.8}
+.sk{cursor:pointer;fill:transparent}.sk.gut{fill:var(--gut);fill-opacity:.3}.sk.ueben{fill:var(--stern);fill-opacity:.4}.sk:hover{stroke:#fff;stroke-width:2.5}
+.schl{fill:#0b0d12;opacity:.5;pointer-events:none}.rahm{fill:none;stroke:#fff;stroke-width:2.2;pointer-events:none}
+.hmk{fill:#4cc9f0;fill-opacity:.12;stroke:#bdeeff;stroke-width:2.6}.hmp circle{fill:#fff;stroke:#0b0d12;stroke-width:.8}
+.zn{cursor:pointer}.zn.dim{opacity:.45}.zn.an{font-size:34px;font-weight:850;fill:#fff;paint-order:stroke;stroke:#0b0d12;stroke-width:6px}
 
 /* result: over the whole width, the board has done its part */
 #app.fertig{grid-template-columns:minmax(0,1fr)}#app.fertig #tafel{display:none}#app.fertig #seite{padding-left:calc(var(--u)*2)}
@@ -190,22 +202,24 @@ input::placeholder{color:var(--grau)}
     de: { titel: 'Smart-Training', wer: 'Wer trainiert?', lang: 'Wie lange?', kurz: 'Kurz', normal: 'Normal', viel: 'Lang', bloecke: '{n} Aufgaben', los: 'Training starten', neu: 'Neuer Spieler', dazu: 'Hinzufügen',
       erstes: 'erstes Mal: Einmessen', trainings: '{n} Trainings', training1: '1 Training', laeuft: 'Gerade läuft „{m}“. Beim Start wird es beendet.', nr: 'Aufgabe {n} von {m} · Aufnahme {a} von 3',
       ganz: 'Triff die {n}', ganz2: 'Single, Doppel oder Triple zählt', e: 'Single {n}', e2: 'Nur das Single zählt, Doppel und Triple nicht', t: 'Triple {n}', t2: 'Triple 3 Punkte, sonst die {n} 1 Punkt', d: 'Doppel {n}', d2: 'Doppel 3 Punkte, sonst die {n} 1 Punkt', b: 'Bull', b2: 'Bullseye 3 Punkte, die 25 2 Punkte',
-      einmessen: 'Einmessen', schwach: 'Daran arbeiten wir', stark: 'Das kannst du', doppel: 'Zum Ausmachen', bull: 'Mitte halten', wenig: 'Selten geübt', andere: 'Mal was anderes', frei: 'Board freigeben', frei_h: 'Board hängt? Freigeben', frei_s: 'Board starten', board_offline: 'Das Board antwortet nicht.', schnell: 'Schnellrunde', schnell2: 'Nach jedem Dart ein neues Ziel, jeder Treffer zählt 1', schnell3: 'Jeder Dart ein neues Ziel', co: 'Checkout zum Schluss', co_kn: 'Checkout', co_mit: 'Mit Checkout', co_mit2: 'aus deinen Trainingszahlen', co_h3: 'Zum Schluss?', co_regel: 'Drei Aufnahmen, der letzte Dart muss ein Doppel treffen', co_sterne: '3 Sterne in zwei Aufnahmen, 2 in der dritten. 1 Stern, wenn am Ende nur noch ein Doppel fehlt', nr_co: 'Aufgabe {n} von {m} · Aufnahme {a}', co_regel2: 'Du wirfst, bis das Doppel sitzt, höchstens 10 Aufnahmen', co_sterne2: '3 Sterne in zwei Aufnahmen, 2 Sterne bis zur fünften, danach 1', stat: 'Statistik', st_schnitt: 'Schnitt auf alle Zahlen: {q} %', st_leer: 'Noch keine Trainings. Nach dem ersten steht hier, wie gut jede Zahl läuft.', st_gut: 'Das sitzt schon', st_ueben: 'Das üben wir', st_keine: 'noch keine Zahl', st_wenig: 'Zu wenig Würfe', st_mittel: 'Im Schnitt', st_tipp: 'Tippe auf eine Zahl für ihr Trefferbild.', st_gut1: 'Läuft besser als deine anderen Zahlen.', st_ueben1: 'Läuft schwächer als deine anderen Zahlen, die üben wir öfter.', st_mittel1: 'Läuft so gut wie deine anderen Zahlen.', st_wenig1: 'Dafür gibt es noch zu wenig Würfe.', st_auf: 'Zuletzt besser: {a} % statt {b} %.', st_ab: 'Zuletzt schwächer: {a} % statt {b} %.', st_gl: 'Zuletzt gleich gut.', st_S: 'Ganze Zahl', st_E: 'Nur Single', st_D: 'Doppel', st_T: 'Triple', st_B: 'Bull', st_orte: 'Trefferbild aus {n} Darts', st_ohne: 'Noch kein Trefferbild. Es entsteht ab jetzt mit jedem Training, das bis zum Ende gespielt wird.', st_statt: 'Stattdessen oft: {x}', st_rand: 'außerhalb', st_alle: 'Alle Zahlen', st_zu: 'Fertig', st_fehler: 'Die Statistik ließ sich nicht laden.', co_weg: 'Dein Weg: {w}', co_rest: 'Rest {r} von {w}', co_ok: 'Ausgemacht!', co_bust: 'Überworfen!', co_wieder: 'Es geht wieder mit {r} weiter.', co_name: 'Checkout {w}', co_in: 'geschafft in {a} Aufnahmen', co_in1: 'geschafft in einer Aufnahme', co_nein: 'nicht geschafft, Rest {r}', co_zul: 'Checkout {w}: {e}', co_ja: 'geschafft', co_no: 'nicht geschafft', revanche: 'Revanche',
+      einmessen: 'Einmessen', schwach: 'Daran arbeiten wir', stark: 'Das kannst du', doppel: 'Für den Checkout', bull: 'Mitte halten', wenig: 'Selten geübt', andere: 'Mal was anderes', frei: 'Board freigeben', frei_h: 'Board hängt? Freigeben', frei_s: 'Board starten', board_offline: 'Das Board antwortet nicht.', schnell: 'Schnellrunde', schnell2: 'Nach jedem Dart ein neues Ziel, jeder Treffer zählt 1', schnell3: 'Jeder Dart ein neues Ziel', co: 'Checkout zum Schluss', co_kn: 'Checkout', co_mit: 'Mit Checkout', co_mit2: 'aus deinen Trainingszahlen', co_h3: 'Zum Schluss?', co_regel: 'Drei Aufnahmen, der letzte Dart muss ein Doppel treffen', co_sterne: '3 Sterne in zwei Aufnahmen, 2 in der dritten. 1 Stern, wenn am Ende nur noch ein Doppel fehlt', nr_co: 'Aufgabe {n} von {m} · Aufnahme {a}', co_regel2: 'Du wirfst, bis das Doppel sitzt, höchstens 10 Aufnahmen', co_sterne2: '3 Sterne in zwei Aufnahmen, 2 Sterne bis zur fünften, danach 1', stat: 'Statistik', st_schnitt: 'Schnitt auf alle Zahlen: {q} %', st_leer: 'Noch keine Trainings. Nach dem ersten steht hier, wie gut jede Zahl läuft.', st_gut: 'Das sitzt schon', st_ueben: 'Das üben wir', st_keine: 'noch keine Zahl', st_wenig: 'Zu wenig Würfe', st_mittel: 'Im Schnitt', st_tipp: 'Tippe auf der Scheibe oder in der Liste auf eine Zahl für ihr Trefferbild.', st_ganz: 'Ganze Zahlen', st_dopp: 'Doppel', st_verl: 'Die letzten Trainings', st_verl0: 'Ab dem zweiten Training mit dieser Zahl siehst du hier, ob es besser wird.', st_wo: 'Wo deine Darts landen', st_rest: 'andere', st_kreis: 'Im Kreis landen zwei von drei Darts.', st_strich: 'Strich: dein Schnitt, {q} %', st_vor: 'Vorige Zahl', st_nach: 'Nächste Zahl', st_gut1: 'Läuft besser als deine anderen Zahlen.', st_ueben1: 'Läuft schwächer als deine anderen Zahlen, die üben wir öfter.', st_mittel1: 'Läuft so gut wie deine anderen Zahlen.', st_wenig1: 'Dafür gibt es noch zu wenig Würfe.', st_auf: 'Zuletzt besser: {a} % statt {b} %.', st_ab: 'Zuletzt schwächer: {a} % statt {b} %.', st_gl: 'Zuletzt gleich gut.', st_S: 'Ganze Zahl', st_E: 'Nur Single', st_D: 'Doppel', st_T: 'Triple', st_B: 'Bull', st_orte: 'Trefferbild aus {n} Darts', st_ohne: 'Noch kein Trefferbild. Es entsteht ab jetzt mit jedem Training, das bis zum Ende gespielt wird.', st_statt: 'Stattdessen oft: {x}', st_rand: 'außerhalb', st_alle: 'Alle Zahlen', st_zu: 'Fertig', st_fehler: 'Die Statistik ließ sich nicht laden.', co_weg: 'Dein Weg: {w}', co_rest: 'Rest {r} von {w}', co_ok: 'Checkout!', co_bust: 'Überworfen!', co_wieder: 'Es geht wieder mit {r} weiter.', co_name: 'Checkout {w}', co_in: 'geschafft in {a} Aufnahmen', co_in1: 'geschafft in einer Aufnahme', co_nein: 'nicht geschafft, Rest {r}', co_zul: 'Checkout {w}: {e}', co_ja: 'geschafft', co_no: 'nicht geschafft', revanche: 'Revanche',
       treffer: '{p} von {s} Treffern', punkte: '{p} von {s} Punkten', treffer_ok: '{p} Treffer · Ziel {s} erreicht', punkte_ok: '{p} Punkte · Ziel {s} erreicht', soll_treffer: 'Dein Ziel: {s} Treffer mit 9 Darts · 3 Sterne ab {d}', soll_punkte: 'Dein Ziel: {s} Punkte mit 9 Darts · 3 Sterne ab {d}', ziehen: 'Darts ziehen', s0: 'Abhaken, weiter!', s1: 'Fast!', s2: 'Geschafft!', s3: 'Überragend!', rekord: 'Neuer Rekord auf {z}',
       zurueck: 'Zurück', weiter: 'Weiter', abbruch: 'Abbrechen', sicher: 'Wirklich? Nichts wird gespeichert', aus: 'Das Board ist nicht erreichbar.', steht: 'Die Erkennung am Board ist gestoppt.', weg: 'Verbindung zu Home Assistant unterbrochen …',
       gewinnt: '{n} gewinnt!', ende1: 'Training geschafft!', trf: '{t} von {d} Treffer', pkt: ', {p} Punkte', vor: 'letztes Mal {q} %', davon: 'davon {x}', T: '{n}× Triple', D: '{n}× Doppel', zul: 'Zuletzt {z}: {t} von {d} · {q} %', fehlt: 'nicht erkannt',
       genau: 'Nur {r} zählt', rT: 'das Triple', rD: 'das Doppel', stufe: 'Neue Stufe!', st_einzel: 'Die {n} triffst du sicher. Ab jetzt zählt bei ihr nur noch das Single.', f_sieg: 'gewinnt das Training!', f_gut: 'Stark!', kor: 'Dart korrigieren', kor_kn: 'Korrigieren', kor_wie: 'Klick auf der Scheibe genau dorthin, wo der Dart steckt.', kor_dn: 'Daneben', kor_ge: 'Heruntergefallen', kor_weg: 'Dart entfernen', kor_ab: 'Fertig', kor_ok: 'Übernommen: {f}', kor_dart: 'Dart {n}', kor_neu: 'fehlt', f_von: '{n} von 3 drin', f_rekord: 'Neuer Rekord!', st_triple: 'Die {n} sitzt. Ab jetzt zielst du auf ihr Triple.', st_genauT: 'Ab jetzt zählen bei Triples nur noch echte Triple-Treffer.', st_genauD: 'Ab jetzt zählen bei Doppeln nur noch echte Doppel-Treffer.', st_zurueckT: 'Bei Triples zählt die restliche Zahl wieder 1 Punkt.', st_zurueckD: 'Bei Doppeln zählt die restliche Zahl wieder 1 Punkt.',
+      stand_echt: '{p} Punkte · {t}× {r}', soll_echt: '2 Sterne mit einem echten {r}, 3 Sterne mit zwei', echt_D: 'Doppel', echt_T: 'Triple', ohne_echt: '{p} Punkte, aber kein echtes {r}', ein_echt: '{p} Punkte, aber nur ein echtes {r}', kn_titel: 'Gleichstand mit {s} Sternen', kn_co: '{n} gewinnt, weil der Checkout schneller saß: {a} statt {b} Aufnahmen.', kn_co1: '{n} gewinnt, weil nur bei {n} der Checkout saß.', kn_ziel: '{n} gewinnt mit mehr Punkten im Vergleich zum eigenen Ziel: {a} % gegen {b} % bei {g}.', kn_gleich: 'Auch Checkout und Ziele sind gleich, also unentschieden.', kn_unent: 'Unentschieden!', f_knapp: 'gewinnt bei Gleichstand!',
       wieder: 'Zurück zum Üben', nm: 'Ab dem nächsten Training:', nm_T: 'Neu dabei: {z}.', nm_genauT: 'Bei Triples zählen nur noch echte Triple-Treffer.', nm_genauD: 'Bei Doppeln zählen nur noch echte Doppel-Treffer.', nm_zurueckT: 'Bei Triples zählt die restliche Zahl wieder 1 Punkt.', nm_zurueckD: 'Bei Doppeln zählt die restliche Zahl wieder 1 Punkt.', besser: 'besser als letztes Mal', schlechter: 'letztes Mal lief es besser', gleich: 'wie letztes Mal', rk: 'Rekord', oft: '{n}× in der {f}', oftb: '{n}× am Bull',
       rechts: '{n} mm zu weit rechts', links: '{n} mm zu weit links', hoch: '{n} mm zu hoch', tief: '{n} mm zu tief', und: ' und ', richtung: 'Deine Darts landen im Schnitt <b>{r}</b>.', tipp: 'Als Nächstes lohnt sich: <b>{z}</b>.', erste: 'Dein Stand ist jetzt gespeichert. Ab dem nächsten Mal suche ich die Aufgaben für dich aus.',
       sicht0: 'Bild: gezeichnet', sicht: 'Bild: Kamera {n}', ring_auto: 'Zahlen: automatisch', ring_an: 'Zahlen: an', ring_aus: 'Zahlen: aus', nochmal: 'Noch ein Training', auswahl: 'Zur Auswahl', name_exists: 'Diesen Namen gibt es schon.', name_missing: 'Bitte einen Namen eingeben.', fehler: 'Das hat nicht geklappt.', bot: 'Bot' },
     en: { titel: 'Smart training', wer: 'Who is training?', lang: 'How long?', kurz: 'Short', normal: 'Normal', viel: 'Long', bloecke: '{n} tasks', los: 'Start training', neu: 'New player', dazu: 'Add',
       erstes: 'first time: calibration', trainings: '{n} trainings', training1: '1 training', laeuft: '“{m}” is running. Starting ends it.', nr: 'Task {n} of {m} · visit {a} of 3',
       ganz: 'Hit the {n}', ganz2: 'Single, double or treble counts', e: 'Single {n}', e2: 'Only the single counts, no double or treble', t: 'Treble {n}', t2: 'Treble 3 points, any other {n} 1 point', d: 'Double {n}', d2: 'Double 3 points, any other {n} 1 point', b: 'Bull', b2: 'Bullseye 3 points, the 25 2 points',
-      einmessen: 'Calibration', schwach: 'We work on this', stark: 'You can do this', doppel: 'For finishing', bull: 'Hold the centre', wenig: 'Rarely practised', andere: 'Something different', frei: 'Free the board', frei_h: 'Board stuck? Free it', frei_s: 'Start the board', board_offline: 'The board does not answer.', schnell: 'Quick round', schnell2: 'A new target after every dart, every hit scores 1', schnell3: 'Every dart a new target', co: 'Checkout at the end', co_kn: 'Checkout', co_mit: 'With a checkout', co_mit2: 'from your training numbers', co_h3: 'At the end?', co_regel: 'Three visits, the last dart has to hit a double', co_sterne: '3 stars within two visits, 2 in the third. 1 star if only a double is left', nr_co: 'Task {n} of {m} · visit {a}', co_regel2: 'You throw until the double is in, ten visits at most', co_sterne2: '3 stars within two visits, 2 stars up to the fifth, then 1', stat: 'Statistics', st_schnitt: 'Average on all numbers: {q} %', st_leer: 'No trainings yet. After the first one you see here how well each number goes.', st_gut: 'Already good', st_ueben: 'We practise', st_keine: 'no number yet', st_wenig: 'Too few darts', st_mittel: 'Average', st_tipp: 'Tap a number for its heat map.', st_gut1: 'Goes better than your other numbers.', st_ueben1: 'Goes worse than your other numbers, we practise it more often.', st_mittel1: 'Goes as well as your other numbers.', st_wenig1: 'There are too few darts at it so far.', st_auf: 'Better lately: {a} % instead of {b} %.', st_ab: 'Worse lately: {a} % instead of {b} %.', st_gl: 'Steady lately.', st_S: 'Whole number', st_E: 'Only single', st_D: 'Double', st_T: 'Treble', st_B: 'Bull', st_orte: 'Heat map of {n} darts', st_ohne: 'No heat map yet. It builds up from now on with every training played to the end.', st_statt: 'Often instead: {x}', st_rand: 'off the board', st_alle: 'All numbers', st_zu: 'Done', st_fehler: 'The statistics could not be loaded.', co_weg: 'Your way: {w}', co_rest: '{r} left of {w}', co_ok: 'Checked out!', co_bust: 'Bust!', co_wieder: 'You go on with {r}.', co_name: 'Checkout {w}', co_in: 'done in {a} visits', co_in1: 'done in one visit', co_nein: 'not done, {r} left', co_zul: 'Checkout {w}: {e}', co_ja: 'done', co_no: 'not done', revanche: 'Revenge',
+      einmessen: 'Calibration', schwach: 'We work on this', stark: 'You can do this', doppel: 'For finishing', bull: 'Hold the centre', wenig: 'Rarely practised', andere: 'Something different', frei: 'Free the board', frei_h: 'Board stuck? Free it', frei_s: 'Start the board', board_offline: 'The board does not answer.', schnell: 'Quick round', schnell2: 'A new target after every dart, every hit scores 1', schnell3: 'Every dart a new target', co: 'Checkout at the end', co_kn: 'Checkout', co_mit: 'With a checkout', co_mit2: 'from your training numbers', co_h3: 'At the end?', co_regel: 'Three visits, the last dart has to hit a double', co_sterne: '3 stars within two visits, 2 in the third. 1 star if only a double is left', nr_co: 'Task {n} of {m} · visit {a}', co_regel2: 'You throw until the double is in, ten visits at most', co_sterne2: '3 stars within two visits, 2 stars up to the fifth, then 1', stat: 'Statistics', st_schnitt: 'Average on all numbers: {q} %', st_leer: 'No trainings yet. After the first one you see here how well each number goes.', st_gut: 'Already good', st_ueben: 'We practise', st_keine: 'no number yet', st_wenig: 'Too few darts', st_mittel: 'Average', st_tipp: 'Tap a number on the board or in the list for its heat map.', st_ganz: 'Whole numbers', st_dopp: 'Doubles', st_verl: 'The last trainings', st_verl0: 'From the second training with this number on you see here whether it gets better.', st_wo: 'Where your darts land', st_rest: 'others', st_kreis: 'Two out of three darts land in the circle.', st_strich: 'Line: your average, {q} %', st_vor: 'Previous number', st_nach: 'Next number', st_gut1: 'Goes better than your other numbers.', st_ueben1: 'Goes worse than your other numbers, we practise it more often.', st_mittel1: 'Goes as well as your other numbers.', st_wenig1: 'There are too few darts at it so far.', st_auf: 'Better lately: {a} % instead of {b} %.', st_ab: 'Worse lately: {a} % instead of {b} %.', st_gl: 'Steady lately.', st_S: 'Whole number', st_E: 'Only single', st_D: 'Double', st_T: 'Treble', st_B: 'Bull', st_orte: 'Heat map of {n} darts', st_ohne: 'No heat map yet. It builds up from now on with every training played to the end.', st_statt: 'Often instead: {x}', st_rand: 'off the board', st_alle: 'All numbers', st_zu: 'Done', st_fehler: 'The statistics could not be loaded.', co_weg: 'Your way: {w}', co_rest: '{r} left of {w}', co_ok: 'Checkout!', co_bust: 'Bust!', co_wieder: 'You go on with {r}.', co_name: 'Checkout {w}', co_in: 'done in {a} visits', co_in1: 'done in one visit', co_nein: 'not done, {r} left', co_zul: 'Checkout {w}: {e}', co_ja: 'done', co_no: 'not done', revanche: 'Revenge',
       treffer: '{p} of {s} hits', punkte: '{p} of {s} points', treffer_ok: '{p} hits · goal {s} reached', punkte_ok: '{p} points · goal {s} reached', soll_treffer: 'Your goal: {s} hits with 9 darts · 3 stars from {d}', soll_punkte: 'Your goal: {s} points with 9 darts · 3 stars from {d}', ziehen: 'Pull the darts', s0: 'Shake it off!', s1: 'So close!', s2: 'Done!', s3: 'Outstanding!', rekord: 'New record on {z}',
       zurueck: 'Undo', weiter: 'Next', abbruch: 'Cancel', sicher: 'Sure? Nothing is saved', aus: 'The board can’t be reached.', steht: 'The detection of the board is stopped.', weg: 'Connection to Home Assistant lost …',
       gewinnt: '{n} wins!', ende1: 'Training done!', trf: '{t} of {d} hits', pkt: ', {p} points', vor: 'last time {q} %', davon: 'of these {x}', T: '{n}× treble', D: '{n}× double', zul: 'Last {z}: {t} of {d} · {q} %', fehlt: 'not detected',
       genau: 'Only {r} counts', rT: 'the treble', rD: 'the double', stufe: 'New level!', st_einzel: 'You hit the {n} reliably. From now on only its single counts.', f_sieg: 'wins the training!', f_gut: 'Great!', kor: 'Correct a dart', kor_kn: 'Correct', kor_wie: 'Click on the board exactly where the dart is.', kor_dn: 'Miss', kor_ge: 'Fell out', kor_weg: 'Remove dart', kor_ab: 'Done', kor_ok: 'Saved: {f}', kor_dart: 'Dart {n}', kor_neu: 'missing', f_von: '{n} out of 3 in', f_rekord: 'New record!', st_triple: 'You have the {n}. From now on you aim at its treble.', st_genauT: 'From now on only real treble hits count on trebles.', st_genauD: 'From now on only real double hits count on doubles.', st_zurueckT: 'On trebles the rest of the number scores 1 point again.', st_zurueckD: 'On doubles the rest of the number scores 1 point again.',
+      stand_echt: '{p} points · {t}× {r}', soll_echt: '2 stars with one real {r}, 3 stars with two', echt_D: 'double', echt_T: 'treble', ohne_echt: '{p} points, but no real {r}', ein_echt: '{p} points, but only one real {r}', kn_titel: 'A tie at {s} stars', kn_co: '{n} wins with the faster checkout: {a} visits instead of {b}.', kn_co1: '{n} wins, as only {n} made the checkout.', kn_ziel: '{n} wins with more points compared with the own goal: {a} % against {b} % for {g}.', kn_gleich: 'Checkout and goals are level too, so it is a draw.', kn_unent: 'A draw!', f_knapp: 'wins the tie!',
       wieder: 'Back to practice', nm: 'From the next training on:', nm_T: 'New: {z}.', nm_genauT: 'Only real treble hits count on trebles.', nm_genauD: 'Only real double hits count on doubles.', nm_zurueckT: 'On trebles the rest of the number scores 1 point again.', nm_zurueckD: 'On doubles the rest of the number scores 1 point again.', besser: 'better than last time', schlechter: 'last time went better', gleich: 'same as last time', rk: 'Record', oft: '{n}× in the {f}', oftb: '{n}× at the bull',
       rechts: '{n} mm too far right', links: '{n} mm too far left', hoch: '{n} mm too high', tief: '{n} mm too low', und: ' and ', richtung: 'On average your darts land <b>{r}</b>.', tipp: 'Worth working on next: <b>{z}</b>.', erste: 'Your level is saved now. From next time on I pick the tasks for you.',
       sicht0: 'View: drawn', sicht: 'View: camera {n}', ring_auto: 'Numbers: automatic', ring_an: 'Numbers: on', ring_aus: 'Numbers: off', nochmal: 'Train again', auswahl: 'Back to selection', name_exists: 'This name exists already.', name_missing: 'Please enter a name.', fehler: 'That did not work.', bot: 'Bot' }
@@ -418,7 +432,7 @@ input::placeholder{color:var(--grau)}
     brett(z, darts, fertig, genau, co ? ['', '', ''] : sr ? b.ziele.slice((fertig ? b.a - 1 : b.a) * 3) : null);
     const ein = sr || co || z[0] === 'S' || z[0] === 'E' || b.genau ? 'treffer' : 'punkte', art = !z ? '' : z === 'B' ? 'b' : { S: 'ganz', E: 'e', T: 't', D: 'd' }[z[0]], v = { n: z.slice(1) };
     const aufn = fertig ? b.a : b.a + 1, ab = Math.max(0, aufn - 3), max = Math.max(b.drei, b.p);
-    const stand = t(ein + (b.p >= b.soll ? '_ok' : ''), { p: b.p, s: b.soll });
+    const da = b.p >= b.soll && !(b.echt && !b.t), stand = b.echt ? t('stand_echt', { p: b.p, t: b.t, r: t('echt_' + b.z[0]) }) : t(ein + (da ? '_ok' : ''), { p: b.p, s: b.soll });
     const regel = sr ? t('schnell2') : b.genau ? t('genau', { r: t('r' + z[0]) }) : t(art + '2', v);
     // the visits of this task among the last visits of the player, for a click on a dart
     const eigen = (D.aufnahmen || []).filter(x => x.s === a.am_zug), nv = Math.ceil(b.w.length / 3), korZiel = (k, i) => { const x = eigen[eigen.length - nv + k]; return x ? x.i + ',' + i : ''; };
@@ -427,12 +441,12 @@ input::placeholder{color:var(--grau)}
     // a new level is announced before the first dart and stays during the first visit
     const neu = b.stufe && aufn === 1 ? '<div class="stufe"><b>' + t(b.stufe.startsWith('zurueck') ? 'wieder' : 'stufe') + '</b>' + t('st_' + b.stufe, v) + (b.stufe === 'triple' ? '<br>' + regel + '.' : '') + '</div>' : '';
     const mitte = co ? auschecken(b, m, fertig) : fertig && b.s != null
-      ? '<div class="erg">' + sterne(b.s) + '<h2>' + t('s' + b.s) + '</h2><p>' + (b.rekord ? t('rekord', { z: name(b.z) }) : stand) + '</p><p class="grau">' + t('ziehen') + '</p></div>'
+      ? '<div class="erg">' + sterne(b.s) + '<h2>' + t('s' + b.s) + '</h2><p>' + (b.echt && b.p >= (b.t ? b.drei : b.soll) && b.t < 2 ? t(b.t ? 'ein_echt' : 'ohne_echt', { p: b.p, r: t('echt_' + b.z[0]) }) : b.rekord ? t('rekord', { z: name(b.z) }) : stand) + '</p><p class="grau">' + t('ziehen') + '</p></div>'
       : sr && fertig ? '<div class="erg"><h2>' + t('f_von', { n: b.w.slice(-3).filter(d => d[1]).length }) + '</h2><p class="grau">' + t('ziehen') + '</p></div>'
-      : '<div class="ziel' + (kurz(z).length > 2 ? ' lang' : '') + (neu ? ' neu' : '') + '"><b>' + esc(kurz(z)) + '</b><p>' + t(art, v) + '</p><p>' + (fertig ? t('ziehen') : regel) + '</p>' + (fertig ? '' : '<p class="soll">' + t('soll_' + ein, { s: b.soll, d: b.drei }) + '</p>') + neu + '</div>';
+      : '<div class="ziel' + (kurz(z).length > 2 ? ' lang' : '') + (neu ? ' neu' : '') + '"><b>' + esc(kurz(z)) + '</b><p>' + t(art, v) + '</p><p>' + (fertig ? t('ziehen') : regel) + '</p>' + (fertig ? '' : '<p class="soll">' + t('soll_' + ein, { s: b.soll, d: b.drei }) + (b.echt ? '<br>' + t('soll_echt', { r: t('echt_' + z[0]) }) : '') + '</p>') + neu + '</div>';
     seite('<div class="kopf"><div class="wer">' + esc(w.name) + '</div><div class="nr">' + t(co ? 'co' : b.grund) + '</div></div><div class="nr">' + t(b.auslauf ? 'nr_co' : 'nr', { n: m.nr, m: m.von, a: aufn }) + '</div>' + mitte +
       (co ? '<div class="fort"><div class="zahl"><span style="color:inherit">' + t('co_rest', { r: b.rest, w: b.wert }) + '</span></div><div class="balken' + (b.ok ? ' voll' : '') + '"><i style="width:' + (b.wert - b.rest) / b.wert * 100 + '%"></i></div></div>' :
-      '<div class="fort"><div class="zahl">' + stand.replace(/^(\d+)(.*)$/, '<span style="color:inherit">$1<span>$2</span></span>') + quote(b.z, b) + '</div><div class="balken' + (b.p >= b.soll ? ' voll' : '') + '"><i style="width:' + Math.min(100, b.p / max * 100) + '%"></i><u style="left:' + b.soll / max * 100 + '%"></u></div></div>') +
+      '<div class="fort"><div class="zahl">' + stand.replace(/^(\d+)(.*)$/, '<span style="color:inherit">$1<span>$2</span></span>') + quote(b.z, b) + '</div><div class="balken' + (da ? ' voll' : '') + '"><i style="width:' + Math.min(100, b.p / max * 100) + '%"></i><u style="left:' + b.soll / max * 100 + '%"></u></div></div>') +
       (sr ? schnelldarts(b, aufn, fertig, korZiel) : '<div class="darts">' + [0, 1, 2].map(k => '<section class="' + (k === aufn - ab - 1 ? 'an' : '') + '">' + [0, 1, 2].map(i => [b.w[(k + ab) * 3 + i], korZiel(k + ab, i)]).map(([d, o], i) => !d ? '<div></div>' : d[0] === '-' ? '<button class="grau" title="' + t('kor') + '" data-kor="' + o + '">' + (dort(o, i) ? esc(feld(dort(o, i))) : '–') + '</button>' : !d[0] ? '<button class="grau" title="' + t('fehlt') + '" data-kor="' + o + '">?</button>' :
         '<button data-kor="' + o + '" title="' + t('kor') + '" class="' + (co ? d[1] ? 't' : '' : ['', b.genau ? '' : 'h', 't'][wie(z, d[0])]) + '">' + esc(feld(d[0])) + (ein === 'treffer' ? '' : '<small>+' + d[1] + '</small>') + '</button>').join('') + '</section>').join('') + '</div>') +
       '<div class="spieler' + eng(sp) + '">' + sp.map((p, i) => '<div class="sp' + (i === a.am_zug ? ' an' : '') + '"><div class="n"><span>' + esc(p.name) + '</span><span class="st">' + p.smart.summe + ' ★</span></div><div class="r">' +
@@ -514,10 +528,15 @@ input::placeholder{color:var(--grau)}
     const zahlen = l.filter(x => !S['st_' + x]).map(name), rest = l.filter(x => S['st_' + x]).map(x => t('nm_' + x));
     return '<p class="stufe klein"><b>' + t('nm') + '</b>' + (zahlen.length ? [t('nm_T', { z: zahlen.join(', ') }), ...rest] : rest).join('<br>') + '</p>';
   }
+  // equal stars: the page says what decided
+  function knapp(sp, k) {
+    const v = { n: sp[k.wer].name, g: sp[k.gegen].name, a: k.a, b: k.b };
+    return '<div class="knapp"><b>' + t('kn_titel', { s: sp[k.wer].smart.summe }) + '</b> ' + t(k.grund === 'checkout' ? k.b ? 'kn_co' : 'kn_co1' : 'kn_' + k.grund, v) + '</div>';
+  }
   function ende() {
-    const a = D.spiel, sp = a.spieler || [];
+    const a = D.spiel, sp = a.spieler || [], k = ((sp[0] || {}).smart || {}).knapp;
     $('app').classList.add('fertig');
-    seite('<div class="ende"><h1>' + (sp.length > 1 ? t('gewinnt', { n: (sp[a.gewinner] || {}).name }) : t('ende1')) + '</h1><div class="spalten' + eng(sp) + '">' + sp.map(p => { const m = p.smart;
+    seite('<div class="ende"><h1>' + (sp.length < 2 ? t('ende1') : k && k.grund === 'gleich' ? t('kn_unent') : t('gewinnt', { n: (sp[a.gewinner] || {}).name })) + '</h1>' + (k ? knapp(sp, k) : '') + '<div class="spalten' + eng(sp) + '">' + sp.map(p => { const m = p.smart;
       return '<div class="sa"><h2><span>' + esc(p.name) + '</span><span class="st">' + m.summe + ' ★</span></h2>' + stufen(m.naechstes) + '<table>' + (m.ziele || []).map(zeile).join('') + auszeile(m.checkout) + '</table>' + richtung(m.richtung) +
         '<p>' + S.tipp.replace('{z}', name(m.tipp || 'S20')) + '</p>' + (m.neu && !p.bot ? '<p class="grau">' + t('erste') + '</p>' : '') + '</div>'; }).join('') +
       '</div>' + warnung() + '<div class="kn"><button class="los" id="nochmal" data-a="nochmal">' + t('nochmal') + '</button><button id="kor" data-a="kor">' + t('kor_kn') + '</button><button id="stat" data-a="stat">' + t('stat') + '</button><button id="auswahl" data-a="auswahl">' + t('auswahl') + '</button><button class="ab" id="zurueck" data-a="zurueck">' + t('zurueck') + '</button></div></div>');
@@ -602,11 +621,11 @@ function cup(t){const g=x.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#b8
     feier.aus();  // a dart, "Next" or "Undo": the board is free at once
     if (!was || erstes || gefeiert === k) return;  // not after a reload, and not twice
     gefeiert = k;
-    if (was[0] === 'ende') { if (sp.length > 1) feier.an('rekord', (sp[a.gewinner] || {}).name, t('f_sieg'), 4.5); else feier.an(3, t('ende1'), '', 4.5); }
+    if (was[0] === 'ende') { const kn = ((sp[0] || {}).smart || {}).knapp; if (kn && kn.grund === 'gleich') feier.an('rekord', t('kn_unent'), '', 4.5); else if (sp.length > 1) feier.an('rekord', (sp[a.gewinner] || {}).name, t(kn ? 'f_knapp' : 'f_sieg'), 4.5); else feier.an(3, t('ende1'), '', 4.5); }
     else if (was[0] === 'gut') feier.an('gut', t('f_gut'), t('f_von', { n: b.w.slice(-3).filter(d => d[1]).length }), 2);
     else if (was[0] === SCHNELL) feier.an('stufe', t(SCHNELL) + '!', t('schnell3'), 2.2);
     else if (was[0] === AUS) feier.an('stufe', t('co_name', { w: b.wert }) + '!', t('co'), 2.6);
-    else if (was[0] === 'aufgabe' && b.z === AUS) feier.an(b.s, t(b.ok ? 'co_ok' : 's' + b.s), t('co_name', { w: b.wert }), 4);
+    else if (was[0] === 'aufgabe' && b.z === AUS) feier.an(b.s, t(b.ok ? 'co_ok' : 's' + b.s), b.ok ? b.wert + ' ' + t(b.a === 1 ? 'co_in1' : 'co_in', { a: b.a }) : t('co_name', { w: b.wert }), 4);
     else if (was[0] === 'stufe') feier.an('stufe', t('stufe'), name(b.z), 2.8);
     else feier.an(b.rekord ? 'rekord' : b.s, t(b.rekord ? 'f_rekord' : 's' + b.s), name(b.z) + (b.w.length ? ': ' + proz(b.t, b.w.length) + ' %' : ''), 4);
   }
@@ -620,69 +639,89 @@ function cup(t){const g=x.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#b8
   }
   // what the darts at a target were aimed at: the whole number and its single are the same spot
   const orte = (z, r) => r === 'S' ? [...(z.orte.S || []), ...(z.orte.E || [])] : z.orte[r] || [];
-  const arten = z => ['S', 'T', 'D', 'B'].filter(r => orte(z, r).length);
+  const arten = z => ['S', 'T', 'D', 'B'].filter(r => orte(z, r).length || (r === 'S' ? z.n !== 25 && z.d : r === 'B' ? z.n === 25 && z.d : (z.ringe[r] || [0])[0]));
   const punkteMM = l => { const p = []; for (let i = 0; i + 1 < l.length; i += 2) { const x = l[i] * .17, y = -l[i + 1] * .17, r = Math.hypot(x, y), f = r > 212 ? 212 / r : 1; p.push([x * f, y * f]); } return p; };
-  // density of the darts as an image: one hue, brighter where more darts land
+  // density of the darts as an image: one hue, stronger where more darts land
   const waermeAlt = { k: '', b: '' };
   function waerme(p) {
     const k = p.join(); if (waermeAlt.k === k) return waermeAlt.b;
-    const G = 150, m = 450 / G, d = new Float32Array(G * G), sig = Math.max(7, 15 - p.length / 20), w = Math.ceil(sig * 3 / m);
+    const G = 150, m = 450 / G, d = new Float32Array(G * G), sig = Math.max(8, 16 - p.length / 20), w = Math.ceil(sig * 3 / m);
     p.forEach(([x, y]) => { const cx = (x + 225) / m, cy = (y + 225) / m;
       for (let j = Math.max(0, Math.floor(cy - w)); j < Math.min(G, cy + w); j++) for (let i = Math.max(0, Math.floor(cx - w)); i < Math.min(G, cx + w); i++) d[j * G + i] += Math.exp(-((i + .5 - cx) ** 2 + (j + .5 - cy) ** 2) * m * m / (2 * sig * sig)); });
     const max = d.reduce((a, b) => Math.max(a, b), 0) || 1, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = G;
     const bild = g.createImageData(G, G);
-    d.forEach((v, i) => { const q = v / max; bild.data.set([255, Math.round(70 + 170 * q), Math.round(20 + 130 * q * q), q < .04 ? 0 : Math.round(255 * Math.min(.92, .15 + q))], i * 4); });
+    d.forEach((v, i) => { bild.data.set([76, 201, 240, Math.round(165 * v / max)], i * 4); });
     g.putImageData(bild, 0, 0); waermeAlt.k = k; return waermeAlt.b = c.toDataURL();
   }
-  function statBrett(z) {
-    let s;
-    if (z) {
-      const p = punkteMM(orte(z, stat.r));
-      s = '<g class="mitziel ruhig hm">' + scheibe(stat.r === 'B' ? 'B' : stat.r + z.n, true) + '</g>' + (p.length ? '<image x="-225" y="-225" width="450" height="450" href="' + waerme(p) + '"/><g class="hmp">' + p.slice(-300).map(([x, y]) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="2.2"/>').join('') + '</g>' : '') + (z.n === 25 ? '' : (([x, y]) => '<text class="z" style="font-size:36px;font-weight:850;fill:#fff;paint-order:stroke;stroke:#0b0d12;stroke-width:7px" x="' + f1(x) + '" y="' + f1(y) + '">' + z.n + '</text>')(PM(197, ORDER.indexOf(z.n) * 18)));
-    } else {
-      // all numbers at once: each sector in the colour of its rating
-      const art = {}; ((stat.d || {}).zahlen || []).forEach(x => { art[x.n] = x.art || 'mittel'; });
-      s = '<circle r="224" fill="#12141a"/>' + ORDER.map((n, i) => { const [a, b] = PM(170, i * 18 - 8.4), [c, d] = PM(170, i * 18 + 8.4), [e, g] = PM(20, i * 18 + 6), [h, j] = PM(20, i * 18 - 6), [x, y] = PM(197, i * 18);
-        return '<path class="sf ' + (art[n] || 'wenig') + '" d="M' + f1(a) + ' ' + f1(b) + 'A170 170 0 0 1 ' + f1(c) + ' ' + f1(d) + 'L' + f1(e) + ' ' + f1(g) + 'L' + f1(h) + ' ' + f1(j) + 'Z"/><text class="z" x="' + f1(x) + '" y="' + f1(y) + '">' + n + '</text>'; }).join('') + '<circle class="sf ' + (art[25] || 'wenig') + '" r="14"/>';
+  // the circle that holds two thirds of the darts, around their middle; stray darts do not pull it
+  function streukreis(p) {
+    if (p.length < 6) return null;
+    let nah = p, m = [0, 0];
+    for (let k = 0; k < 8; k++) {
+      m = [0, 1].map(i => nah.reduce((a, q) => a + q[i], 0) / nah.length);
+      nah = p.slice().sort((a, b) => Math.hypot(a[0] - m[0], a[1] - m[1]) - Math.hypot(b[0] - m[0], b[1] - m[1])).slice(0, Math.ceil(p.length * 2 / 3));
     }
+    return [m[0], m[1], Math.max(8, ...nah.map(q => Math.hypot(q[0] - m[0], q[1] - m[1])))];
+  }
+  const stueck = (i, r1, r2) => { const P = (r, w) => PM(r, w).map(f1).join(' '), u = i * 18 - 9, v = u + 18; return 'M' + P(r2, u) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + P(r2, v) + 'L' + P(r1, v) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + P(r1, u) + 'Z'; };
+  function statBrett(z) {
+    const l = (stat.d || {}).zahlen || [], art = {}; l.forEach(x => { art[x.n] = x.art; });
+    let s = '<g>' + scheibe('', false).replace(/<text.*?<\/text>/g, '') + '</g>', unten = '';
+    if (z) {
+      const p = punkteMM(orte(z, stat.r)), i = ORDER.indexOf(z.n), kreis = streukreis(p), rand = { D: [162, 170], T: [99, 107] }[stat.r] || [15.9, 170];
+      s += '<circle class="schl" r="170"/>' + (z.n === 25 ? '<circle r="15.9" fill="#2f8a4a"/><circle r="6.35" fill="#c93636"/>' : '<g class="hell">' + [[15.9, 99], [99, 107], [107, 162], [162, 170]].map(([a, b], k) => '<path d="' + stueck(i, a, b) + '" fill="' + (k % 2 ? i % 2 ? '#2f8a4a' : '#c93636' : i % 2 ? '#e9dfc4' : '#23252b') + '"/>').join('') + '</g>');
+      if (p.length) s += '<image x="-225" y="-225" width="450" height="450" href="' + waerme(p) + '" style="pointer-events:none"/>';
+      s += z.n === 25 ? '<circle class="rahm" r="15.9"/>' : '<path class="rahm" d="' + stueck(i, ...rand) + '"/>';
+      if (kreis) s += '<circle class="hmk" cx="' + f1(kreis[0]) + '" cy="' + f1(kreis[1]) + '" r="' + f1(kreis[2]) + '"/>';
+      if (p.length) unten = '<g class="hmp" style="pointer-events:none">' + p.slice(-200).map(([x, y]) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="2.6"/>').join('') + '</g>';
+    }
+    if (l.length) s += ORDER.map((n, i) => '<path class="sk ' + (z ? '' : art[n]) + '" data-n="' + n + '" d="' + stueck(i, 15.9, 170) + '"/>').join('') + '<circle class="sk" data-n="25" r="15.9"/>';
+    s += unten + ORDER.map((n, i) => { const [x, y] = PM(197, i * 18); return '<text class="z zn' + (!z ? '' : n === z.n ? ' an' : ' dim') + '" data-n="' + n + '" x="' + f1(x) + '" y="' + f1(y) + '">' + n + '</text>'; }).join('');
     const neu = '<svg viewBox="-225 -225 450 450" aria-hidden="true">' + s + '</svg>';
     if (neu !== brettHtml) { brettHtml = neu; $('bild').innerHTML = neu; }
   }
   const zn = n => n === 25 ? 'Bull' : n;
-  function statZahl(z) {
-    const zeilen = [], v = z.verlauf, sum = l => l.reduce((a, x) => [a[0] + x[0], a[1] + x[1]], [0, 0]);
-    if (z.art) zeilen.push(t('st_' + z.art + '1'));
-    if (v.length >= 4) {
-      const k = Math.floor(v.length / 2), [d0, t0] = sum(v.slice(0, -k)), [d1, t1] = sum(v.slice(-k)), a = proz(t1, d1), b = proz(t0, d0);
-      if (Math.min(d0, d1) >= 9) zeilen.push(t(a - b >= 8 ? 'st_auf' : b - a >= 8 ? 'st_ab' : 'st_gl', { a, b }));
+  const balkenzeile = (kopf, q, text, kl, attr) => '<' + (attr ? 'button ' + attr : 'div') + ' class="zz ' + kl + '"><span>' + kopf + '</span><u><i style="width:' + Math.min(100, q) + '%"></i></u><span>' + text + '</span></' + (attr ? 'button' : 'div') + '>';
+  function statZahl(z, schnitt) {
+    const r = stat.r, ganz = r === 'S' || r === 'B', [d, tr] = ganz ? [z.d, z.t] : z.ringe[r], v = ganz ? z.verlauf : [], da = arten(z), p = punkteMM(orte(z, r));
+    const kopf = '<div class="gz"><b>' + zn(z.n) + '</b><div><strong>' + (d ? proz(tr, d) + ' %' : '–') + '</strong><p>' + (d ? t('trf', { t: tr, d }) : '') + '</p></div>' + (z.art && r === 'S' ? '<span class="pille ' + z.art + '"><i></i>' + t('st_' + z.art) + '</span>' : '') + '</div>' +
+      (da.length > 1 ? '<div class="wahl">' + da.map(x => '<button id="r' + x + '" data-r="' + x + '" aria-pressed="' + (x === r) + '">' + t('st_' + x) + '</button>').join('') + '</div>' : '');
+    // the trend: a column per training
+    let trend = '';
+    if (ganz) {
+      const max = Math.max(60, ...v.map(([a, b]) => proz(b, a))), sum = l => l.reduce((a, x) => [a[0] + x[0], a[1] + x[1]], [0, 0]); let wort = '';
+      if (v.length >= 4) { const k = Math.floor(v.length / 2), [d0, t0] = sum(v.slice(0, -k)), [d1, t1] = sum(v.slice(-k)), a = proz(t1, d1), b = proz(t0, d0); if (Math.min(d0, d1) >= 9) wort = t(a - b >= 8 ? 'st_auf' : b - a >= 8 ? 'st_ab' : 'st_gl', { a, b }); }
+      const q = Math.round(schnitt * 100);
+      trend = '<div class="ka"><h2>' + t('st_verl') + '</h2>' + (v.length < 2 ? '<small>' + t('st_verl0') + '</small>' : '<div class="vl">' + (r === 'S' ? '<s style="bottom:' + q / max * 84 + '%"></s>' : '') + v.map(([a, b], i) => '<div title="' + proz(b, a) + ' % (' + b + '/' + a + ')"><i style="height:' + proz(b, a) / max * 84 + '%">' + (i === v.length - 1 ? '<em>' + proz(b, a) + ' %</em>' : '') + '</i></div>').join('') + '</div><small style="display:block;margin-top:.6em">' + [wort, r === 'S' ? t('st_strich', { q }) : ''].filter(Boolean).join('<br>') + '</small>') + '</div>';
     }
-    const ringe = ['E', 'T', 'D'].filter(r => z.ringe[r] && z.ringe[r][0]).map(r => t('st_' + r) + ' <b>' + proz(z.ringe[r][1], z.ringe[r][0]) + ' %</b> <span class="grau">(' + z.ringe[r][1] + '/' + z.ringe[r][0] + ')</span>');
-    const p = punkteMM(orte(z, stat.r)), fehl = {};
-    p.forEach(([x, y]) => { const f = feldAn(x, y), n = f === 'M' ? t('st_rand') : f.slice(1) === '25' ? 'Bull' : f.slice(1); if (n !== String(zn(z.n))) fehl[n] = (fehl[n] || 0) + 1; });
-    const oft = Object.entries(fehl).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n, k]) => '<b>' + esc(n) + '</b> (' + k + '×)').join(', ');
-    let ab = '';
-    if (p.length >= 9 && stat.r !== 'S') { ab = richtung(versatz(p, stat.r === 'B' ? [0, 0] : PM(stat.r === 'T' ? 103 : 166, ORDER.indexOf(z.n) * 18))); }
-    const da = arten(z);
-    return '<h2>' + zn(z.n) + ': ' + (z.d ? proz(z.t, z.d) + ' % <span>' + t('trf', { t: z.t, d: z.d }) + '</span>' : '–') + '</h2>' + (zeilen.length ? '<p>' + zeilen.join(' ') + '</p>' : '') + (ringe.length ? '<p>' + ringe.join(' · ') + '</p>' : '') +
-      (da.length > 1 ? '<div class="wahl">' + da.map(r => '<button id="r' + r + '" data-r="' + r + '" aria-pressed="' + (r === stat.r) + '">' + t('st_' + r) + '</button>').join('') + '</div>' : '') +
-      '<p class="grau">' + (p.length ? t('st_orte', { n: p.length }) : t('st_ohne')) + '</p>' + (oft ? '<p>' + S.st_statt.replace('{x}', oft) + '</p>' : '') + ab;
+    // where they land instead, as shares of all darts with a position
+    const wo = {}; p.forEach(([x, y]) => { const f = feldAn(x, y), n = f === 'M' ? t('st_rand') : f.slice(1) === '25' ? 'Bull' : !ganz && f.slice(1) === String(z.n) ? feld(f[0] === r ? f : 'S' + z.n) : f.slice(1); wo[n] = (wo[n] || 0) + 1; });
+    const eigen = String(z.n === 25 ? 'Bull' : ganz ? z.n : feld(r + z.n)), rest = Object.entries(wo).filter(([n]) => n !== eigen).sort((a, b) => b[1] - a[1]), oben = rest.slice(0, 3), n3 = rest.slice(3).reduce((a, x) => a + x[1], 0);
+    const landen = '<div class="ka landen"><h2>' + t('st_wo') + '</h2>' + (!p.length ? '<small>' + t('st_ohne') + '</small>' : [[eigen, wo[eigen] || 0, 'gut'], ...oben, ...(n3 ? [[t('st_rest'), n3]] : [])].map(([n, k, kl]) => balkenzeile(esc(n), proz(k, p.length), proz(k, p.length) + ' %', kl || '')).join('') + '<small>' + t('st_orte', { n: p.length }) + '</small>') + '</div>';
+    const ab = p.length >= 9 && r !== 'S' ? richtung(versatz(p, r === 'B' ? [0, 0] : PM(r === 'T' ? 103 : 166, ORDER.indexOf(z.n) * 18))) : '';
+    return kopf + '<div class="' + (trend ? 'zwei2' : '') + '">' + trend + landen + '</div>' + (p.length >= 6 ? '<p class="klein2">' + t('st_kreis') + '</p>' : '') + ab;
   }
   // mean offset from the spot aimed at in mm (right, up); wild darts are left out, small offsets are none
   function versatz(p, [zx, zy]) {
     const n = p.map(([x, y]) => [x - zx, zy - y]).filter(([x, y]) => Math.hypot(x, y) < 90); if (n.length < 9) return [0, 0];
     return [0, 1].map(i => { const m = Math.round(n.reduce((a, x) => a + x[i], 0) / n.length); return Math.abs(m) < 5 ? 0 : m; });
   }
-  function statistik() {
-    const d = stat.d, z = d && stat.n && d.zahlen.find(x => x.n === stat.n);
-    statBrett(z);
-    const liste = (D.spieler || []).filter(s => s.trainings), welche = k => d.zahlen.filter(x => x.art === k && x.n !== 25).sort((a, b) => (b.t / b.d - a.t / a.d) * (k === 'gut' ? 1 : -1)).slice(0, 6).map(x => x.n + ' (' + proz(x.t, x.d) + ' %)').join(', ') || t('st_keine');
-    seite('<div class="stat"><div class="kopf" style="align-items:center"><h1>' + t('stat') + '</h1><div class="wahl">' + liste.map((s, i) => '<button id="p' + i + '" data-sp="' + esc(s.id) + '" aria-pressed="' + (s.id === stat.id) + '">' + esc(s.name) + '</button>').join('') + '</div></div>' +
-      (!d ? '<div class="sd"><p class="' + (stat.fehler ? 'warn' : 'grau') + '">' + (stat.fehler ? t('st_fehler') : '…') + '</p></div>' : !d.trainings ? '<div class="sd"><p>' + t('st_leer') + '</p></div>' :
-        '<div class="nz">' + d.zahlen.map(x => '<button id="n' + x.n + '" class="' + (x.art || 'mittel') + '" data-n="' + x.n + '" aria-pressed="' + (x.n === stat.n) + '">' + zn(x.n) + '<small>' + (x.d ? proz(x.t, x.d) + ' %' : '–') + '</small></button>').join('') + '</div>' +
-        '<div class="lg">' + ['gut', 'mittel', 'ueben', 'wenig'].map(k => '<span><i class="' + k + '"></i>' + t('st_' + k) + '</span>').join('') + '</div>' +
-        '<div class="sd">' + (z ? statZahl(z) : '<h2>' + t('st_gut') + '</h2><p>' + welche('gut') + '</p><h2>' + t('st_ueben') + '</h2><p>' + welche('ueben') + '</p><p class="grau">' + t('st_schnitt', { q: Math.round(d.schnitt * 100) }) + ' · ' + t(d.trainings === 1 ? 'training1' : 'trainings', { n: d.trainings }) + '</p><p class="grau">' + t('st_tipp') + '</p>') + '</div>') +
-      '<div class="kn">' + (z ? '<button id="alle" data-a="stat_alle">' + t('st_alle') + '</button>' : '') + '<button class="ab" id="szu" data-a="stat_zu" style="color:var(--txt)">' + t('st_zu') + '</button></div></div>');
+  function statUebersicht(d) {
+    const summe = l => l.reduce((a, x) => [a[0] + x[0], a[1] + x[1]], [0, 0]), ohne = d.zahlen.filter(x => x.n !== 25), bull = d.zahlen.find(x => x.n === 25) || { d: 0, t: 0 };
+    const wert = (k, [a, b]) => '<div class="ka"><h2>' + t(k) + '</h2><b>' + (a ? proz(b, a) + ' %' : '–') + '</b><small>' + (a ? t('trf', { t: b, d: a }) : '') + '</small></div>';
+    const karte = k => { const l = d.zahlen.filter(x => x.art === k && x.n !== 25).sort((a, b) => (b.t / b.d - a.t / a.d) * (k === 'gut' ? 1 : -1)).slice(0, 5);
+      return '<div class="ka ' + k + '"><h2><i></i>' + t('st_' + k) + '</h2>' + (l.map(x => balkenzeile(x.n, proz(x.t, x.d), proz(x.t, x.d) + ' %', k, 'id="n' + x.n + '" data-n="' + x.n + '"')).join('') || '<small>' + t('st_keine') + '</small>') + '</div>'; };
+    return '<div class="werte">' + wert('st_ganz', summe(ohne.map(x => [x.d, x.t]))) + wert('st_dopp', summe(ohne.map(x => x.ringe.D))) + wert('st_B', [bull.d, bull.t]) + '</div><div class="zwei2">' + karte('gut') + karte('ueben') + '</div><p class="klein2">' + t(d.trainings === 1 ? 'training1' : 'trainings', { n: d.trainings }) + ' · ' + t('st_tipp') + '</p>';
   }
+  function statistik() {
+    const d = stat.d, z = d && stat.n && d.zahlen.find(x => x.n === stat.n), liste = (D.spieler || []).filter(s => s.trainings);
+    statBrett(z);
+    seite('<div class="stat"><div class="kopf" style="align-items:center"><h1>' + t('stat') + '</h1><div class="wahl">' + liste.map((s, i) => '<button id="p' + i + '" data-sp="' + esc(s.id) + '" aria-pressed="' + (s.id === stat.id) + '">' + esc(s.name) + '</button>').join('') + '</div></div><div class="mitte">' +
+      (!d ? '<p class="' + (stat.fehler ? 'warn' : 'grau') + '">' + (stat.fehler ? t('st_fehler') : '…') + '</p>' : !d.trainings ? '<p>' + t('st_leer') + '</p>' : z ? statZahl(z, d.schnitt) : statUebersicht(d)) +
+      '</div><div class="kn">' + (z ? '<button id="alle" data-a="stat_alle">' + t('st_alle') + '</button><button id="vor" data-a="stat_vor" aria-label="' + t('st_vor') + '">‹</button><button id="nach" data-a="stat_nach" aria-label="' + t('st_nach') + '">›</button>' : '') + '<button class="ab" id="szu" data-a="stat_zu" style="color:var(--txt)">' + t('st_zu') + '</button></div></div>');
+  }
+  function statWaehlen(n) { stat.n = n; const z = stat.d.zahlen.find(x => x.n === n), l = arten(z); stat.r = l[0] || (n === 25 ? 'B' : 'S'); zeichnen(); }
+  $('brett').addEventListener('click', e => { const k = stat && stat.d && stat.d.trainings && !kor && e.target.closest('[data-n]'); if (k) statWaehlen(+k.dataset.n); });
 
   function zeichnen() {
     if (!D) return;
@@ -723,7 +762,8 @@ function cup(t){const g=x.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#b8
     if (a === 'stat_alle') { stat.n = null; return zeichnen(); }
     if (k.dataset.sp) return statLaden(k.dataset.sp);
     if (k.dataset.r) { stat.r = k.dataset.r; return zeichnen(); }
-    if (k.dataset.n) { stat.n = +k.dataset.n; const z = stat.d.zahlen.find(x => x.n === stat.n); stat.r = arten(z)[0] || (stat.n === 25 ? 'B' : 'S'); return zeichnen(); }
+    if (k.dataset.n) return statWaehlen(+k.dataset.n);
+    if (a === 'stat_vor' || a === 'stat_nach') { const l = stat.d.zahlen.map(x => x.n); return statWaehlen(l[(l.indexOf(stat.n) + (a === 'stat_vor' ? l.length - 1 : 1)) % l.length]); }
     if (k.dataset.kor) { const [i, n] = k.dataset.kor.split(',').map(Number); return korAuf(i, n); }
     if (a === 'kor') { const z = D.aufnahmen.slice(-1)[0]; return korAuf(z.i, Math.max(0, z.d.length - 1)); }
     if (a === 'kor_ab') { kor = zeiger = null; return zeichnen(); }
