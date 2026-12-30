@@ -371,6 +371,10 @@ body.spannung .vig{opacity:1}body.spannung.match .vig{background:radial-gradient
 #pk{position:fixed;left:0;top:0;width:100%;height:100%;z-index:7;pointer-events:none}
 .fx .t small.hy{font-size:5vh;letter-spacing:.04em;margin-top:1.4vh;color:#fff}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* the rendered board and the background picked on the training page (kept in this browser) */
+.echt svg.gz,.echt .bonah{background:var(--foto) center/106.6667% 106.6667% no-repeat}.echt svg.gz>*,.echt .bonah .gz{visibility:hidden}
+body[data-grund=holz]{background:#1a100a url(/autodarts/bilder/holz.webp) center/cover}body[data-grund=buehne]{background:#0a0c18 url(/autodarts/bilder/buehne.webp) center/cover}body[data-grund=putz]{background:#17181a url(/autodarts/bilder/putz.webp) center/cover}
+body[data-grund]:not([data-grund=dunkel]){--card:rgba(17,19,26,.72);--sub:rgba(244,244,246,.74)}
 </style>
 </head>
 <body>
@@ -544,6 +548,13 @@ body.spannung .vig{opacity:1}body.spannung.match .vig{background:radial-gradient
     return PM(x[0] === 'T' ? 103 : x[0] === 'D' ? 166 : 135, ORDER.indexOf(parseInt(x.slice(1), 10)) * 18 + [-4, 3, 0][i]);
   };
   const FARBE = ['#ff5252', '#40c4ff', '#ffd740', '#69f0ae', '#ea80fc', '#ffab40', '#80d8ff', '#f4ff81'];
+  // board and background as picked on the training page; the drawn board stays until the picture is there
+  (() => {
+    const w = (k, l, v) => { try { const x = localStorage.getItem('dartnest-' + k); return l.includes(x) ? x : v; } catch (e) { return v; } };
+    const i = new Image(); i.onload = () => { document.body.style.setProperty('--foto', 'url(' + i.src + ')'); document.body.classList.add('echt'); };
+    i.src = '/autodarts/bilder/' + w('board', ['klassik', 'turnier', 'edel'], 'turnier') + '.webp';
+    if (!/\/overlay$/.test(location.pathname)) document.body.dataset.grund = w('grund', ['holz', 'buehne', 'putz', 'dunkel'], 'buehne');
+  })();
   let brettAlt = '', kamAlt = null, formAlt = '';
   function brettZeichnen(a, b) {
     const el = $('brett'), img = el.querySelector('img'), main = $('main');

@@ -30,7 +30,7 @@ button:disabled{opacity:.4;cursor:default}
 .kam .mitziel .f.an{fill:var(--ziel);fill-opacity:.42;stroke:var(--ziel);stroke-width:2.4;opacity:1}
 .kam .z{display:none}.kam.zahlen .z,.kam .mitziel .z.an{display:inline}
 .kam.zahlen .kr{display:inline;fill:none;stroke:#0b0c10;stroke-opacity:.8;stroke-width:47}
-.kam .mitziel .z{opacity:.85}.kam .z.an{paint-order:stroke;stroke:#000;stroke-width:6px}
+.kam .mitziel .z{opacity:.85}.kam .mitziel .z.an{font-size:28px;paint-order:stroke;stroke:#000;stroke-width:4px}
 .kam .pf circle,.kam .pf .t circle{fill:none;stroke:#fff;stroke-width:3}.kam .pf .t circle{stroke:var(--gut)}
 .kam .pf g.wahl circle{stroke:var(--ziel)}
 .kam .pf text{fill:#fff;paint-order:stroke;stroke:#000;stroke-width:4px;transform:translate(17px,-15px)}
@@ -38,7 +38,32 @@ button:disabled{opacity:.4;cursor:default}
 .ecke svg{height:calc(var(--u)*3.4);width:auto;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ecke svg text{fill:currentColor;stroke:none;font-size:10.5px;font-weight:800;text-anchor:middle}
 .ecke[hidden]{display:none}
-#sicht{top:0}#ring{bottom:0}
+/* the rendered boards: a picture under the drawing, of which only the target and the marks stay */
+body[data-grund=holz]{background:#1a100a url(/autodarts/bilder/holz.webp) center/cover}body[data-grund=buehne]{background:#0a0c18 url(/autodarts/bilder/buehne.webp) center/cover}body[data-grund=putz]{background:#17181a url(/autodarts/bilder/putz.webp) center/cover}
+body:not([data-grund=dunkel]) #seite{text-shadow:0 .1em .4em rgba(0,0,0,.55)}body:not([data-grund=dunkel]) :is(.los,.jetzt,.t,.stufe,[aria-pressed=true]){text-shadow:none}
+body:not([data-grund=dunkel]){--karte:rgba(17,19,26,.8);--grau:#bcc1cd}
+#foto{position:absolute;inset:-3.3333%;z-index:-1;background:center/100% 100% no-repeat;pointer-events:none}
+#licht{position:absolute;inset:0;z-index:-2;border-radius:50%;box-shadow:calc(var(--u)*.8) calc(var(--u)*1.8) calc(var(--u)*5) rgba(0,0,0,.8)}
+.led #licht{box-shadow:0 0 0 calc(var(--u)*.4) #0a0c12,0 0 calc(var(--u)*2) calc(var(--u)*.7) #4db8ff,0 0 calc(var(--u)*7) calc(var(--u)*2) rgba(60,120,255,.6)}
+.kam #foto{display:none}
+.echt:not(.kam) .hg{display:none}.echt:not(.kam) .f{fill:transparent}.echt:not(.kam) .z:not(.zn){display:none}
+.echt:not(.kam) .mitziel .f{fill:#000;opacity:.2}
+.echt:not(.kam) .mitziel .f.halb{fill:var(--ziel);opacity:.24}
+.echt:not(.kam) .mitziel .f.an{fill:var(--ziel);fill-opacity:.88;opacity:1}
+.echt:not(.kam) .zn{fill:transparent;stroke:none;opacity:1}
+/* colours the printed number and leaves the ring around the board alone */
+.ton{display:none;pointer-events:none}.echt:not(.kam) .ton{display:inline}
+.ton .a{fill:#4c4c4c;mix-blend-mode:color-dodge}.ton .b{fill:var(--ziel);mix-blend-mode:multiply}.ton.w .b{fill:#fff}
+.echt .pf circle{filter:drop-shadow(1.5px 2.5px 1.5px rgba(0,0,0,.65))}
+/* settings */
+#rad{top:0;z-index:2}#rad svg{height:calc(var(--u)*4)}
+#einst{position:fixed;inset:0;z-index:6;background:rgba(4,5,9,.6);display:grid;place-items:center;padding:calc(var(--u)*3)}#einst[hidden]{display:none}
+#einst>div{background:#14171f;border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*3) calc(var(--u)*4);width:min(100%,calc(var(--u)*118));max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:calc(var(--u)*2.2)}
+#einst h1{font-size:calc(var(--u)*4.6);line-height:1.1;font-weight:850}#einst h3{font-size:calc(var(--u)*2.4);font-weight:650;color:#a3a9b8;margin-bottom:calc(var(--u)*1)}
+#einst .rh{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2)}#einst .rh button{background:#232836;font-size:calc(var(--u)*2.5)}#einst .rh button[aria-pressed=true]{background:#f5f6f8;color:#10131a}
+#einst .bd{flex-wrap:nowrap}#einst .bd button{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.8);padding:calc(var(--u)*1.2)}#einst .bd i{display:block;width:calc(var(--u)*13);height:calc(var(--u)*13);background:center/100% 100% no-repeat}#einst .gd i{width:calc(var(--u)*8.6);height:calc(var(--u)*13);background-size:cover;border-radius:calc(var(--u)*1)}
+#einst .zwei{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2.2) calc(var(--u)*4)}
+#einst small{display:block;color:#a3a9b8;font-size:calc(var(--u)*2);margin-top:calc(var(--u)*.7)}
 #brett svg{width:100%;height:100%;display:block;overflow:visible}
 #seite{min-width:0;min-height:0;display:flex;flex-direction:column}
 .grau{color:var(--grau)}
@@ -48,7 +73,7 @@ button:disabled{opacity:.4;cursor:default}
 .mitziel .f{opacity:.34}.mitziel .z{opacity:.45}
 .mitziel .f.an{opacity:1;fill:var(--ziel);stroke:#fff8c4;stroke-width:1.4;animation:puls 1.8s ease-in-out infinite}
 .mitziel .f.halb{opacity:.62}
-.mitziel .z.an{opacity:1;fill:var(--ziel);font-size:36px;font-weight:850}
+.mitziel .z.an{opacity:1;fill:var(--ziel);font-size:28px;font-weight:850}
 .ruhig .f.an{animation:none;opacity:.75}
 @keyframes puls{50%{opacity:.8}}
 .pf circle{fill:#fff;stroke:#000;stroke-width:2.5}.pf .t circle{fill:var(--gut)}
@@ -189,12 +214,13 @@ button.zz:hover{background:#222734}.zz span{white-space:nowrap}.zz span:last-chi
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   #brett{width:min(94vw,46vh);height:min(94vw,46vh);max-width:none;max-height:none}#tafel{justify-self:center}
   .ziel b{font-size:calc(var(--u)*20)}
+  #einst .zwei{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="app"><div id="tafel"><div id="brett"><div id="lv" hidden><img alt=""></div><div id="bild"></div></div><button class="ecke" id="sicht" hidden></button><button class="ecke" id="ring" hidden></button></div><div id="seite" aria-live="polite"></div></div>
+<div id="app"><div id="tafel"><div id="brett"><div id="licht"></div><div id="foto"></div><div id="lv" hidden><img alt=""></div><div id="bild"></div></div><button class="ecke" id="rad" aria-haspopup="dialog"></button></div><div id="seite" aria-live="polite"></div></div><div id="einst" hidden></div>
 <script>
 (function () {
   'use strict';
@@ -210,7 +236,7 @@ button.zz:hover{background:#222734}.zz span{white-space:nowrap}.zz span:last-chi
       stand_echt: '{p} Punkte · {t}× {r}', soll_echt: '2 Sterne mit einem echten {r}, 3 Sterne mit zwei', echt_D: 'Doppel', echt_T: 'Triple', ohne_echt: '{p} Punkte, aber kein echtes {r}', ein_echt: '{p} Punkte, aber nur ein echtes {r}', kn_titel: 'Gleichstand mit {s} Sternen', kn_co: '{n} gewinnt, weil der Checkout schneller saß: {a} statt {b} Aufnahmen.', kn_co1: '{n} gewinnt, weil nur bei {n} der Checkout saß.', kn_ziel: '{n} gewinnt mit mehr Punkten im Vergleich zum eigenen Ziel: {a} % gegen {b} % bei {g}.', kn_gleich: 'Auch Checkout und Ziele sind gleich, also unentschieden.', kn_unent: 'Unentschieden!', f_knapp: 'gewinnt bei Gleichstand!',
       wieder: 'Zurück zum Üben', nm: 'Ab dem nächsten Training:', nm_T: 'Neu dabei: {z}.', nm_genauT: 'Bei Triples zählen nur noch echte Triple-Treffer.', nm_genauD: 'Bei Doppeln zählen nur noch echte Doppel-Treffer.', nm_zurueckT: 'Bei Triples zählt die restliche Zahl wieder 1 Punkt.', nm_zurueckD: 'Bei Doppeln zählt die restliche Zahl wieder 1 Punkt.', besser: 'besser als letztes Mal', schlechter: 'letztes Mal lief es besser', gleich: 'wie letztes Mal', rk: 'Rekord', oft: '{n}× in der {f}', oftb: '{n}× am Bull',
       rechts: '{n} mm zu weit rechts', links: '{n} mm zu weit links', hoch: '{n} mm zu hoch', tief: '{n} mm zu tief', und: ' und ', richtung: 'Deine Darts landen im Schnitt <b>{r}</b>.', tipp: 'Als Nächstes lohnt sich: <b>{z}</b>.', erste: 'Dein Stand ist jetzt gespeichert. Ab dem nächsten Mal suche ich die Aufgaben für dich aus.',
-      sicht0: 'Bild: gezeichnet', sicht: 'Bild: Kamera {n}', ring_auto: 'Zahlen: automatisch', ring_an: 'Zahlen: an', ring_aus: 'Zahlen: aus', nochmal: 'Noch ein Training', auswahl: 'Zur Auswahl', name_exists: 'Diesen Namen gibt es schon.', name_missing: 'Bitte einen Namen eingeben.', fehler: 'Das hat nicht geklappt.', bot: 'Bot' },
+      einst: 'Einstellungen', e_board: 'Board', e_klassik: 'Klassisch', e_turnier: 'Turnier', e_edel: 'Edel', e_grund: 'Hintergrund', e_holz: 'Holz', e_buehne: 'Bühne', e_putz: 'Putz', e_dunkel: 'Dunkel', e_licht: 'Licht ums Board', e_led: 'LED-Ring', e_schatten: 'Schatten', e_sicht: 'Ansicht', sicht0: 'Board-Bild', sicht: 'Kamera {n}', e_kamlos: 'Kameras gibt es, sobald das Board erreichbar und kalibriert ist.', e_ring: 'Zahlenring im Kamerabild', ring_auto: 'Automatisch', ring_an: 'An', ring_aus: 'Aus', e_anim: 'Animationen', e_an: 'An', e_aus: 'Aus', e_hier: 'Gilt nur für dieses Gerät.', e_zu: 'Fertig', nochmal: 'Noch ein Training', auswahl: 'Zur Auswahl', name_exists: 'Diesen Namen gibt es schon.', name_missing: 'Bitte einen Namen eingeben.', fehler: 'Das hat nicht geklappt.', bot: 'Bot' },
     en: { titel: 'Smart training', wer: 'Who is training?', lang: 'How long?', kurz: 'Short', normal: 'Normal', viel: 'Long', bloecke: '{n} tasks', los: 'Start training', neu: 'New player', dazu: 'Add',
       erstes: 'first time: calibration', trainings: '{n} trainings', training1: '1 training', laeuft: '“{m}” is running. Starting ends it.', nr: 'Task {n} of {m} · visit {a} of 3',
       ganz: 'Hit the {n}', ganz2: 'Single, double or treble counts', e: 'Single {n}', e2: 'Only the single counts, no double or treble', t: 'Treble {n}', t2: 'Treble 3 points, any other {n} 1 point', d: 'Double {n}', d2: 'Double 3 points, any other {n} 1 point', b: 'Bull', b2: 'Bullseye 3 points, the 25 2 points',
@@ -222,7 +248,7 @@ button.zz:hover{background:#222734}.zz span{white-space:nowrap}.zz span:last-chi
       stand_echt: '{p} points · {t}× {r}', soll_echt: '2 stars with one real {r}, 3 stars with two', echt_D: 'double', echt_T: 'treble', ohne_echt: '{p} points, but no real {r}', ein_echt: '{p} points, but only one real {r}', kn_titel: 'A tie at {s} stars', kn_co: '{n} wins with the faster checkout: {a} visits instead of {b}.', kn_co1: '{n} wins, as only {n} made the checkout.', kn_ziel: '{n} wins with more points compared with the own goal: {a} % against {b} % for {g}.', kn_gleich: 'Checkout and goals are level too, so it is a draw.', kn_unent: 'A draw!', f_knapp: 'wins the tie!',
       wieder: 'Back to practice', nm: 'From the next training on:', nm_T: 'New: {z}.', nm_genauT: 'Only real treble hits count on trebles.', nm_genauD: 'Only real double hits count on doubles.', nm_zurueckT: 'On trebles the rest of the number scores 1 point again.', nm_zurueckD: 'On doubles the rest of the number scores 1 point again.', besser: 'better than last time', schlechter: 'last time went better', gleich: 'same as last time', rk: 'Record', oft: '{n}× in the {f}', oftb: '{n}× at the bull',
       rechts: '{n} mm too far right', links: '{n} mm too far left', hoch: '{n} mm too high', tief: '{n} mm too low', und: ' and ', richtung: 'On average your darts land <b>{r}</b>.', tipp: 'Worth working on next: <b>{z}</b>.', erste: 'Your level is saved now. From next time on I pick the tasks for you.',
-      sicht0: 'View: drawn', sicht: 'View: camera {n}', ring_auto: 'Numbers: automatic', ring_an: 'Numbers: on', ring_aus: 'Numbers: off', nochmal: 'Train again', auswahl: 'Back to selection', name_exists: 'This name exists already.', name_missing: 'Please enter a name.', fehler: 'That did not work.', bot: 'Bot' }
+      einst: 'Settings', e_board: 'Board', e_klassik: 'Classic', e_turnier: 'Tournament', e_edel: 'Gold', e_grund: 'Background', e_holz: 'Wood', e_buehne: 'Stage', e_putz: 'Plaster', e_dunkel: 'Dark', e_licht: 'Light around the board', e_led: 'LED ring', e_schatten: 'Shadow', e_sicht: 'View', sicht0: 'Board picture', sicht: 'Camera {n}', e_kamlos: 'Cameras appear once the board can be reached and is calibrated.', e_ring: 'Number ring over the camera image', ring_auto: 'Automatic', ring_an: 'On', ring_aus: 'Off', e_anim: 'Animations', e_an: 'On', e_aus: 'Off', e_hier: 'Only for this device.', e_zu: 'Done', nochmal: 'Train again', auswahl: 'Back to selection', name_exists: 'This name exists already.', name_missing: 'Please enter a name.', fehler: 'That did not work.', bot: 'Bot' }
   };
   let S = T.de, D = null, bloecke = 6, wahl = null, sicher = false, meldung = '', html = '', brettHtml = '', schluss = '', getrennt = false, checkout = null;
   const $ = id => document.getElementById(id), BASE = location.pathname.replace(/\/$/, '');
@@ -233,6 +259,9 @@ button.zz:hover{background:#222734}.zz span{white-space:nowrap}.zz span:last-chi
   /* ---------- the board (mm, centre 0, 20 on top) ---------- */
   const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
   const PM = (r, w) => [r * Math.sin(w * Math.PI / 180), -r * Math.cos(w * Math.PI / 180)], f1 = v => v.toFixed(1);
+  const stueck = (i, r1, r2) => { const P = (r, w) => PM(r, w).map(f1).join(' '), u = i * 18 - 9, v = u + 18; return 'M' + P(r2, u) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + P(r2, v) + 'L' + P(r1, v) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + P(r1, u) + 'Z'; };
+  // a piece over the number printed on the board: brightens and tints it, black stays black
+  const ton = (n, w) => { const i = ORDER.indexOf(n), d = stueck(i, 178, 211); return '<g class="ton' + (w ? ' w' : '') + '"><path class="a" d="' + d + '"/><path class="b" d="' + d + '"/></g>'; };
   function scheibe(ziel, genau) {
     const zahl = ziel === 'B' ? 25 : ziel ? +ziel.slice(1) : 0, ring = ziel ? ziel[0] : '';
     // the target glows; of a treble or double the rest of its number stays half lit, as it scores too
@@ -245,6 +274,7 @@ button.zz:hover{background:#222734}.zz span{white-space:nowrap}.zz span:last-chi
       s += sek(n, 'S', 15.9, 99, i, e) + sek(n, 'S', 107, 162, i, e) + sek(n, 'T', 99, 107, i, f) + sek(n, 'D', 162, 170, i, f);
       const [x, y] = PM(197, i * 18); s += '<text class="z' + (n === zahl ? ' an' : '') + '" x="' + f1(x) + '" y="' + f1(y) + '">' + n + '</text>';
     });
+    if (zahl && zahl !== 25) s += ton(zahl);
     return s + '<circle class="' + kl(25, 'S') + '" r="15.9" fill="#2f8a4a"/><circle class="' + kl(25, 'D') + '" r="6.35" fill="#c93636"/>';
   }
   function ort(d, i) {
@@ -321,7 +351,7 @@ button.zz:hover{background:#222734}.zz span{white-space:nowrap}.zz span:last-chi
   const merken = (k, v) => { try { if (v === undefined) return localStorage.getItem('dartnest-' + k); localStorage.setItem('dartnest-' + k, v); } catch (e) { /* not kept */ } return null; };
   let sicht = merken('sicht') || '0', ring = merken('ring') || 'auto', kam = null, formAlt = '', eigene = null, stimmen = 0, kamWecker = 0;
   const bildEl = $('lv').querySelector('img');
-  const KAMERA = '<svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>', SCHEIBE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1"/></svg>', KRANZ = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><text x="12" y="15.3">20</text>';
+  const RAD = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M10.3 2.5h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3.4l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9-2.7-.5v-3.4l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8z"/></svg>';
   const ecke = (id, text, bild) => { const k = $(id); if (k.title === text) return; k.title = text; k.setAttribute('aria-label', text); k.innerHTML = bild; };
   function kamera() {
     const alle = (D && D.kameras) || {}, da = Object.keys(alle).filter(n => entzerrung(alle[n])), nr = da.includes(sicht) ? sicht : null;
@@ -329,9 +359,7 @@ button.zz:hover{background:#222734}.zz span{white-space:nowrap}.zz span:last-chi
       kam = nr; formAlt = ''; eigene = null; stimmen = 0; clearTimeout(kamWecker);
       if (nr) bildEl.src = BASE + '/kamera/' + nr + '?t=' + Date.now(); else bildEl.removeAttribute('src');
     }
-    $('lv').hidden = !nr; $('sicht').hidden = !da.length; $('ring').hidden = !nr;
-    ecke('sicht', nr ? t('sicht', { n: nr }) : t('sicht0'), nr ? KAMERA + '<span>' + nr + '</span>' : SCHEIBE);
-    ecke('ring', t('ring_' + ring), KRANZ + (ring === 'aus' ? '<path d="M3 21 21 3"/>' : '') + '</svg>' + (ring === 'auto' ? '<span>A</span>' : ''));
+    $('lv').hidden = !nr; ecke('rad', t('einst'), RAD);
     $('brett').classList.toggle('kam', !!nr);
     // until the image has been checked the numbers are shown: drawn twice is better than none
     $('brett').classList.toggle('zahlen', !!nr && (ring === 'an' || ring === 'auto' && eigene !== true));
@@ -376,10 +404,40 @@ button.zz:hover{background:#222734}.zz span{white-space:nowrap}.zz span:last-chi
   bildEl.addEventListener('error', () => { clearTimeout(kamWecker); if (kam) kamWecker = setTimeout(() => { kam = null; kamera(); }, 3000); });
   setInterval(pruefen, 10000);
   window.addEventListener('resize', formen);
-  $('sicht').addEventListener('click', () => {
-    const n = ['0', ...Object.keys(D.kameras || {}).filter(k => entzerrung(D.kameras[k]))]; sicht = n[(n.indexOf(kam || '0') + 1) % n.length]; merken('sicht', sicht); kamera();
+
+  /* ---------- settings: kept in this browser, the TV page reads board and background too ---------- */
+  const BILDER = '/autodarts/bilder/', WAHL = { board: ['klassik', 'turnier', 'edel'], grund: ['holz', 'buehne', 'putz', 'dunkel'], licht: ['schatten', 'led'], anim: ['an', 'aus'] };
+  const optik = { board: 'turnier', grund: 'buehne', licht: 'led', anim: 'an' };
+  Object.keys(WAHL).forEach(k => { const w = merken(k); if (WAHL[k].includes(w)) optik[k] = w; });
+  function aussehen() {
+    document.body.dataset.grund = optik.grund; $('brett').classList.toggle('led', optik.licht === 'led');
+    // the drawn board stays until the picture is there
+    const b = optik.board, i = new Image(); i.onload = () => { if (b !== optik.board) return; $('foto').style.backgroundImage = 'url(' + i.src + ')'; $('brett').classList.add('echt'); }; i.src = BILDER + b + '.webp';
+  }
+  aussehen();
+  function einstellungen() {
+    const da = Object.keys((D && D.kameras) || {}).filter(k => entzerrung(D.kameras[k])), alt = document.activeElement && document.activeElement.id;
+    const kn = (k, w, an, text, bild) => '<button id="e-' + k + '-' + w + '" data-k="' + k + '" data-w="' + w + '" aria-pressed="' + an + '">' + (bild ? '<i style="background-' + (w === 'dunkel' ? 'color:#0b0d12' : 'image:url(' + BILDER + w + '.webp)') + '"></i>' : '') + text + '</button>';
+    const reihe = (k, titel, kl, bild) => '<section><h3>' + t(titel) + '</h3><div class="rh ' + (kl || '') + '">' + WAHL[k].map(w => kn(k, w, optik[k] === w, t('e_' + w), bild)).join('') + '</div></section>';
+    $('einst').innerHTML = '<div role="dialog" aria-modal="true" aria-label="' + t('einst') + '"><div class="kopf"><h1>' + t('einst') + '</h1><button id="e-zu" class="los" style="font-size:calc(var(--u)*2.6);padding:.5em 1.2em">' + t('e_zu') + '</button></div>' +
+      '<div class="zwei">' + reihe('board', 'e_board', 'bd', true) + reihe('grund', 'e_grund', 'bd gd', true) +
+      '<section><h3>' + t('e_sicht') + '</h3><div class="rh">' + ['0', ...da].map(n => kn('sicht', n, (kam || '0') === n, n === '0' ? t('sicht0') : t('sicht', { n }))).join('') + '</div>' + (da.length ? '' : '<small>' + t('e_kamlos') + '</small>') + '</section>' +
+      '<section><h3>' + t('e_ring') + '</h3><div class="rh">' + ['auto', 'an', 'aus'].map(w => kn('ring', w, ring === w, t('ring_' + w))).join('') + '</div></section>' +
+      reihe('licht', 'e_licht') + reihe('anim', 'e_anim') + '</div><small>' + t('e_hier') + '</small></div>';
+    if (alt && $(alt)) $(alt).focus();
+  }
+  const einstZu = () => { $('einst').hidden = true; $('rad').focus(); };
+  $('rad').addEventListener('click', () => { $('einst').hidden = false; einstellungen(); $('e-zu').focus(); });
+  $('einst').addEventListener('click', e => {
+    const k = e.target.closest('button');
+    if (e.target === $('einst') || k && k.id === 'e-zu') return einstZu();
+    if (!k) return;
+    const { k: was, w } = k.dataset;
+    if (was === 'sicht') sicht = w; else if (was === 'ring') ring = w; else optik[was] = w;
+    if (optik.anim === 'aus') feier.aus();
+    merken(was, w); aussehen(); kamera(); einstellungen();
   });
-  $('ring').addEventListener('click', () => { ring = { auto: 'an', an: 'aus', aus: 'auto' }[ring] || 'auto'; merken('ring', ring); kamera(); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('einst').hidden) { e.stopImmediatePropagation(); einstZu(); } });
 
   // the board waits for the darts to be pulled; after some seconds it probably hangs
   let zieht = 0, ziehWecker = 0;
@@ -591,7 +649,7 @@ function cup(t){const g=x.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#b8
   const aus = () => { cancelAnimationFrame(bild); c.hidden = true; };
   function an(szene, s, u, sekunden) {
     aus();
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    if (optik.anim === 'aus' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
     // over the board; at the end, when it is hidden, in the middle of the page
     const b = $('brett').getBoundingClientRect(), g = b.width || innerHeight * .9;
     Object.assign(c.style, { width: g + 'px', height: g + 'px', left: (b.width ? b.left : (innerWidth - g) / 2) + 'px', top: (b.width ? b.top : (innerHeight - g) / 2) + 'px' });
@@ -663,19 +721,20 @@ function cup(t){const g=x.createLinearGradient(-90,0,90,0);g.addColorStop(0,'#b8
     }
     return [m[0], m[1], Math.max(8, ...nah.map(q => Math.hypot(q[0] - m[0], q[1] - m[1])))];
   }
-  const stueck = (i, r1, r2) => { const P = (r, w) => PM(r, w).map(f1).join(' '), u = i * 18 - 9, v = u + 18; return 'M' + P(r2, u) + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + P(r2, v) + 'L' + P(r1, v) + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + P(r1, u) + 'Z'; };
   function statBrett(z) {
     const l = (stat.d || {}).zahlen || [], art = {}; l.forEach(x => { art[x.n] = x.art; });
     let s = '<g>' + scheibe('', false).replace(/<text.*?<\/text>/g, '') + '</g>', unten = '';
     if (z) {
       const p = punkteMM(orte(z, stat.r)), i = ORDER.indexOf(z.n), kreis = streukreis(p), rand = { D: [162, 170], T: [99, 107] }[stat.r] || [15.9, 170];
-      s += '<circle class="schl" r="170"/>' + (z.n === 25 ? '<circle r="15.9" fill="#2f8a4a"/><circle r="6.35" fill="#c93636"/>' : '<g class="hell">' + [[15.9, 99], [99, 107], [107, 162], [162, 170]].map(([a, b], k) => '<path d="' + stueck(i, a, b) + '" fill="' + (k % 2 ? i % 2 ? '#2f8a4a' : '#c93636' : i % 2 ? '#e9dfc4' : '#23252b') + '"/>').join('') + '</g>');
+      // everything but the number itself steps back
+      s += '<path class="schl" fill-rule="evenodd" d="M0-170A170 170 0 0 1 0 170A170 170 0 0 1 0-170Z' + (z.n === 25 ? 'M0-15.9A15.9 15.9 0 0 1 0 15.9A15.9 15.9 0 0 1 0-15.9Z' : stueck(i, 15.9, 170)) + '"/>';
       if (p.length) s += '<image x="-225" y="-225" width="450" height="450" href="' + waerme(p) + '" style="pointer-events:none"/>';
       s += z.n === 25 ? '<circle class="rahm" r="15.9"/>' : '<path class="rahm" d="' + stueck(i, ...rand) + '"/>';
       if (kreis) s += '<circle class="hmk" cx="' + f1(kreis[0]) + '" cy="' + f1(kreis[1]) + '" r="' + f1(kreis[2]) + '"/>';
       if (p.length) unten = '<g class="hmp" style="pointer-events:none">' + p.slice(-200).map(([x, y]) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="2.6"/>').join('') + '</g>';
     }
     if (l.length) s += ORDER.map((n, i) => '<path class="sk ' + (z ? '' : art[n]) + '" data-n="' + n + '" d="' + stueck(i, 15.9, 170) + '"/>').join('') + '<circle class="sk" data-n="25" r="15.9"/>';
+    if (z && z.n !== 25) s += ton(z.n, true);
     s += unten + ORDER.map((n, i) => { const [x, y] = PM(197, i * 18); return '<text class="z zn' + (!z ? '' : n === z.n ? ' an' : ' dim') + '" data-n="' + n + '" x="' + f1(x) + '" y="' + f1(y) + '">' + n + '</text>'; }).join('');
     const neu = '<svg viewBox="-225 -225 450 450" aria-hidden="true">' + s + '</svg>';
     if (neu !== brettHtml) { brettHtml = neu; $('bild').innerHTML = neu; }
