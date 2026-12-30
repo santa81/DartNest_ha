@@ -679,7 +679,7 @@ def test_triple() -> None:
 
 
 def test_leichter_weg() -> None:
-    assert [smart.Plan._leichter_weg(r) for r in (15, 21, 37, 40, 46, 50, 55, 60, 61)] == [None, ["S5", "D8"], ["S5", "D16"], None, ["S14", "D16"], ["S18", "D16"], ["S15", "D20"], ["S20", "D20"], None]
+    assert [smart.Plan._leichter_weg(r) for r in (15, 21, 37, 40, 46, 47, 50, 55, 60, 61)] == [None, ["S5", "D8"], ["S5", "D16"], None, ["S14", "D16"], ["S7", "D20"], ["S18", "D16"], ["S15", "D20"], ["S20", "D20"], None]
     for rest in [*range(17, 40, 2), *range(41, 61)]:
         weg = smart.Plan._leichter_weg(rest)
         assert weg and sum(x01.wert(f)[0] for f in weg) == rest
@@ -691,6 +691,8 @@ def test_kurzer_weg() -> None:
     plan.weg_zahlen = ([20, 1, 7, 17], [8])
     assert plan._kurzer_weg(37) == ["S5", "D16"]  # not 20, 1, D8 and not T7, D8
     assert plan._kurzer_weg(33) == ["S17", "D8"] and plan._kurzer_weg(36) == ["D18"] and plan._kurzer_weg(61) is None
+    plan.weg_zahlen, plan.weg_plan = ([4, 15], [10]), ["T4", "S15", "D10"]
+    assert plan._kurzer_weg(47) == ["S7", "D20"]
     for rest in range(2, 61):
         weg = plan._kurzer_weg(rest)
         assert weg and len(weg) <= 2 and weg[0][0] in "SD" and sum(x01.wert(f)[0] for f in weg) == rest
