@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.26
+
+- **Fixed:** big numbers and wide fonts no longer run out of their cards in the statistics of the training, and many player names go into a second line instead of being cut off.
+
+**Deutsch**
+
+- **Behoben:** Große Zahlen und breite Schriften laufen in der Trainingsstatistik nicht mehr aus ihren Kacheln, und viele Spielernamen gehen in eine zweite Zeile, statt abgeschnitten zu werden.
+
 ## 1.44.0.25
 
 - **Checkout in the training:** 47 goes over 7 and D20.
