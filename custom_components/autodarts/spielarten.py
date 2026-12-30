@@ -753,7 +753,7 @@ class SmartTraining(Art):
         super().leg_start()
         # Ältere Trainings haben keine Schnellrunde oder nur eine (True); sie sollen beim erneuten Durchrechnen gleich bleiben
         art = self.e.get("schnell")
-        schnell = smart.schnellrunden(self.bloecke, self.seed, art is not True) if art else None
+        schnell = smart.schnellrunden(self.bloecke, self.seed, art is not True, art == "triple") if art else None
         andere = random.Random(f"{self.seed}:andere").sample(smart.ANDERE, len(smart.ANDERE)) if self.e.get("andere") else None
         ringe = bool(self.e.get("ringe"))
         # True: ein Training, das noch mit den drei wichtigen begonnen wurde

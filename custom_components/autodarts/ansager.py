@@ -945,7 +945,7 @@ class Ansager:
                 teile.append(tx["smart_schnell"])
                 keys.append("smart_schnell")
             name = str(wer.get("name") or "")
-            ringe = [({"D": "smart_double", "B": "smart_bull"}.get(z[0], ""), z[1:]) for z in schnell]
+            ringe = [({"D": "smart_double", "T": "smart_treble", "B": "smart_bull"}.get(z[0], ""), z[1:]) for z in schnell]
             teile.append(f"{name}: " + ", ".join(" ".join(x for x in (tx[r].rstrip("!") if r else "", z) if x) for r, z in ringe))
             keys += [_slug(name)] + [x for paar in ringe for x in paar if x]
         elif self.einst["rest"] and ziel and not wer.get("bot"):

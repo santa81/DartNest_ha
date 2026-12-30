@@ -685,7 +685,7 @@ class Spielleiter:
             einst["sets"] = 0
         if e["spiel"] == "smart":
             einst["legs"] = 1
-            einst["schnell"] = "mehrere"
+            einst["schnell"] = "triple"
             einst["andere"] = True
             einst["ringe"] = True
             einst["auslauf"] = True
