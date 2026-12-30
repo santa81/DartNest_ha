@@ -3,6 +3,14 @@
 Each version lists the changes in English and German. The release notes on GitHub
 and in the Home Assistant update dialog are taken from this file automatically.
 
+## 1.44.0.27
+
+- **Statistics of the training:** the player names stay in one line where possible.
+
+**Deutsch**
+
+- **Trainingsstatistik:** Die Spielernamen bleiben, wenn möglich, in einer Zeile.
+
 ## 1.44.0.26
 
 - **Fixed:** big numbers and wide fonts no longer run out of their cards in the statistics of the training, and many player names go into a second line instead of being cut off.

@@ -166,8 +166,8 @@ input::placeholder{color:var(--grau)}
 .startkn{display:flex;gap:calc(var(--u)*2);align-items:center}
 .knapp{align-self:flex-start;background:var(--karte);border-left:calc(var(--u)*.8) solid var(--stern);border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*1.4) calc(var(--u)*2.4);font-size:calc(var(--u)*3);line-height:1.3}.knapp b{font-weight:800;margin-right:.4em}
 .stat{flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*2)}
-.stat .kopf{padding-right:calc(var(--u)*4)}.stat .kopf .wahl{flex:0 1 auto;min-width:0;justify-content:flex-end}.stat .kopf h1{font-size:calc(var(--u)*5.4);line-height:1.1;font-weight:850;letter-spacing:-.02em}
-.stat .wahl{max-height:none;flex:none;overflow:visible;padding:0;gap:calc(var(--u)*.8)}.stat .wahl button{font-size:calc(var(--u)*2.6);border-radius:9em;padding:calc(var(--u)*1) calc(var(--u)*2.4)}
+.stat .kopf{padding-right:calc(var(--u)*4)}.stat .kopf .wahl{flex:0 1 auto;min-width:0}.stat .kopf h1{font-size:calc(var(--u)*5.4);line-height:1.1;font-weight:850;letter-spacing:-.02em}
+.stat .wahl{max-height:none;flex:none;overflow:visible;padding:0;gap:calc(var(--u)*.8)}.stat .wahl button{flex:none;white-space:nowrap;font-size:calc(var(--u)*2.6*var(--f,1));border-radius:9em;padding:.385em .92em}
 .mitte{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*1.4)}
 .werte{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2)}
 .vier{grid-template-columns:repeat(4,minmax(0,1fr))}.vier.werte{gap:calc(var(--u)*1.4)}.vier.werte .ka{padding:calc(var(--u)*1.8) calc(var(--u)*1.6)}.vier.werte b{font-size:calc(var(--u)*6*var(--f,1));white-space:nowrap}.vier.werte .ka small{display:block;font-size:calc(var(--u)*2.1*var(--f,1));white-space:nowrap}.vier .ka h2{font-size:calc(var(--u)*2.4*var(--f,1));white-space:nowrap}
@@ -314,6 +314,12 @@ button.zz:hover{background:#222734}.zz span{white-space:nowrap}.zz span:last-chi
       k.style.removeProperty('--f');
       for (let f = 1; eng(k) && f > .5;) k.style.setProperty('--f', (f -= .04).toFixed(2));
     }));
+    // the names: one line if that works without getting tiny, else two
+    document.querySelectorAll('.stat .kopf .wahl').forEach(k => {
+      k.style.flexWrap = 'nowrap'; k.style.justifyContent = ''; k.style.removeProperty('--f');
+      for (let f = 1; breit(k) && f > .66;) k.style.setProperty('--f', (f -= .04).toFixed(2));
+      if (breit(k)) { k.style.flexWrap = 'wrap'; k.style.justifyContent = 'flex-end'; k.style.setProperty('--f', '.8'); }
+    });
   }
   function seite(neu) {
     if (neu === html) return;
