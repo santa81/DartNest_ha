@@ -632,6 +632,33 @@ def test_doppel_und_bull() -> None:
     assert zahl(_aufgaben(6, schwach, ["S20", "D16"], neu=False)) == (1, 0)
 
 
+def test_wichtige_triple() -> None:
+    def plan(bloecke: int, zuletzt: list[str], t: list[float]) -> smart.Plan:
+        g = {"werte": {f"S{n}": [40.0, 12.0] for n in smart.ZAHLEN}, "ringe": {"D": [60.0, 3.0], "T": t}, "zuletzt": zuletzt}
+        p = smart.Plan(g, bloecke, smart.schnellrunden(bloecke, "x"), andere=list(smart.ANDERE), ringe=True, echt=True, triple=True)
+        while len(p.bloecke) < bloecke:
+            p.block["s"] = 2
+            p._naechster()
+        return p
+
+    # normal: jedes zweite Mal, im Wechsel mit dem Bull; lang: immer
+    assert not [b for b in plan(6, ["D16"], [0.0, 0.0]).bloecke if b["z"][0] == "T"]
+    for bloecke, zuletzt in ((6, ["B"]), (10, ["B"]), (10, ["D16"])):
+        triple = [b for b in plan(bloecke, zuletzt, [0.0, 0.0]).bloecke if b["z"] in smart.TRIPLE]
+        assert len(triple) == 1 and triple[0]["leicht"] and triple[0]["grund"] == "triple" and triple[0]["stufe"] is None
+    assert not [b for b in plan(6, ["B"], [60.0, 9.0]).bloecke if b["leicht"]]
+
+    # selten getroffene Triple: zwei Sterne mit der Zahl, drei mit einem echten Triple
+    for wuerfe, sterne in ((["S20"] * 9, 2), (["T20"] + ["S20"] * 8, 3), (["S20"] + ["M"] * 8, 0)):
+        p = plan(6, ["B"], [0.0, 0.0])
+        p.bloecke[-1] |= {"z": "T20", "genau": False, "soll": 4, "drei": 6, "echt": True, "leicht": True, "w": [], "p": 0, "t": 0, "a": 0}
+        for i, f in enumerate(wuerfe):
+            p.dart(f, {})
+            if i % 3 == 2:
+                p.aufnahme_ende(False)
+        assert p.block["s"] == sterne
+
+
 def test_checkout_nach_doppelquote() -> None:
     def g(treffer: float, checkouts: list) -> dict:
         return {"werte": {"S20": [60.0, 25.0]}, "ringe": {"D": [60.0, treffer]}, "checkouts": checkouts}

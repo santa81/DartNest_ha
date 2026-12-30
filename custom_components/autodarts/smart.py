@@ -12,6 +12,9 @@ anfangs einen Punkt; wer den Ring oft genug trifft, kommt in die Stufe "genau", 
 der Ring zählt. Sie gilt für alle Triple oder alle Doppel und wird nur beim Start eines Trainings
 gewechselt, damit sie am Ende des vorigen angekündigt werden kann. Gespeichert wird sie als "T20!".
 
+Die wichtigen Triple (T20, T19, T18) kommen im normalen Training jedes zweite Mal dran, im langen immer, egal in welcher
+Stufe die Zahl ist.
+
 Schnellrunde: ein bis drei Aufgaben je Training, in denen jeder Dart ein anderes Ziel hat, für alle Spieler dieselben. Jeder
 Treffer zählt einen Punkt. Ihr Ziel heißt "schnell", die neun einzelnen stehen in `ziele`.
 
@@ -52,6 +55,7 @@ STAT_ABSTAND = 0.03  # so weit muss sie dafür vom Schnitt des Spielers weg sein
 
 ZAHLEN = (20, 19, 18, 17, 16, 15)
 DOPPEL = ("D20", "D16", "D8", "D10", "D12", "D18")
+TRIPLE = ("T20", "T19", "T18")  # die wichtigen: kommen auch dran, bevor der Spieler bei der Zahl so weit ist
 EINMESSEN = ("S20", "S19", "S18", "D20", "S17", "B", "S16", "S15", "D16", "T20", "D8", "T19")
 # Annahme für neue Spieler: Punkte je Dart
 ANNAHME = {"S": 0.35, "E": 0.30, "T": 0.45, "D": 0.30, "B": 0.20}
@@ -258,7 +262,7 @@ class Plan:
     """Wählt die Aufgaben eines Spielers und zählt mit."""
 
     def __init__(self, grundlage: dict[str, Any] | None, bloecke: int, schnell: dict[int, list[str]] | None = None, checkout: int | None = None,
-                 andere: list[int] | None = None, ringe: bool = False, auslauf: str | None = None, echt: bool = False) -> None:
+                 andere: list[int] | None = None, ringe: bool = False, auslauf: str | None = None, echt: bool = False, triple: bool = False) -> None:
         b = grundlage or {}
         self.werte: dict[str, list[float]] = {z: list(w) for z, w in (b.get("werte") or {}).items()}
         self.letzte: dict[str, float] = b.get("letzte") or {}
@@ -276,6 +280,7 @@ class Plan:
         self.checkout = checkout  # das Finish der zusätzlichen Aufgabe zum Schluss; mit `auslauf` steht es erst fest, wenn sie drankommt
         self.auslauf = auslauf  # Startwert des Zufalls dafür; None: Training von früher mit drei Aufnahmen
         self.echt = echt  # auf Doppel und Triple gibt es 2 und 3 Sterne nur mit echten Treffern; False: Training von früher
+        self.triple = triple  # die wichtigen Triple haben ihren Platz; False: Training von früher
         self.bis = checkout_bis(grundlage, ringe)
         self.weg_zahlen: tuple[list[int], list[int]] = ([], [])  # Zahlen und Doppel für den Weg zum Checkout
         self.weg_plan: list[str] = []
@@ -323,6 +328,10 @@ class Plan:
         zahlen = [w for x, w in self.werte.items() if x[0] == "S"]
         return (VORWISSEN * ANNAHME["S"] + sum(p for _, p in zahlen)) / (VORWISSEN + sum(d for d, _ in zahlen))
 
+    def _triplequote(self) -> float:
+        darts, treffer = self.ringe.get("T", (0.0, 0.0))
+        return treffer / (VORWISSEN + darts)
+
     def _staerke(self, z: str) -> float:
         return self.quote(z) / (GENAU_AB if z[0] in self.genau else ANNAHME[z[0]])
 
@@ -363,6 +372,8 @@ class Plan:
         if art == "andere":
             # immer die ganze Zahl; min nimmt bei gleich selten geübten die erste
             return min(self._frei([f"S{n}" for n in self.andere or ANDERE]), key=self._geuebt), "andere"
+        if art == "triple":
+            return min(self._frei(list(TRIPLE)), key=self._geuebt), "triple"
         if art == "bull":
             return "B", "bull"
         if art == "doppel":
@@ -376,17 +387,19 @@ class Plan:
         return min(ziele, key=lambda z: self._staerke(z) * (1 + self._geuebt(z) / ABWECHSLUNG)), "schwach"
 
     def _ring(self, platz: str) -> str:
-        """Doppel, Bull oder starke Zahl? Wer Doppel selten trifft, bekommt zwei solche Aufgaben, sonst eine."""
+        """Doppel, Bull, Triple oder starke Zahl? Wer Doppel selten trifft, bekommt mit dem Bull zusammen auch eins."""
         aufgaben = self.von - len(self.schnell)
         schwach = doppelquote(self.ringe) < GENAU_AB
         wechsel = "bull" if self.bull_dran else "doppel"
         if aufgaben > ABLAUF_RINGE.index("bull"):  # lang: der Bull hat seinen eigenen Platz
             wechsel = "doppel"
+        if platz == "ring2" and self.triple and wechsel == "doppel":
+            return "triple"  # in jedem zweiten Training, im langen immer
         if platz == "ring2":
             return wechsel if schwach else "stark"
         return "doppel" if schwach and aufgaben > ABLAUF_RINGE.index("ring2") else wechsel
 
-    def _stufe(self, z: str) -> str | None:
+    def _stufe(self, z: str, grund: str) -> str | None:
         """Was dem Spieler vor dieser Aufgabe zu sagen ist, weil ab jetzt anders gezählt wird."""
         ring = z[0]
         if self.neu or ring not in "ETD":
@@ -395,7 +408,7 @@ class Plan:
             return None if self.werte.get(z) else "einzel"
         if not any(b["z"][0] == ring for b in self.bloecke) and (ring in self.genau) != (ring in self.vorher):
             return ("genau" if ring in self.genau else "zurueck") + ring
-        return "triple" if ring == "T" and not self.werte.get(z) and not self.werte.get(z + "!") else None
+        return "triple" if ring == "T" and grund != "triple" and not self.werte.get(z) and not self.werte.get(z + "!") else None
 
     def _naechster(self) -> None:
         z, grund = self._waehlen()
@@ -407,8 +420,9 @@ class Plan:
             return
         genau = z[0] in self.genau
         soll = max(1, min(math.floor(self.quote(z) * DARTS_JE_BLOCK + 0.25), hoechstens(z, genau)))
-        self.bloecke.append({"z": z, "genau": genau, "stufe": self._stufe(z), "grund": grund, "soll": soll, "drei": min(max(soll + 1, math.ceil(soll * 1.4)), hoechstens(z, genau)),
-                             "p": 0, "t": 0, "a": 0, "s": None, "rekord": False, "w": [], "echt": self.echt and z[0] in RINGE and not genau})
+        self.bloecke.append({"z": z, "genau": genau, "stufe": self._stufe(z, grund), "grund": grund, "soll": soll, "drei": min(max(soll + 1, math.ceil(soll * 1.4)), hoechstens(z, genau)),
+                             "p": 0, "t": 0, "a": 0, "s": None, "rekord": False, "w": [], "echt": self.echt and z[0] in RINGE and not genau,
+                             "leicht": grund == "triple" and self._triplequote() < GENAU_BIS})
         if z == SCHNELL:
             self.block["ziele"] = self.schnell[len(self.bloecke) - 1]
 
@@ -561,7 +575,8 @@ class Plan:
         b["s"] = 3 if b["p"] >= b["drei"] else 2 if b["p"] >= b["soll"] else 1 if b["p"] >= math.ceil(b["soll"] / 2) else 0
         if b["echt"]:
             # mit der restlichen Zahl allein ist höchstens ein Stern drin, mit einem Treffer auf den Ring zwei
-            b["s"] = min(b["s"], 1 + b["t"])
+            # wer Triple noch kaum trifft: zwei Sterne auch mit der Zahl allein, drei mit einem echten Triple
+            b["s"] = min(b["s"], 1 + b["t"] + b.get("leicht", False))
         schluessel = self._schluessel(b["z"])
         alt = self.rekord.get(schluessel)
         b["rekord"] = alt is not None and b["p"] > alt
