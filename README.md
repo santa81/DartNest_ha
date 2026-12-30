@@ -409,7 +409,7 @@ The game runs completely inside Home Assistant and is stored in `.storage/autoda
 
 - **Players**: up to 8 per game, any mix of people and bots. Bots throw with a realistic scatter for the chosen average (20–120).
 - **Modes**: start value 101, 170, 301, 501, 701, 901; check-in and check-out `straight`, `double` or `master`; first to N legs or N sets of M legs.
-- **Bull-off**: closest dart to the bull starts; ties throw again. The TV page and the card show the darts close up with their distance in mm.
+- **Bull-off**: closest dart to the bull starts; ties throw again. The game then waits until the darts are pulled (**Next** ends the waiting). The TV page and the card show the darts close up with their distance in mm.
 - **Teams**: tap **Teams** in the player list – players 1 + 2, 3 + 4 … form a team and throw in turn (works in every game and in tournaments). The card shows who of the team throws next. Team games do not count in personal statistics.
 - **Handicap**: own start value per player (or team), set with − / + next to the name. Under *More settings*.
 - **50/50 bull**: the outer bull counts 50 like the bullseye (and finishes like it). Under *More settings*.

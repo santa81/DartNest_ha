@@ -2379,7 +2379,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       let hinw, cls = '';
       if (a.leg_gewinner != null) { hinw = '<ha-icon icon="mdi:check-decagram"></ha-icon>' + t('leg_won', { n: esc(sp[a.leg_gewinner].name) }); cls = ' check'; }
       else if (au.bust) { hinw = '<ha-icon icon="mdi:close-octagon"></ha-icon>' + t('bust'); cls = ' bust'; }
-      else if (au.fertig) hinw = '<ha-icon icon="mdi:hand-back-left-outline"></ha-icon>' + t('remove_darts');
+      else if (au.fertig || a.bulloff_ziehen) hinw = '<ha-icon icon="mdi:hand-back-left-outline"></ha-icon>' + t('remove_darts');
       else if (wer.bot || wer.werfer_bot) hinw = '<ha-icon icon="mdi:robot-outline"></ha-icon>' + t('throws_now', { n: esc(wer.werfer || wer.name) });
       else if (!wer.offen && e.einwurf !== 'straight') hinw = t(e.einwurf === 'double' ? 'to_start_d' : 'to_start_m', { n: esc(wer.werfer || wer.name) });
       else hinw = '<ha-icon icon="mdi:target"></ha-icon>' + t('your_turn', { n: esc(wer.werfer || wer.name) });
@@ -2478,7 +2478,7 @@ ha-card.fx-stoss{animation:fx-stoss .45s ease-out}
       }
       let hinw, cls = '';
       if (a.leg_gewinner != null) { hinw = '<ha-icon icon="mdi:check-decagram"></ha-icon>' + t('leg_won', { n: esc(sp[a.leg_gewinner].name) }); cls = ' check'; }
-      else if (au.fertig) hinw = '<ha-icon icon="mdi:hand-back-left-outline"></ha-icon>' + t('remove_darts');
+      else if (au.fertig || a.bulloff_ziehen) hinw = '<ha-icon icon="mdi:hand-back-left-outline"></ha-icon>' + t('remove_darts');
       else if (wer.bot) hinw = '<ha-icon icon="mdi:robot-outline"></ha-icon>' + t('throws_now', { n: esc(wer.name) });
       else if (art === 'killer') hinw = '<ha-icon icon="mdi:skull-outline"></ha-icon>' + (wer.killer ? t('killer_aims', { n: esc(wer.name) }) : t('hit_double', { n: esc(wer.name), z: wer.nummer }));
       else if (art === 'football') hinw = '<ha-icon icon="mdi:soccer"></ha-icon>' + t(wer.ball ? 'has_ball' : 'get_ball', { n: esc(wer.name) });
